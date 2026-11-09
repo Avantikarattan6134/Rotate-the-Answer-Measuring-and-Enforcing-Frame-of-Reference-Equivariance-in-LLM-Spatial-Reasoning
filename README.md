@@ -16,7 +16,7 @@ if you want to re-run the scoring against the original benchmark.
 |---|---|
 | `our_code/forest_c_design.md` | the design note and lab log: geometry, every experiment wave, every number with the job output it came from |
 | `our_code/forest_c_generator.py` | FoREST-C scene and item generator (relatum orbit, locatum orbit, joint orbit) |
-| `our_code/forest_c_llm.py`, `score_forest.py` | zero-shot and chain-of-thought LLM evaluation and scoring |
+| `our_code/forest_c_llm.py` | zero-shot and chain-of-thought LLM evaluation and scoring |
 | `our_code/train_head.py` | probe heads on frozen features: `mlp`, `decomp`, `decompk`, `vnk`, `vnmix`, `vntrust`, `vnlin`, `vnkn`; answer-level and readout-level consistency losses; per-item dumps |
 | `our_code/vn_head.py`, `train_lift.py` | Vector Neuron head and the lifted-arrow experiments |
 | `our_code/paired_compare.py` | paired t-test and item-level paired bootstrap between heads over shared seeds |
