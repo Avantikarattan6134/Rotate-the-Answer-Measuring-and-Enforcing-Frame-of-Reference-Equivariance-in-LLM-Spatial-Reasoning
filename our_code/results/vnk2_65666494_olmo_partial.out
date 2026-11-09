@@ -1,0 +1,41 @@
+##### VNK2 olmo #####
+=== smoke test ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None
+# features (3900, 4096)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  vnmix readout+span1    0    61.4     41.9  2340   780   theta_mae=65.4 beta_mae=50.7   eq_dev=73.6deg eq_err90=0.726 (pairs 1170)   acc_in=50.1 acc_out=17.4 (n_out 195)   acc_q=48.2/53.3/48.7/17.4
+xscenes  vntrust readout+span1    0    66.9     39.7  2340   780   theta_mae=70.9 beta_mae=43.3   eq_dev=78.2deg eq_err90=0.753 (pairs 1170)   acc_in=47.7 acc_out=15.9 (n_out 195)   acc_q=49.7/55.4/37.9/15.9
+=== smoke ok ===
+=== olmo number token: pairs, five seeds, ablation ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None
+# features (3900, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1       0     5.2     95.8  2340   780   eq_dev=6.1deg eq_err90=0.066 (pairs 1170)   acc_in=95.2 acc_out=97.4 (n_out 195)   acc_q=95.4/95.9/94.4/97.4
+xscenes  mlp  out+span1       1     4.7     97.1  2340   780   eq_dev=5.5deg eq_err90=0.040 (pairs 1170)   acc_in=96.9 acc_out=97.4 (n_out 195)   acc_q=97.4/95.9/97.4/97.4
+xscenes  mlp  out+span1       2     5.4     96.7  2340   780   eq_dev=6.4deg eq_err90=0.050 (pairs 1170)   acc_in=96.6 acc_out=96.9 (n_out 195)   acc_q=97.9/95.4/96.4/96.9
+xscenes  mlp  out+span1       3     4.5     97.7  2340   780   eq_dev=5.2deg eq_err90=0.031 (pairs 1170)   acc_in=97.9 acc_out=96.9 (n_out 195)   acc_q=97.9/96.9/99.0/96.9
+xscenes  mlp  out+span1       4     5.1     97.4  2340   780   eq_dev=5.7deg eq_err90=0.038 (pairs 1170)   acc_in=97.3 acc_out=97.9 (n_out 195)   acc_q=98.5/95.9/97.4/97.9
+xscenes  decomp readout+span1    0     2.1    100.0  2340   780   theta_mae=0.3 beta_mae=2.0   eq_dev=1.4deg eq_err90=0.000 (pairs 1170)   acc_in=100.0 acc_out=100.0 (n_out 195)   acc_q=100.0/100.0/100.0/100.0
+xscenes  decomp readout+span1    1     2.0     99.5  2340   780   theta_mae=0.3 beta_mae=2.0   eq_dev=1.3deg eq_err90=0.005 (pairs 1170)   acc_in=99.5 acc_out=99.5 (n_out 195)   acc_q=99.5/99.0/100.0/99.5
+xscenes  decomp readout+span1    2     2.7     99.5  2340   780   theta_mae=0.3 beta_mae=2.7   eq_dev=1.7deg eq_err90=0.009 (pairs 1170)   acc_in=99.3 acc_out=100.0 (n_out 195)   acc_q=99.0/99.0/100.0/100.0
+xscenes  decomp readout+span1    3     2.3     99.5  2340   780   theta_mae=0.4 beta_mae=2.2   eq_dev=1.5deg eq_err90=0.009 (pairs 1170)   acc_in=99.3 acc_out=100.0 (n_out 195)   acc_q=99.5/98.5/100.0/100.0
+xscenes  decomp readout+span1    4     2.7     99.5  2340   780   theta_mae=0.3 beta_mae=2.7   eq_dev=1.9deg eq_err90=0.005 (pairs 1170)   acc_in=99.5 acc_out=99.5 (n_out 195)   acc_q=99.5/99.0/100.0/99.5
+xscenes  decompk readout+span1    0     2.6     99.5  2340   780   theta_mae=0.7 beta_mae=2.6   eq_dev=1.8deg eq_err90=0.000 (pairs 1170)   acc_in=99.5 acc_out=99.5 (n_out 195)   acc_q=99.5/99.5/99.5/99.5
+xscenes  decompk readout+span1    1     2.7     98.7  2340   780   theta_mae=0.3 beta_mae=2.6   eq_dev=1.5deg eq_err90=0.010 (pairs 1170)   acc_in=98.6 acc_out=99.0 (n_out 195)   acc_q=99.0/98.5/98.5/99.0
+xscenes  decompk readout+span1    2     2.5     98.3  2340   780   theta_mae=0.4 beta_mae=2.4   eq_dev=1.4deg eq_err90=0.009 (pairs 1170)   acc_in=98.3 acc_out=98.5 (n_out 195)   acc_q=97.9/97.9/99.0/98.5
+xscenes  decompk readout+span1    3     2.2     99.5  2340   780   theta_mae=0.3 beta_mae=2.2   eq_dev=1.3deg eq_err90=0.010 (pairs 1170)   acc_in=99.3 acc_out=100.0 (n_out 195)   acc_q=99.5/98.5/100.0/100.0
+xscenes  decompk readout+span1    4     2.9     99.0  2340   780   theta_mae=0.3 beta_mae=2.9   eq_dev=1.5deg eq_err90=0.009 (pairs 1170)   acc_in=99.0 acc_out=99.0 (n_out 195)   acc_q=99.5/98.5/99.0/99.0
+xscenes  vnmix readout+span1    0     1.8    100.0  2340   780   theta_mae=0.5 beta_mae=1.8   eq_dev=0.8deg eq_err90=0.000 (pairs 1170)   acc_in=100.0 acc_out=100.0 (n_out 195)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vnmix readout+span1    1     1.8    100.0  2340   780   theta_mae=0.5 beta_mae=1.8   eq_dev=0.8deg eq_err90=0.000 (pairs 1170)   acc_in=100.0 acc_out=100.0 (n_out 195)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vnmix readout+span1    2     9.3     91.4  2340   780   theta_mae=0.6 beta_mae=9.5   eq_dev=4.4deg eq_err90=0.047 (pairs 1170)   acc_in=93.0 acc_out=86.7 (n_out 195)   acc_q=92.8/93.3/92.8/86.7
+xscenes  vnmix readout+span1    3     2.3     99.7  2340   780   theta_mae=0.5 beta_mae=2.3   eq_dev=0.9deg eq_err90=0.003 (pairs 1170)   acc_in=99.7 acc_out=100.0 (n_out 195)   acc_q=99.5/99.5/100.0/100.0
+xscenes  vnmix readout+span1    4     1.8     99.6  2340   780   theta_mae=0.6 beta_mae=1.7   eq_dev=0.8deg eq_err90=0.006 (pairs 1170)   acc_in=99.5 acc_out=100.0 (n_out 195)   acc_q=99.5/99.0/100.0/100.0
+xscenes  vntrust readout+span1    0     2.6     99.1  2340   780   theta_mae=0.7 beta_mae=2.4   eq_dev=2.0deg eq_err90=0.009 (pairs 1170)   acc_in=99.0 acc_out=99.5 (n_out 195)   acc_q=99.5/98.5/99.0/99.5
+xscenes  vntrust readout+span1    1     2.3     99.2  2340   780   theta_mae=0.3 beta_mae=2.4   eq_dev=1.3deg eq_err90=0.003 (pairs 1170)   acc_in=99.3 acc_out=99.0 (n_out 195)   acc_q=99.5/99.0/99.5/99.0
+xscenes  vntrust readout+span1    2     2.5     99.5  2340   780   theta_mae=0.4 beta_mae=2.4   eq_dev=1.4deg eq_err90=0.009 (pairs 1170)   acc_in=99.5 acc_out=99.5 (n_out 195)   acc_q=99.0/99.5/100.0/99.5
+xscenes  vntrust readout+span1    3     2.5     99.1  2340   780   theta_mae=0.6 beta_mae=2.4   eq_dev=1.7deg eq_err90=0.003 (pairs 1170)   acc_in=99.0 acc_out=99.5 (n_out 195)   acc_q=99.0/99.0/99.0/99.5
+xscenes  vntrust readout+span1    4     2.8     99.5  2340   780   theta_mae=0.3 beta_mae=2.8   eq_dev=1.5deg eq_err90=0.009 (pairs 1170)   acc_in=99.5 acc_out=99.5 (n_out 195)   acc_q=100.0/99.0/99.5/99.5
+xscenes  vnk  readout+span1    0     2.1    100.0  2340   780   theta_mae=0.8 beta_mae=1.9   eq_dev=1.2deg eq_err90=0.000 (pairs 1170)   acc_in=100.0 acc_out=100.0 (n_out 195)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vnk  readout+span1    1     1.9     99.7  2340   780   theta_mae=0.5 beta_mae=1.8   eq_dev=0.7deg eq_err90=0.003 (pairs 1170)   acc_in=99.7 acc_out=100.0 (n_out 195)   acc_q=99.7/99.5/100.0/100.0
+xscenes  vnk  readout+span1    2     2.1    100.0  2340   780   theta_mae=1.0 beta_mae=1.9   eq_dev=1.3deg eq_err90=0.000 (pairs 1170)   acc_in=100.0 acc_out=100.0 (n_out 195)   acc_q=100.0/100.0/100.0/100.0
+[2026-11-08T03:25:49.014] error: *** JOB 65666494 ON gl3269 CANCELLED AT 2026-11-08T03:25:49 DUE TO TIME LIMIT ***

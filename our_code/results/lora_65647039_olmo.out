@@ -1,0 +1,75 @@
+peft 0.21.2
+##### LORA olmo #####
+=== smoke test (sup+cons, 5 steps, held-out eval only) ===
+labelled 2340  pairs 4680  test 780 (out of range 195)
+answer tokens: {'front': 'front', 'left': 'left', 'back': 'back', 'right': 'right'}
+trainable params: 16,777,216 || all params: 7,315,394,560 || trainable%: 0.2293
+step    0  sup=2.139  cons=1.646  (3s)
+step    4  sup=1.806  cons=1.304  (11s)
+[sup+cons: held-out scenes] acc=25.3  acc_in=25.6  acc_out=24.1  eq_err90=0.988  pairs90=1170
+##### DONE lora sup+cons #####
+=== smoke ok ===
+=== olmo: base ===
+labelled 2340  pairs 4680  test 780 (out of range 195)
+answer tokens: {'front': 'front', 'left': 'left', 'back': 'back', 'right': 'right'}
+[base: held-out scenes] acc=22.9  acc_in=21.0  acc_out=28.7  eq_err90=0.915  pairs90=1170
+[base: base set] acc=22.9  acc_in=21.3  acc_out=27.6
+##### DONE lora base #####
+=== olmo: sup ===
+labelled 2340  pairs 4680  test 780 (out of range 195)
+trainable params: 16,777,216 || all params: 7,315,394,560 || trainable%: 0.2293
+step    0  sup=2.139  (1s)
+step   50  sup=1.482  (37s)
+step  100  sup=1.263  (73s)
+step  150  sup=0.748  (110s)
+step  200  sup=0.429  (146s)
+step  250  sup=1.573  (182s)
+step  300  sup=0.553  (219s)
+step  350  sup=0.147  (255s)
+step  400  sup=0.024  (292s)
+step  450  sup=0.064  (328s)
+step  500  sup=0.488  (365s)
+step  550  sup=0.097  (401s)
+step  599  sup=0.075  (437s)
+[sup: held-out scenes] acc=79.6  acc_in=88.5  acc_out=52.8  eq_err90=0.290  pairs90=1170
+[sup: base set] acc=80.3  acc_in=89.3  acc_out=54.4
+##### DONE lora sup #####
+=== olmo: sup+cons ===
+labelled 2340  pairs 4680  test 780 (out of range 195)
+trainable params: 16,777,216 || all params: 7,315,394,560 || trainable%: 0.2293
+step    0  sup=2.139  cons=1.646  (2s)
+step   50  sup=1.407  cons=0.088  (104s)
+step  100  sup=1.310  cons=0.012  (206s)
+step  150  sup=0.785  cons=0.521  (307s)
+step  200  sup=0.636  cons=0.178  (409s)
+step  250  sup=1.027  cons=0.453  (510s)
+step  300  sup=0.191  cons=0.248  (611s)
+step  350  sup=0.373  cons=0.384  (713s)
+step  400  sup=0.197  cons=0.204  (815s)
+step  450  sup=0.100  cons=0.124  (917s)
+step  500  sup=0.114  cons=0.134  (1018s)
+step  550  sup=0.198  cons=0.303  (1120s)
+step  599  sup=0.178  cons=0.046  (1219s)
+[sup+cons: held-out scenes] acc=92.2  acc_in=93.0  acc_out=89.7  eq_err90=0.126  pairs90=1170
+[sup+cons: base set] acc=91.5  acc_in=93.1  acc_out=86.7
+##### DONE lora sup+cons #####
+=== olmo: cons ===
+labelled 2340  pairs 4680  test 780 (out of range 195)
+trainable params: 16,777,216 || all params: 7,315,394,560 || trainable%: 0.2293
+step    0  cons=1.919  (2s)
+step   50  cons=0.003  (66s)
+step  100  cons=0.002  (131s)
+step  150  cons=0.001  (197s)
+step  200  cons=0.001  (262s)
+step  250  cons=0.001  (327s)
+step  300  cons=0.001  (392s)
+step  350  cons=0.000  (457s)
+step  400  cons=0.000  (522s)
+step  450  cons=0.001  (587s)
+step  500  cons=0.001  (652s)
+step  550  cons=0.001  (717s)
+step  599  cons=0.000  (781s)
+[cons: held-out scenes] acc=22.7  acc_in=20.2  acc_out=30.3  eq_err90=0.889  pairs90=1170
+[cons: base set] acc=26.6  acc_in=25.6  acc_out=29.3
+##### DONE lora cons #####
+##### DONE lora olmo #####

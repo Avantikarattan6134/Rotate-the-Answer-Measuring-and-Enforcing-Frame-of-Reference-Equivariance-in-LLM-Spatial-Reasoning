@@ -1,0 +1,319 @@
+##### EFF qwen #####
+
+##### qwen theta token: features (3900, 3584), angle values 72 #####
+A. linear decodability of [cos, sin](2 pi angle / P), 5-fold CV R^2 (best ridge lambda):
+   period  360: R^2 =  1.000   (lambda 10)
+   period  180: R^2 =  0.999   (lambda 10)
+   period  120: R^2 =  0.999   (lambda 10)
+   period   90: R^2 =  0.999   (lambda 10)
+   period  100: R^2 =  0.999   (lambda 10)
+   period   50: R^2 =  0.999   (lambda 10)
+   period   20: R^2 =  0.999   (lambda 10)
+   period   10: R^2 =  1.000   (lambda 10)
+B. linear extrapolation of the angle: fit [cos, sin](angle) on angle < 270, read back with atan2:
+   lambda       10: MAE in range (held-out scenes)   0.2 deg   out of range  70.5 deg   mean predicted angle out of range 241.8 (true mean 315)
+   lambda      100: MAE in range (held-out scenes)   0.5 deg   out of range  69.3 deg   mean predicted angle out of range 243.0 (true mean 315)
+   lambda     1000: MAE in range (held-out scenes)   1.0 deg   out of range  67.9 deg   mean predicted angle out of range 244.4 (true mean 315)
+   lambda    10000: MAE in range (held-out scenes)   2.4 deg   out of range  70.6 deg   mean predicted angle out of range 241.7 (true mean 315)
+C. variance of the features explained by the angle (R^2 of features regressed on angle designs, CV by scene):
+   one-hot angle (ceiling; theta is on a 5-deg grid, beta is not): R^2 =  0.758
+   period 360 + harmonics 180, 120, 90                       : R^2 =  0.244
+   period 360 only                                           : R^2 =  0.121
+   digit cycles 100 + 50, 33.3, 25                           : R^2 =  0.066
+   period 10 (ones digit)                                    : R^2 =  0.082
+   360-family + digit cycles                                 : R^2 =  0.404
+D. linear decodability of the digits (ridge to one-hot, argmax, 5-fold CV accuracy %):
+   hundreds: acc 100.0   (chance 27.9, lambda 10)
+   tens    : acc 100.0   (chance 11.4, lambda 10)
+   ones    : acc 100.0   (chance 50.4, lambda 10)
+
+##### qwen beta token: features (3900, 3584), angle values 267 #####
+A. linear decodability of [cos, sin](2 pi angle / P), 5-fold CV R^2 (best ridge lambda):
+   period  360: R^2 =  0.976   (lambda 100)
+   period  180: R^2 =  0.927   (lambda 100)
+   period  120: R^2 =  0.896   (lambda 100)
+   period   90: R^2 =  0.902   (lambda 100)
+   period  100: R^2 =  0.943   (lambda 100)
+   period   50: R^2 =  0.940   (lambda 100)
+   period   20: R^2 =  0.813   (lambda 100)
+   period   10: R^2 =  0.982   (lambda 100)
+B. linear extrapolation of the angle: fit [cos, sin](angle) on angle < 270, read back with atan2:
+   lambda       10: MAE in range (held-out scenes)   0.5 deg   out of range  63.0 deg   mean predicted angle out of range 248.8 (true mean 315)
+   lambda      100: MAE in range (held-out scenes)   1.1 deg   out of range  63.5 deg   mean predicted angle out of range 248.3 (true mean 315)
+   lambda     1000: MAE in range (held-out scenes)   2.4 deg   out of range  63.4 deg   mean predicted angle out of range 248.4 (true mean 315)
+   lambda    10000: MAE in range (held-out scenes)   5.1 deg   out of range  69.6 deg   mean predicted angle out of range 242.2 (true mean 315)
+C. variance of the features explained by the angle (R^2 of features regressed on angle designs, CV by scene):
+   one-hot angle (ceiling; theta is on a 5-deg grid, beta is not): R^2 =  0.231
+   period 360 + harmonics 180, 120, 90                       : R^2 =  0.179
+   period 360 only                                           : R^2 =  0.092
+   digit cycles 100 + 50, 33.3, 25                           : R^2 =  0.031
+   period 10 (ones digit)                                    : R^2 =  0.007
+   360-family + digit cycles                                 : R^2 =  0.234
+D. linear decodability of the digits (ridge to one-hot, argmax, 5-fold CV accuracy %):
+   hundreds: acc 100.0   (chance 29.1, lambda 100)
+   tens    : acc 100.0   (chance 13.0, lambda 100)
+   ones    : acc 100.0   (chance 12.0, lambda 100)
+
+##### DONE fourier qwen #####
+
+##### qwen3 theta token: features (3900, 4096), angle values 72 #####
+A. linear decodability of [cos, sin](2 pi angle / P), 5-fold CV R^2 (best ridge lambda):
+   period  360: R^2 =  1.000   (lambda 10)
+   period  180: R^2 =  0.999   (lambda 10)
+   period  120: R^2 =  0.999   (lambda 10)
+   period   90: R^2 =  0.999   (lambda 10)
+   period  100: R^2 =  0.999   (lambda 10)
+   period   50: R^2 =  0.999   (lambda 10)
+   period   20: R^2 =  0.998   (lambda 10)
+   period   10: R^2 =  1.000   (lambda 10)
+B. linear extrapolation of the angle: fit [cos, sin](angle) on angle < 270, read back with atan2:
+   lambda       10: MAE in range (held-out scenes)   0.2 deg   out of range  59.6 deg   mean predicted angle out of range 252.7 (true mean 315)
+   lambda      100: MAE in range (held-out scenes)   0.4 deg   out of range  56.4 deg   mean predicted angle out of range 255.9 (true mean 315)
+   lambda     1000: MAE in range (held-out scenes)   0.9 deg   out of range  51.3 deg   mean predicted angle out of range 261.0 (true mean 315)
+   lambda    10000: MAE in range (held-out scenes)   2.1 deg   out of range  51.5 deg   mean predicted angle out of range 260.8 (true mean 315)
+C. variance of the features explained by the angle (R^2 of features regressed on angle designs, CV by scene):
+   one-hot angle (ceiling; theta is on a 5-deg grid, beta is not): R^2 =  0.821
+   period 360 + harmonics 180, 120, 90                       : R^2 =  0.384
+   period 360 only                                           : R^2 =  0.216
+   digit cycles 100 + 50, 33.3, 25                           : R^2 =  0.093
+   period 10 (ones digit)                                    : R^2 =  0.079
+   360-family + digit cycles                                 : R^2 =  0.560
+D. linear decodability of the digits (ridge to one-hot, argmax, 5-fold CV accuracy %):
+   hundreds: acc 100.0   (chance 27.9, lambda 10)
+   tens    : acc 100.0   (chance 11.4, lambda 10)
+   ones    : acc 100.0   (chance 50.4, lambda 10)
+
+##### qwen3 beta token: features (3900, 4096), angle values 267 #####
+A. linear decodability of [cos, sin](2 pi angle / P), 5-fold CV R^2 (best ridge lambda):
+   period  360: R^2 =  0.982   (lambda 100)
+   period  180: R^2 =  0.945   (lambda 100)
+   period  120: R^2 =  0.926   (lambda 100)
+   period   90: R^2 =  0.912   (lambda 100)
+   period  100: R^2 =  0.944   (lambda 100)
+   period   50: R^2 =  0.923   (lambda 100)
+   period   20: R^2 =  0.798   (lambda 100)
+   period   10: R^2 =  0.989   (lambda 100)
+B. linear extrapolation of the angle: fit [cos, sin](angle) on angle < 270, read back with atan2:
+   lambda       10: MAE in range (held-out scenes)   0.5 deg   out of range  65.5 deg   mean predicted angle out of range 246.3 (true mean 315)
+   lambda      100: MAE in range (held-out scenes)   1.1 deg   out of range  60.9 deg   mean predicted angle out of range 250.9 (true mean 315)
+   lambda     1000: MAE in range (held-out scenes)   2.0 deg   out of range  57.7 deg   mean predicted angle out of range 254.1 (true mean 315)
+   lambda    10000: MAE in range (held-out scenes)   4.4 deg   out of range  63.4 deg   mean predicted angle out of range 248.4 (true mean 315)
+C. variance of the features explained by the angle (R^2 of features regressed on angle designs, CV by scene):
+   one-hot angle (ceiling; theta is on a 5-deg grid, beta is not): R^2 =  0.253
+   period 360 + harmonics 180, 120, 90                       : R^2 =  0.257
+   period 360 only                                           : R^2 =  0.153
+   digit cycles 100 + 50, 33.3, 25                           : R^2 =  0.043
+   period 10 (ones digit)                                    : R^2 =  0.010
+   360-family + digit cycles                                 : R^2 =  0.336
+D. linear decodability of the digits (ridge to one-hot, argmax, 5-fold CV accuracy %):
+   hundreds: acc 100.0   (chance 29.1, lambda 100)
+   tens    : acc 100.0   (chance 13.0, lambda 100)
+   ones    : acc 100.0   (chance 12.0, lambda 100)
+
+##### DONE fourier qwen3 #####
+
+##### olmo theta token: features (3900, 4096), angle values 72 #####
+A. linear decodability of [cos, sin](2 pi angle / P), 5-fold CV R^2 (best ridge lambda):
+   period  360: R^2 =  1.000   (lambda 10)
+   period  180: R^2 =  1.000   (lambda 10)
+   period  120: R^2 =  1.000   (lambda 10)
+   period   90: R^2 =  1.000   (lambda 10)
+   period  100: R^2 =  1.000   (lambda 10)
+   period   50: R^2 =  1.000   (lambda 10)
+   period   20: R^2 =  1.000   (lambda 10)
+   period   10: R^2 =  1.000   (lambda 10)
+B. linear extrapolation of the angle: fit [cos, sin](angle) on angle < 270, read back with atan2:
+   lambda       10: MAE in range (held-out scenes)   0.1 deg   out of range  81.5 deg   mean predicted angle out of range 230.7 (true mean 315)
+   lambda      100: MAE in range (held-out scenes)   0.2 deg   out of range  80.9 deg   mean predicted angle out of range 231.4 (true mean 315)
+   lambda     1000: MAE in range (held-out scenes)   0.5 deg   out of range  78.9 deg   mean predicted angle out of range 233.4 (true mean 315)
+   lambda    10000: MAE in range (held-out scenes)   1.1 deg   out of range  77.7 deg   mean predicted angle out of range 234.6 (true mean 315)
+C. variance of the features explained by the angle (R^2 of features regressed on angle designs, CV by scene):
+   one-hot angle (ceiling; theta is on a 5-deg grid, beta is not): R^2 =  0.787
+   period 360 + harmonics 180, 120, 90                       : R^2 =  0.307
+   period 360 only                                           : R^2 =  0.171
+   digit cycles 100 + 50, 33.3, 25                           : R^2 =  0.115
+   period 10 (ones digit)                                    : R^2 =  0.058
+   360-family + digit cycles                                 : R^2 =  0.475
+D. linear decodability of the digits (ridge to one-hot, argmax, 5-fold CV accuracy %):
+   hundreds: acc 100.0   (chance 27.9, lambda 10)
+   tens    : acc 100.0   (chance 11.4, lambda 10)
+   ones    : acc 100.0   (chance 50.4, lambda 10)
+
+##### olmo beta token: features (3900, 4096), angle values 267 #####
+A. linear decodability of [cos, sin](2 pi angle / P), 5-fold CV R^2 (best ridge lambda):
+   period  360: R^2 =  0.987   (lambda 100)
+   period  180: R^2 =  0.972   (lambda 100)
+   period  120: R^2 =  0.961   (lambda 100)
+   period   90: R^2 =  0.958   (lambda 100)
+   period  100: R^2 =  0.979   (lambda 100)
+   period   50: R^2 =  0.979   (lambda 100)
+   period   20: R^2 =  0.920   (lambda 100)
+   period   10: R^2 =  0.975   (lambda 100)
+B. linear extrapolation of the angle: fit [cos, sin](angle) on angle < 270, read back with atan2:
+   lambda       10: MAE in range (held-out scenes)   0.2 deg   out of range  79.3 deg   mean predicted angle out of range 232.4 (true mean 315)
+   lambda      100: MAE in range (held-out scenes)   0.5 deg   out of range  75.6 deg   mean predicted angle out of range 236.2 (true mean 315)
+   lambda     1000: MAE in range (held-out scenes)   1.1 deg   out of range  73.3 deg   mean predicted angle out of range 238.5 (true mean 315)
+   lambda    10000: MAE in range (held-out scenes)   2.7 deg   out of range  76.0 deg   mean predicted angle out of range 235.8 (true mean 315)
+C. variance of the features explained by the angle (R^2 of features regressed on angle designs, CV by scene):
+   one-hot angle (ceiling; theta is on a 5-deg grid, beta is not): R^2 =  0.315
+   period 360 + harmonics 180, 120, 90                       : R^2 =  0.182
+   period 360 only                                           : R^2 =  0.100
+   digit cycles 100 + 50, 33.3, 25                           : R^2 =  0.057
+   period 10 (ones digit)                                    : R^2 =  0.017
+   360-family + digit cycles                                 : R^2 =  0.265
+D. linear decodability of the digits (ridge to one-hot, argmax, 5-fold CV accuracy %):
+   hundreds: acc 100.0   (chance 29.1, lambda 100)
+   tens    : acc  99.9   (chance 13.0, lambda 100)
+   ones    : acc  99.9   (chance 12.0, lambda 100)
+
+##### DONE fourier olmo #####
+=== smoke test ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.05 n-pairs=100
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  decomp readout+span1+lab0.05+np100    0    27.2     71.2   117   780   theta_mae=13.0 beta_mae=24.1   eq_dev=21.7deg eq_err90=0.229 (pairs 1170)   acc_in=73.0 acc_out=65.6 (n_out 195)   acc_q=67.2/79.0/72.8/65.6
+=== smoke ok ===
+=== qwen number token: labelled fraction 0.05, pairs 0 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.05 n-pairs=0
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.05+np0    0    54.7     47.4   117   780   eq_dev=70.1deg eq_err90=0.707 (pairs 1170)   acc_in=55.9 acc_out=22.1 (n_out 195)   acc_q=52.8/55.9/59.0/22.1
+xscenes  mlp  out+span1+lab0.05+np0    1    56.9     45.5   131   780   eq_dev=74.9deg eq_err90=0.705 (pairs 1170)   acc_in=52.6 acc_out=24.1 (n_out 195)   acc_q=52.8/51.3/53.8/24.1
+xscenes  mlp  out+span1+lab0.05+np0    2    58.5     48.2   135   780   eq_dev=76.3deg eq_err90=0.711 (pairs 1170)   acc_in=57.6 acc_out=20.0 (n_out 195)   acc_q=57.4/64.6/50.8/20.0
+xscenes  decomp readout+span1+lab0.05+np0    0    27.3     73.3   117   780   theta_mae=23.1 beta_mae=14.1   eq_dev=36.2deg eq_err90=0.415 (pairs 1170)   acc_in=88.2 acc_out=28.7 (n_out 195)   acc_q=87.7/89.2/87.7/28.7
+xscenes  decomp readout+span1+lab0.05+np0    1    28.5     70.1   131   780   theta_mae=23.6 beta_mae=16.5   eq_dev=36.9deg eq_err90=0.434 (pairs 1170)   acc_in=84.3 acc_out=27.7 (n_out 195)   acc_q=86.2/84.1/82.6/27.7
+xscenes  decomp readout+span1+lab0.05+np0    2    27.4     70.6   135   780   theta_mae=21.0 beta_mae=15.3   eq_dev=36.1deg eq_err90=0.433 (pairs 1170)   acc_in=84.3 acc_out=29.7 (n_out 195)   acc_q=82.6/86.2/84.1/29.7
+=== qwen number token: labelled fraction 0.05, pairs 100 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.05 n-pairs=100
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.05+np100    0    61.6     46.8   117   780   eq_dev=57.8deg eq_err90=0.584 (pairs 1170)   acc_in=51.5 acc_out=32.8 (n_out 195)   acc_q=47.7/57.9/48.7/32.8
+xscenes  mlp  out+span1+lab0.05+np100    1    56.2     46.2   131   780   eq_dev=66.0deg eq_err90=0.652 (pairs 1170)   acc_in=51.5 acc_out=30.3 (n_out 195)   acc_q=49.2/57.9/47.2/30.3
+xscenes  mlp  out+span1+lab0.05+np100    2    55.6     48.3   135   780   eq_dev=67.5deg eq_err90=0.641 (pairs 1170)   acc_in=50.3 acc_out=42.6 (n_out 195)   acc_q=46.7/51.8/52.3/42.6
+xscenes  decomp readout+span1+lab0.05+np100    0    17.9     80.6   117   780   theta_mae=4.6 beta_mae=16.9   eq_dev=12.9deg eq_err90=0.151 (pairs 1170)   acc_in=81.9 acc_out=76.9 (n_out 195)   acc_q=81.0/84.1/80.5/76.9
+xscenes  decomp readout+span1+lab0.05+np100    1    13.6     85.4   131   780   theta_mae=3.6 beta_mae=12.7   eq_dev=11.3deg eq_err90=0.124 (pairs 1170)   acc_in=87.0 acc_out=80.5 (n_out 195)   acc_q=86.2/88.7/86.2/80.5
+xscenes  decomp readout+span1+lab0.05+np100    2    15.3     84.6   135   780   theta_mae=4.0 beta_mae=14.7   eq_dev=12.3deg eq_err90=0.115 (pairs 1170)   acc_in=85.0 acc_out=83.6 (n_out 195)   acc_q=86.2/84.1/84.6/83.6
+=== qwen number token: labelled fraction 0.05, pairs 1000 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.05 n-pairs=1000
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.05+np1000    0    55.4     48.3   117   780   eq_dev=16.3deg eq_err90=0.175 (pairs 1170)   acc_in=49.4 acc_out=45.1 (n_out 195)   acc_q=48.7/50.8/48.7/45.1
+xscenes  mlp  out+span1+lab0.05+np1000    1    47.7     55.6   131   780   eq_dev=18.3deg eq_err90=0.191 (pairs 1170)   acc_in=56.9 acc_out=51.8 (n_out 195)   acc_q=57.4/56.9/56.4/51.8
+xscenes  mlp  out+span1+lab0.05+np1000    2    46.8     56.2   135   780   eq_dev=22.9deg eq_err90=0.207 (pairs 1170)   acc_in=56.8 acc_out=54.4 (n_out 195)   acc_q=56.9/58.5/54.9/54.4
+xscenes  decomp readout+span1+lab0.05+np1000    0    17.1     84.7   117   780   theta_mae=1.2 beta_mae=17.0   eq_dev=6.9deg eq_err90=0.052 (pairs 1170)   acc_in=84.8 acc_out=84.6 (n_out 195)   acc_q=84.6/84.6/85.1/84.6
+xscenes  decomp readout+span1+lab0.05+np1000    1    11.3     87.7   131   780   theta_mae=1.0 beta_mae=11.2   eq_dev=5.2deg eq_err90=0.056 (pairs 1170)   acc_in=88.4 acc_out=85.6 (n_out 195)   acc_q=87.7/89.2/88.2/85.6
+xscenes  decomp readout+span1+lab0.05+np1000    2    10.8     89.2   135   780   theta_mae=1.2 beta_mae=10.6   eq_dev=5.3deg eq_err90=0.075 (pairs 1170)   acc_in=89.4 acc_out=88.7 (n_out 195)   acc_q=87.7/89.7/90.8/88.7
+=== qwen number token: labelled fraction 0.05, pairs all ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.05 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.05    0    29.1     71.0   117   780   eq_dev=9.5deg eq_err90=0.080 (pairs 1170)   acc_in=71.6 acc_out=69.2 (n_out 195)   acc_q=71.3/71.8/71.8/69.2
+xscenes  mlp  out+span1+lab0.05    1    20.3     79.0   131   780   eq_dev=11.3deg eq_err90=0.129 (pairs 1170)   acc_in=79.8 acc_out=76.4 (n_out 195)   acc_q=80.5/80.5/78.5/76.4
+xscenes  mlp  out+span1+lab0.05    2    14.0     86.9   135   780   eq_dev=10.6deg eq_err90=0.105 (pairs 1170)   acc_in=87.5 acc_out=85.1 (n_out 195)   acc_q=87.7/85.1/89.7/85.1
+xscenes  decomp readout+span1+lab0.05    0    10.8     88.2   117   780   theta_mae=0.8 beta_mae=10.7   eq_dev=4.5deg eq_err90=0.034 (pairs 1170)   acc_in=88.5 acc_out=87.2 (n_out 195)   acc_q=87.7/88.2/89.7/87.2
+xscenes  decomp readout+span1+lab0.05    1     7.5     92.8   131   780   theta_mae=0.7 beta_mae=7.5   eq_dev=3.3deg eq_err90=0.038 (pairs 1170)   acc_in=92.5 acc_out=93.8 (n_out 195)   acc_q=92.8/93.3/91.3/93.8
+xscenes  decomp readout+span1+lab0.05    2    10.2     91.3   135   780   theta_mae=0.6 beta_mae=10.1   eq_dev=4.2deg eq_err90=0.055 (pairs 1170)   acc_in=92.0 acc_out=89.2 (n_out 195)   acc_q=91.8/92.3/91.8/89.2
+=== qwen number token: labelled fraction 0.1, pairs 0 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.1 n-pairs=0
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.1+np0    0    40.7     58.2   233   780   eq_dev=56.9deg eq_err90=0.595 (pairs 1170)   acc_in=67.7 acc_out=29.7 (n_out 195)   acc_q=61.5/69.2/72.3/29.7
+xscenes  mlp  out+span1+lab0.1+np0    1    39.4     61.4   229   780   eq_dev=53.5deg eq_err90=0.540 (pairs 1170)   acc_in=72.6 acc_out=27.7 (n_out 195)   acc_q=71.3/72.3/74.4/27.7
+xscenes  mlp  out+span1+lab0.1+np0    2    42.5     58.7   243   780   eq_dev=58.3deg eq_err90=0.586 (pairs 1170)   acc_in=68.9 acc_out=28.2 (n_out 195)   acc_q=68.2/71.8/66.7/28.2
+xscenes  decomp readout+span1+lab0.1+np0    0    21.7     77.4   233   780   theta_mae=18.9 beta_mae=10.1   eq_dev=30.5deg eq_err90=0.374 (pairs 1170)   acc_in=93.0 acc_out=30.8 (n_out 195)   acc_q=93.3/91.8/93.8/30.8
+xscenes  decomp readout+span1+lab0.1+np0    1    23.0     75.3   229   780   theta_mae=21.8 beta_mae=9.8   eq_dev=34.0deg eq_err90=0.409 (pairs 1170)   acc_in=91.5 acc_out=26.7 (n_out 195)   acc_q=92.8/91.3/90.3/26.7
+xscenes  decomp readout+span1+lab0.1+np0    2    21.5     76.9   243   780   theta_mae=18.9 beta_mae=10.8   eq_dev=30.8deg eq_err90=0.352 (pairs 1170)   acc_in=89.7 acc_out=38.5 (n_out 195)   acc_q=89.7/90.3/89.2/38.5
+=== qwen number token: labelled fraction 0.1, pairs 100 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.1 n-pairs=100
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.1+np100    0    46.2     56.2   233   780   eq_dev=55.9deg eq_err90=0.565 (pairs 1170)   acc_in=63.1 acc_out=35.4 (n_out 195)   acc_q=57.9/65.6/65.6/35.4
+xscenes  mlp  out+span1+lab0.1+np100    1    41.8     56.8   229   780   eq_dev=54.4deg eq_err90=0.562 (pairs 1170)   acc_in=64.4 acc_out=33.8 (n_out 195)   acc_q=62.1/68.2/63.1/33.8
+xscenes  mlp  out+span1+lab0.1+np100    2    45.9     56.0   243   780   eq_dev=53.6deg eq_err90=0.532 (pairs 1170)   acc_in=62.2 acc_out=37.4 (n_out 195)   acc_q=64.6/59.0/63.1/37.4
+xscenes  decomp readout+span1+lab0.1+np100    0    11.4     89.2   233   780   theta_mae=3.0 beta_mae=11.1   eq_dev=10.3deg eq_err90=0.091 (pairs 1170)   acc_in=90.9 acc_out=84.1 (n_out 195)   acc_q=91.8/90.8/90.3/84.1
+xscenes  decomp readout+span1+lab0.1+np100    1    10.1     90.0   229   780   theta_mae=3.0 beta_mae=9.5   eq_dev=9.8deg eq_err90=0.108 (pairs 1170)   acc_in=91.5 acc_out=85.6 (n_out 195)   acc_q=91.8/91.3/91.3/85.6
+xscenes  decomp readout+span1+lab0.1+np100    2    12.2     87.7   243   780   theta_mae=2.5 beta_mae=11.8   eq_dev=10.7deg eq_err90=0.108 (pairs 1170)   acc_in=88.4 acc_out=85.6 (n_out 195)   acc_q=85.6/89.7/89.7/85.6
+=== qwen number token: labelled fraction 0.1, pairs 1000 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.1 n-pairs=1000
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.1+np1000    0    16.7     84.1   233   780   eq_dev=14.8deg eq_err90=0.153 (pairs 1170)   acc_in=85.3 acc_out=80.5 (n_out 195)   acc_q=86.7/85.1/84.1/80.5
+xscenes  mlp  out+span1+lab0.1+np1000    1    33.4     67.2   229   780   eq_dev=21.4deg eq_err90=0.221 (pairs 1170)   acc_in=69.4 acc_out=60.5 (n_out 195)   acc_q=70.3/68.7/69.2/60.5
+xscenes  mlp  out+span1+lab0.1+np1000    2    21.8     77.8   243   780   eq_dev=17.6deg eq_err90=0.198 (pairs 1170)   acc_in=78.6 acc_out=75.4 (n_out 195)   acc_q=77.4/80.5/77.9/75.4
+xscenes  decomp readout+span1+lab0.1+np1000    0     7.5     94.2   233   780   theta_mae=1.1 beta_mae=7.3   eq_dev=5.4deg eq_err90=0.045 (pairs 1170)   acc_in=94.4 acc_out=93.8 (n_out 195)   acc_q=93.8/93.8/95.4/93.8
+xscenes  decomp readout+span1+lab0.1+np1000    1     6.1     95.4   229   780   theta_mae=1.0 beta_mae=6.0   eq_dev=4.5deg eq_err90=0.046 (pairs 1170)   acc_in=95.9 acc_out=93.8 (n_out 195)   acc_q=96.4/95.4/95.9/93.8
+xscenes  decomp readout+span1+lab0.1+np1000    2     7.6     92.7   243   780   theta_mae=1.1 beta_mae=7.5   eq_dev=5.5deg eq_err90=0.069 (pairs 1170)   acc_in=93.0 acc_out=91.8 (n_out 195)   acc_q=92.8/92.8/93.3/91.8
+=== qwen number token: labelled fraction 0.1, pairs all ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.1    0     9.0     90.9   233   780   eq_dev=8.0deg eq_err90=0.079 (pairs 1170)   acc_in=91.3 acc_out=89.7 (n_out 195)   acc_q=90.8/91.8/91.3/89.7
+xscenes  mlp  out+span1+lab0.1    1     8.0     93.2   229   780   eq_dev=7.3deg eq_err90=0.081 (pairs 1170)   acc_in=93.3 acc_out=92.8 (n_out 195)   acc_q=91.8/93.3/94.9/92.8
+xscenes  mlp  out+span1+lab0.1    2     8.4     92.1   243   780   eq_dev=8.4deg eq_err90=0.084 (pairs 1170)   acc_in=93.0 acc_out=89.2 (n_out 195)   acc_q=92.3/92.3/94.4/89.2
+xscenes  decomp readout+span1+lab0.1    0     6.5     94.9   233   780   theta_mae=0.6 beta_mae=6.4   eq_dev=3.9deg eq_err90=0.056 (pairs 1170)   acc_in=95.2 acc_out=93.8 (n_out 195)   acc_q=95.4/94.4/95.9/93.8
+xscenes  decomp readout+span1+lab0.1    1     5.3     96.5   229   780   theta_mae=0.7 beta_mae=5.2   eq_dev=3.2deg eq_err90=0.033 (pairs 1170)   acc_in=96.9 acc_out=95.4 (n_out 195)   acc_q=98.5/96.9/95.4/95.4
+xscenes  decomp readout+span1+lab0.1    2     7.9     93.2   243   780   theta_mae=0.6 beta_mae=7.8   eq_dev=3.9deg eq_err90=0.038 (pairs 1170)   acc_in=93.7 acc_out=91.8 (n_out 195)   acc_q=93.3/93.8/93.8/91.8
+=== qwen number token: labelled fraction 0.25, pairs 0 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.25 n-pairs=0
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.25+np0    0    24.1     75.1   600   780   eq_dev=35.3deg eq_err90=0.405 (pairs 1170)   acc_in=88.4 acc_out=35.4 (n_out 195)   acc_q=85.6/89.7/89.7/35.4
+xscenes  mlp  out+span1+lab0.25+np0    1    27.1     72.4   592   780   eq_dev=39.1deg eq_err90=0.436 (pairs 1170)   acc_in=85.1 acc_out=34.4 (n_out 195)   acc_q=87.2/81.5/86.7/34.4
+xscenes  mlp  out+span1+lab0.25+np0    2    26.6     72.1   577   780   eq_dev=37.7deg eq_err90=0.424 (pairs 1170)   acc_in=82.9 acc_out=39.5 (n_out 195)   acc_q=80.5/85.1/83.1/39.5
+xscenes  decomp readout+span1+lab0.25+np0    0    20.5     79.1   600   780   theta_mae=18.2 beta_mae=7.7   eq_dev=30.7deg eq_err90=0.357 (pairs 1170)   acc_in=94.9 acc_out=31.8 (n_out 195)   acc_q=93.8/95.4/95.4/31.8
+xscenes  decomp readout+span1+lab0.25+np0    1    19.9     78.6   592   780   theta_mae=18.4 beta_mae=6.8   eq_dev=31.0deg eq_err90=0.379 (pairs 1170)   acc_in=94.7 acc_out=30.3 (n_out 195)   acc_q=93.8/95.4/94.9/30.3
+xscenes  decomp readout+span1+lab0.25+np0    2    20.3     79.5   577   780   theta_mae=18.5 beta_mae=7.7   eq_dev=30.6deg eq_err90=0.362 (pairs 1170)   acc_in=95.7 acc_out=30.8 (n_out 195)   acc_q=96.4/95.9/94.9/30.8
+=== qwen number token: labelled fraction 0.25, pairs 100 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.25 n-pairs=100
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.25+np100    0    21.3     78.7   600   780   eq_dev=30.1deg eq_err90=0.316 (pairs 1170)   acc_in=86.8 acc_out=54.4 (n_out 195)   acc_q=85.1/89.2/86.2/54.4
+xscenes  mlp  out+span1+lab0.25+np100    1    26.2     73.6   592   780   eq_dev=36.6deg eq_err90=0.404 (pairs 1170)   acc_in=81.4 acc_out=50.3 (n_out 195)   acc_q=80.5/82.1/81.5/50.3
+xscenes  mlp  out+span1+lab0.25+np100    2    26.8     73.8   577   780   eq_dev=38.9deg eq_err90=0.388 (pairs 1170)   acc_in=82.4 acc_out=48.2 (n_out 195)   acc_q=81.5/85.1/80.5/48.2
+xscenes  decomp readout+span1+lab0.25+np100    0     8.3     91.9   600   780   theta_mae=1.9 beta_mae=8.0   eq_dev=7.8deg eq_err90=0.078 (pairs 1170)   acc_in=93.0 acc_out=88.7 (n_out 195)   acc_q=92.8/92.8/93.3/88.7
+xscenes  decomp readout+span1+lab0.25+np100    1     6.8     93.5   592   780   theta_mae=2.0 beta_mae=6.3   eq_dev=7.2deg eq_err90=0.085 (pairs 1170)   acc_in=94.7 acc_out=89.7 (n_out 195)   acc_q=94.9/94.9/94.4/89.7
+xscenes  decomp readout+span1+lab0.25+np100    2     7.4     92.6   577   780   theta_mae=1.9 beta_mae=7.1   eq_dev=7.6deg eq_err90=0.062 (pairs 1170)   acc_in=93.8 acc_out=88.7 (n_out 195)   acc_q=94.4/94.4/92.8/88.7
+=== qwen number token: labelled fraction 0.25, pairs 1000 ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.25 n-pairs=1000
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.25+np1000    0     9.7     91.4   600   780   eq_dev=10.5deg eq_err90=0.093 (pairs 1170)   acc_in=91.8 acc_out=90.3 (n_out 195)   acc_q=92.3/91.3/91.8/90.3
+xscenes  mlp  out+span1+lab0.25+np1000    1    12.3     87.2   592   780   eq_dev=14.8deg eq_err90=0.163 (pairs 1170)   acc_in=88.4 acc_out=83.6 (n_out 195)   acc_q=89.7/89.7/85.6/83.6
+xscenes  mlp  out+span1+lab0.25+np1000    2    11.1     89.0   577   780   eq_dev=12.8deg eq_err90=0.147 (pairs 1170)   acc_in=89.2 acc_out=88.2 (n_out 195)   acc_q=90.3/87.7/89.7/88.2
+xscenes  decomp readout+span1+lab0.25+np1000    0     5.9     95.1   600   780   theta_mae=0.9 beta_mae=5.8   eq_dev=4.9deg eq_err90=0.039 (pairs 1170)   acc_in=95.6 acc_out=93.8 (n_out 195)   acc_q=94.9/95.9/95.9/93.8
+xscenes  decomp readout+span1+lab0.25+np1000    1     4.6     96.3   592   780   theta_mae=0.8 beta_mae=4.4   eq_dev=4.0deg eq_err90=0.040 (pairs 1170)   acc_in=96.6 acc_out=95.4 (n_out 195)   acc_q=96.4/97.4/95.9/95.4
+xscenes  decomp readout+span1+lab0.25+np1000    2     5.7     95.3   577   780   theta_mae=1.0 beta_mae=5.6   eq_dev=4.6deg eq_err90=0.052 (pairs 1170)   acc_in=95.9 acc_out=93.3 (n_out 195)   acc_q=95.9/94.9/96.9/93.3
+=== qwen number token: labelled fraction 0.25, pairs all ===
+# cut-var=theta cut=270 max-turn=None label-frac=0.25 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+lab0.25    0     6.4     93.3   600   780   eq_dev=7.3deg eq_err90=0.082 (pairs 1170)   acc_in=93.8 acc_out=91.8 (n_out 195)   acc_q=93.8/93.3/94.4/91.8
+xscenes  mlp  out+span1+lab0.25    1     7.2     94.2   592   780   eq_dev=8.4deg eq_err90=0.081 (pairs 1170)   acc_in=94.7 acc_out=92.8 (n_out 195)   acc_q=94.9/93.3/95.9/92.8
+xscenes  mlp  out+span1+lab0.25    2     6.9     93.6   577   780   eq_dev=8.0deg eq_err90=0.080 (pairs 1170)   acc_in=94.4 acc_out=91.3 (n_out 195)   acc_q=94.4/92.8/95.9/91.3
+xscenes  decomp readout+span1+lab0.25    0     5.1     96.3   600   780   theta_mae=0.9 beta_mae=5.0   eq_dev=3.8deg eq_err90=0.023 (pairs 1170)   acc_in=96.4 acc_out=95.9 (n_out 195)   acc_q=95.9/97.4/95.9/95.9
+xscenes  decomp readout+span1+lab0.25    1     4.0     97.6   592   780   theta_mae=0.8 beta_mae=3.9   eq_dev=3.1deg eq_err90=0.030 (pairs 1170)   acc_in=97.9 acc_out=96.4 (n_out 195)   acc_q=97.9/97.9/97.9/96.4
+xscenes  decomp readout+span1+lab0.25    2     4.6     96.7   577   780   theta_mae=0.6 beta_mae=4.5   eq_dev=3.4deg eq_err90=0.021 (pairs 1170)   acc_in=97.1 acc_out=95.4 (n_out 195)   acc_q=97.4/97.4/96.4/95.4
+=== qwen number token: labelled fraction 1.0, pairs 0 ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=0
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+np0    0    17.3     82.7  2340   780   eq_dev=26.8deg eq_err90=0.307 (pairs 1170)   acc_in=95.4 acc_out=44.6 (n_out 195)   acc_q=93.8/94.4/97.9/44.6
+xscenes  mlp  out+span1+np0    1    18.0     81.7  2340   780   eq_dev=28.0deg eq_err90=0.328 (pairs 1170)   acc_in=95.6 acc_out=40.0 (n_out 195)   acc_q=95.4/95.9/95.4/40.0
+xscenes  mlp  out+span1+np0    2    17.9     82.7  2340   780   eq_dev=27.3deg eq_err90=0.297 (pairs 1170)   acc_in=95.2 acc_out=45.1 (n_out 195)   acc_q=94.4/93.8/97.4/45.1
+xscenes  decomp readout+span1+np0    0    19.5     80.0  2340   780   theta_mae=18.4 beta_mae=5.0   eq_dev=31.3deg eq_err90=0.391 (pairs 1170)   acc_in=99.0 acc_out=23.1 (n_out 195)   acc_q=99.5/99.0/98.5/23.1
+xscenes  decomp readout+span1+np0    1    19.5     80.0  2340   780   theta_mae=18.2 beta_mae=4.7   eq_dev=31.4deg eq_err90=0.374 (pairs 1170)   acc_in=97.6 acc_out=27.2 (n_out 195)   acc_q=97.4/96.9/98.5/27.2
+xscenes  decomp readout+span1+np0    2    19.3     79.1  2340   780   theta_mae=17.8 beta_mae=5.3   eq_dev=30.7deg eq_err90=0.389 (pairs 1170)   acc_in=96.2 acc_out=27.7 (n_out 195)   acc_q=96.4/96.4/95.9/27.7
+=== qwen number token: labelled fraction 1.0, pairs 100 ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=100
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+np100    0    12.6     88.3  2340   780   eq_dev=18.3deg eq_err90=0.191 (pairs 1170)   acc_in=93.8 acc_out=71.8 (n_out 195)   acc_q=93.8/92.8/94.9/71.8
+xscenes  mlp  out+span1+np100    1    13.2     89.1  2340   780   eq_dev=19.4deg eq_err90=0.190 (pairs 1170)   acc_in=94.5 acc_out=72.8 (n_out 195)   acc_q=93.3/95.4/94.9/72.8
+xscenes  mlp  out+span1+np100    2    12.7     87.3  2340   780   eq_dev=18.6deg eq_err90=0.196 (pairs 1170)   acc_in=92.8 acc_out=70.8 (n_out 195)   acc_q=92.8/91.8/93.8/70.8
+xscenes  decomp readout+span1+np100    0     6.1     94.7  2340   780   theta_mae=1.5 beta_mae=5.8   eq_dev=5.9deg eq_err90=0.069 (pairs 1170)   acc_in=95.7 acc_out=91.8 (n_out 195)   acc_q=95.9/95.4/95.9/91.8
+xscenes  decomp readout+span1+np100    1     4.5     97.1  2340   780   theta_mae=1.3 beta_mae=4.0   eq_dev=4.7deg eq_err90=0.045 (pairs 1170)   acc_in=98.5 acc_out=92.8 (n_out 195)   acc_q=97.9/99.0/98.5/92.8
+xscenes  decomp readout+span1+np100    2     5.3     94.7  2340   780   theta_mae=1.4 beta_mae=4.9   eq_dev=5.3deg eq_err90=0.062 (pairs 1170)   acc_in=96.2 acc_out=90.3 (n_out 195)   acc_q=95.9/96.9/95.9/90.3
+=== qwen number token: labelled fraction 1.0, pairs 1000 ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=1000
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+np1000    0     6.5     94.1  2340   780   eq_dev=8.0deg eq_err90=0.080 (pairs 1170)   acc_in=94.2 acc_out=93.8 (n_out 195)   acc_q=91.3/96.4/94.9/93.8
+xscenes  mlp  out+span1+np1000    1     7.4     92.9  2340   780   eq_dev=9.7deg eq_err90=0.109 (pairs 1170)   acc_in=93.3 acc_out=91.8 (n_out 195)   acc_q=91.8/93.8/94.4/91.8
+xscenes  mlp  out+span1+np1000    2     6.6     95.4  2340   780   eq_dev=8.1deg eq_err90=0.072 (pairs 1170)   acc_in=95.9 acc_out=93.8 (n_out 195)   acc_q=95.4/94.9/97.4/93.8
+xscenes  decomp readout+span1+np1000    0     4.2     97.6  2340   780   theta_mae=0.7 beta_mae=4.2   eq_dev=3.9deg eq_err90=0.032 (pairs 1170)   acc_in=97.8 acc_out=96.9 (n_out 195)   acc_q=96.9/97.9/98.5/96.9
+xscenes  decomp readout+span1+np1000    1     3.5     97.6  2340   780   theta_mae=0.6 beta_mae=3.3   eq_dev=2.9deg eq_err90=0.021 (pairs 1170)   acc_in=97.9 acc_out=96.4 (n_out 195)   acc_q=98.5/97.4/97.9/96.4
+xscenes  decomp readout+span1+np1000    2     4.1     97.1  2340   780   theta_mae=0.7 beta_mae=4.1   eq_dev=3.7deg eq_err90=0.030 (pairs 1170)   acc_in=97.6 acc_out=95.4 (n_out 195)   acc_q=96.9/97.4/98.5/95.4
+=== qwen number token: labelled fraction 1.0, pairs all ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1       0     6.4     95.4  2340   780   eq_dev=7.8deg eq_err90=0.072 (pairs 1170)   acc_in=95.6 acc_out=94.9 (n_out 195)   acc_q=94.9/94.9/96.9/94.9
+xscenes  mlp  out+span1       1     6.4     95.3  2340   780   eq_dev=7.7deg eq_err90=0.066 (pairs 1170)   acc_in=95.4 acc_out=94.9 (n_out 195)   acc_q=94.9/94.4/96.9/94.9
+xscenes  mlp  out+span1       2     6.2     95.0  2340   780   eq_dev=7.6deg eq_err90=0.074 (pairs 1170)   acc_in=95.0 acc_out=94.9 (n_out 195)   acc_q=94.9/94.4/95.9/94.9
+xscenes  decomp readout+span1    0     4.3     97.6  2340   780   theta_mae=0.8 beta_mae=4.2   eq_dev=3.6deg eq_err90=0.023 (pairs 1170)   acc_in=97.8 acc_out=96.9 (n_out 195)   acc_q=98.5/97.9/96.9/96.9
+xscenes  decomp readout+span1    1     3.5     98.1  2340   780   theta_mae=0.6 beta_mae=3.4   eq_dev=2.9deg eq_err90=0.020 (pairs 1170)   acc_in=98.3 acc_out=97.4 (n_out 195)   acc_q=99.0/99.0/96.9/97.4
+xscenes  decomp readout+span1    2     4.2     96.8  2340   780   theta_mae=0.6 beta_mae=4.2   eq_dev=3.4deg eq_err90=0.030 (pairs 1170)   acc_in=97.1 acc_out=95.9 (n_out 195)   acc_q=96.4/97.4/97.4/95.9
+##### DONE eff qwen #####

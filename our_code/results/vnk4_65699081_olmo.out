@@ -1,0 +1,50 @@
+##### VNK4 olmo #####
+forest_c_orbit.jsonl: 3900 items, kept 3900
+forest_c_orbit_loc.jsonl: 3816 items, kept 3316
+wrote 7216 items to forest_c_orbit_rl_lt.jsonl, features (7216, 4096) to olmo_num_orbit_rl_feats.npy; 500 scenes, 14.4 items per scene
+rl item files identical
+=== smoke test ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None
+# features (7216, 4096)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  vnk  readout+span1    0    72.5     34.7  4295  1452   theta_mae=77.0 beta_mae=52.0   eq_dev=79.4deg eq_err90=0.729 (pairs 4716)   acc_in=43.5 acc_out=13.4 (n_out 425)   acc_q=40.1/54.7/37.3/13.4
+=== smoke ok ===
+=== olmo relatum + locatum pairs, last token, three seeds ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None
+# features (7216, 4096)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1       0     8.9     91.1  4295  1452   eq_dev=12.1deg eq_err90=0.132 (pairs 4716)   acc_in=91.7 acc_out=89.6 (n_out 425)   acc_q=91.1/94.1/90.4/89.6
+xscenes  mlp  out+span1       1     9.9     89.3  4295  1452   eq_dev=13.5deg eq_err90=0.150 (pairs 4716)   acc_in=89.2 acc_out=89.6 (n_out 425)   acc_q=89.7/91.2/87.2/89.6
+xscenes  mlp  out+span1       2    10.3     89.5  4295  1452   eq_dev=14.1deg eq_err90=0.155 (pairs 4716)   acc_in=89.3 acc_out=89.9 (n_out 425)   acc_q=90.4/91.6/86.7/89.9
+xscenes  decomp readout+span1    0     7.2     95.0  4295  1452   theta_mae=6.1 beta_mae=3.8   eq_dev=9.1deg eq_err90=0.086 (pairs 4716)   acc_in=94.9 acc_out=95.1 (n_out 425)   acc_q=95.5/95.9/93.7/95.1
+xscenes  decomp readout+span1    1     8.1     94.1  4295  1452   theta_mae=6.6 beta_mae=4.3   eq_dev=10.1deg eq_err90=0.091 (pairs 4716)   acc_in=94.8 acc_out=92.2 (n_out 425)   acc_q=96.9/95.3/93.0/92.2
+xscenes  decomp readout+span1    2     7.5     94.1  4295  1452   theta_mae=5.9 beta_mae=4.5   eq_dev=9.7deg eq_err90=0.084 (pairs 4716)   acc_in=94.1 acc_out=94.4 (n_out 425)   acc_q=93.5/95.9/93.0/94.4
+xscenes  decompk readout+span1    0     6.7     94.7  4295  1452   theta_mae=5.4 beta_mae=3.8   eq_dev=8.5deg eq_err90=0.079 (pairs 4716)   acc_in=94.8 acc_out=94.4 (n_out 425)   acc_q=95.2/95.9/93.7/94.4
+xscenes  decompk readout+span1    1     7.4     93.4  4295  1452   theta_mae=5.7 beta_mae=4.4   eq_dev=9.3deg eq_err90=0.097 (pairs 4716)   acc_in=93.5 acc_out=93.2 (n_out 425)   acc_q=94.9/94.7/91.6/93.2
+xscenes  decompk readout+span1    2     6.5     94.8  4295  1452   theta_mae=5.4 beta_mae=3.5   eq_dev=8.1deg eq_err90=0.081 (pairs 4716)   acc_in=95.2 acc_out=93.9 (n_out 425)   acc_q=94.5/96.9/94.5/93.9
+xscenes  vnmix readout+span1    0     8.9     92.1  4295  1452   theta_mae=7.2 beta_mae=6.1   eq_dev=7.5deg eq_err90=0.101 (pairs 4716)   acc_in=92.9 acc_out=90.1 (n_out 425)   acc_q=92.5/94.4/92.0/90.1
+xscenes  vnmix readout+span1    1     9.2     92.8  4295  1452   theta_mae=6.9 beta_mae=6.8   eq_dev=7.5deg eq_err90=0.099 (pairs 4716)   acc_in=92.7 acc_out=93.2 (n_out 425)   acc_q=94.2/94.1/90.6/93.2
+xscenes  vnmix readout+span1    2     9.3     93.3  4295  1452   theta_mae=6.1 beta_mae=7.4   eq_dev=6.3deg eq_err90=0.081 (pairs 4716)   acc_in=93.4 acc_out=92.9 (n_out 425)   acc_q=93.5/95.6/91.6/92.9
+xscenes  vnk  readout+span1    0     9.5     91.4  4295  1452   theta_mae=6.6 beta_mae=7.6   eq_dev=7.0deg eq_err90=0.100 (pairs 4716)   acc_in=91.1 acc_out=92.0 (n_out 425)   acc_q=91.4/92.2/90.1/92.0
+xscenes  vnk  readout+span1    1     8.4     93.3  4295  1452   theta_mae=6.2 beta_mae=6.6   eq_dev=6.4deg eq_err90=0.092 (pairs 4716)   acc_in=93.0 acc_out=94.1 (n_out 425)   acc_q=93.5/94.7/91.3/94.1
+xscenes  vnk  readout+span1    2     9.5     91.8  4295  1452   theta_mae=6.6 beta_mae=7.2   eq_dev=6.9deg eq_err90=0.098 (pairs 4716)   acc_in=90.9 acc_out=93.9 (n_out 425)   acc_q=92.8/93.1/88.0/93.9
+xscenes  vnlin readout+span1    0     9.3     91.9  4295  1452   theta_mae=7.2 beta_mae=6.6   eq_dev=7.4deg eq_err90=0.105 (pairs 4716)   acc_in=91.9 acc_out=92.0 (n_out 425)   acc_q=93.2/93.4/89.9/92.0
+xscenes  vnlin readout+span1    1    11.5     88.2  4295  1452   theta_mae=6.3 beta_mae=9.4   eq_dev=12.2deg eq_err90=0.152 (pairs 4716)   acc_in=88.5 acc_out=87.5 (n_out 425)   acc_q=91.1/89.1/86.3/87.5
+xscenes  vnlin readout+span1    2     8.8     93.0  4295  1452   theta_mae=6.3 beta_mae=6.5   eq_dev=7.3deg eq_err90=0.089 (pairs 4716)   acc_in=92.8 acc_out=93.6 (n_out 425)   acc_q=93.2/94.4/91.3/93.6
+=== olmo relatum + locatum pairs, number token, three seeds ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None
+# features (7216, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  decomp readout+span1    0     1.3     99.9  4295  1452   theta_mae=0.5 beta_mae=1.0   eq_dev=1.6deg eq_err90=0.003 (pairs 4716)   acc_in=99.9 acc_out=99.8 (n_out 425)   acc_q=99.7/100.0/100.0/99.8
+xscenes  decomp readout+span1    1     1.2    100.0  4295  1452   theta_mae=0.3 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  decomp readout+span1    2     1.2     99.8  4295  1452   theta_mae=0.3 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/99.8/100.0
+xscenes  decompk readout+span1    0     1.2     99.7  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.005 (pairs 4716)   acc_in=99.6 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/99.3/100.0
+xscenes  decompk readout+span1    1     1.1    100.0  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.4deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  decompk readout+span1    2     1.2     99.9  4295  1452   theta_mae=0.5 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=99.3/100.0/100.0/100.0
+xscenes  vnmix readout+span1    0     2.3     99.9  4295  1452   theta_mae=0.8 beta_mae=2.0   eq_dev=1.0deg eq_err90=0.003 (pairs 4716)   acc_in=99.9 acc_out=99.8 (n_out 425)   acc_q=100.0/100.0/99.8/99.8
+xscenes  vnmix readout+span1    1     1.9    100.0  4295  1452   theta_mae=0.6 beta_mae=1.8   eq_dev=0.7deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vnmix readout+span1    2     1.9     99.7  4295  1452   theta_mae=1.0 beta_mae=1.6   eq_dev=1.2deg eq_err90=0.004 (pairs 4716)   acc_in=99.5 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/99.0/100.0
+xscenes  vnk  readout+span1    0     2.1    100.0  4295  1452   theta_mae=0.7 beta_mae=1.9   eq_dev=0.9deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vnk  readout+span1    1     2.3     99.9  4295  1452   theta_mae=0.6 beta_mae=2.1   eq_dev=0.9deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/100.0/100.0
+xscenes  vnk  readout+span1    2     2.0    100.0  4295  1452   theta_mae=0.6 beta_mae=1.9   eq_dev=1.0deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+##### DONE vnk4 olmo #####

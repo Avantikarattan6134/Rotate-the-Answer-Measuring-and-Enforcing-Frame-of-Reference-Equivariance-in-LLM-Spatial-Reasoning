@@ -1,0 +1,60 @@
+##### PATCH olmo #####
+=== smoke test (8 pairs, 2 layers) ===
+probe theta MAE on held-out scenes (saved features): 0.9 deg
+8 recipient/donor pairs, shift 90, layers [0, 8]
+
+8 pairs. base answer acc 25.0  (equals donor gold 0.0);  probe base: theta err to theta_r 0.9  beta err 2.4
+layer ans=gold_d ans=gold_r  ans=base | probe->th_d probe->th_r probe beta
+    0       12.5       37.5      62.5 |         0.7        90.2        3.3
+    8        0.0       37.5      87.5 |         0.7        90.2        2.7
+##### DONE patch #####
+=== smoke ok ===
+=== olmo: shift 90 ===
+probe theta MAE on held-out scenes (saved features): 0.5 deg
+200 recipient/donor pairs, shift 90, layers [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]
+
+200 pairs. base answer acc 18.0  (equals donor gold 21.5);  probe base: theta err to theta_r 0.4  beta err 2.1
+layer ans=gold_d ans=gold_r  ans=base | probe->th_d probe->th_r probe beta
+    0       22.5       24.5      85.5 |         0.5        89.8        2.2
+    2       22.0       25.5      85.5 |         0.5        89.8        2.1
+    4       22.0       26.0      88.0 |         0.5        89.8        2.1
+    6       21.5       23.5      91.5 |         0.5        89.8        2.0
+    8       22.0       22.0      91.5 |         0.5        89.8        2.1
+   10       22.0       17.5      97.0 |         0.5        89.8        2.2
+   12       22.0       18.0      97.5 |         0.5        89.8        2.3
+   14       21.0       18.5      97.0 |         0.5        89.8        2.3
+   16       21.5       17.5      97.5 |         0.5        89.8        2.3
+   18       21.5       17.5      98.5 |         0.5        89.8        2.2
+   20       21.0       17.0      98.0 |         0.5        89.8        2.2
+   22       21.5       17.0      98.0 |         0.5        89.8        2.2
+   24       21.0       17.5      98.5 |         0.5        89.8        2.2
+   26       20.5       17.0      97.5 |         0.5        89.8        2.2
+   28       22.0       17.0      97.0 |         0.5        89.8        2.1
+   30       21.0       17.5      98.5 |         0.5        89.8        2.1
+   32       21.5       18.0     100.0 |         0.6        90.3        2.1
+##### DONE patch #####
+=== olmo: shift 180 ===
+probe theta MAE on held-out scenes (saved features): 0.5 deg
+200 recipient/donor pairs, shift 180, layers [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]
+
+200 pairs. base answer acc 29.0  (equals donor gold 25.5);  probe base: theta err to theta_r 0.5  beta err 1.9
+layer ans=gold_d ans=gold_r  ans=base | probe->th_d probe->th_r probe beta
+    0       23.5       29.0      73.0 |         0.5       179.5        2.0
+    2       24.0       28.0      75.5 |         0.5       179.5        2.0
+    4       24.5       26.5      75.5 |         0.5       179.5        2.0
+    6       25.0       28.5      82.0 |         0.5       179.5        2.0
+    8       25.0       30.0      85.5 |         0.5       179.5        2.2
+   10       26.0       29.0      94.0 |         0.5       179.5        2.5
+   12       24.5       29.5      95.5 |         0.5       179.5        2.6
+   14       24.5       30.0      96.0 |         0.5       179.5        2.6
+   16       25.5       30.0      96.0 |         0.5       179.5        2.7
+   18       26.0       29.5      98.0 |         0.5       179.5        2.6
+   20       25.0       29.5      97.0 |         0.5       179.5        2.2
+   22       25.5       29.0      99.0 |         0.5       179.5        2.1
+   24       25.5       29.5      98.5 |         0.5       179.5        2.1
+   26       25.5       29.0      99.0 |         0.5       179.5        2.0
+   28       25.5       29.0      99.0 |         0.5       179.5        2.0
+   30       26.0       29.0      99.5 |         0.5       179.5        2.0
+   32       25.5       29.0     100.0 |         0.5       179.5        1.9
+##### DONE patch #####
+##### DONE patch olmo #####

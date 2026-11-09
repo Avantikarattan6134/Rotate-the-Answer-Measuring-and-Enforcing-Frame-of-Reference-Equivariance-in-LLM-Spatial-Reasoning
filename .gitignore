@@ -1,0 +1,30 @@
+# Upstream FoREST repository (cloned from https://github.com/HLR/FoREST, not ours)
+FoREST/
+
+# Course material and papers (copyrighted / not ours)
+*.pdf
+
+# Python
+__pycache__/
+*.pyc
+
+# Frozen-feature arrays and dumps live on Great Lakes, not in the repo
+*.npy
+*.npz
+dumps/
+
+# LaTeX build products
+*.aux
+*.bbl
+*.blg
+*.log
+*.out.synctex*
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

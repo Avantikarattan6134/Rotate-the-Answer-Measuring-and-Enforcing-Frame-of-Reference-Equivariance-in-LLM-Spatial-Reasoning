@@ -1,0 +1,218 @@
+##### FINAL qwen #####
+=== last token: mlp, decomp (2000 steps) ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   mlp  none         0     8.9     91.4  3900  2000
+random   mlp  none         1     8.9     91.7  3900  2000
+random   mlp  none         2    10.2     89.6  3900  2000
+random   mlp  none         3     8.8     91.3  3900  2000
+random   mlp  none         4     9.2     90.6  3900  2000
+random   decomp none         0     8.4     92.5  3900  2000   theta_mae=5.2 beta_mae=6.9
+random   decomp none         1     8.5     92.9  3900  2000   theta_mae=5.4 beta_mae=6.7
+random   decomp none         2     8.8     92.2  3900  2000   theta_mae=5.7 beta_mae=6.8
+random   decomp none         3     8.5     92.6  3900  2000   theta_mae=5.5 beta_mae=6.8
+random   decomp none         4     8.0     93.3  3900  2000   theta_mae=5.0 beta_mae=6.8
+extrap   mlp  none         0    50.0     59.3  2925   518
+extrap   mlp  none         1    46.2     60.8  2925   518
+extrap   mlp  none         2    48.3     61.2  2925   518
+extrap   mlp  none         3    48.2     59.5  2925   518
+extrap   mlp  none         4    52.3     56.0  2925   518
+extrap   decomp none         0    57.2     53.1  2925   518   theta_mae=45.9 beta_mae=49.6
+extrap   decomp none         1    59.1     49.2  2925   518   theta_mae=47.5 beta_mae=50.8
+extrap   decomp none         2    57.1     49.8  2925   518   theta_mae=44.4 beta_mae=46.3
+extrap   decomp none         3    56.5     47.5  2925   518   theta_mae=50.5 beta_mae=44.9
+extrap   decomp none         4    57.7     50.2  2925   518   theta_mae=45.6 beta_mae=49.9
+objects  mlp  none         0    12.6     86.9  2872   459
+objects  mlp  none         1    14.4     85.8  2872   459
+objects  mlp  none         2    13.6     86.3  2872   459
+objects  mlp  none         3    12.5     87.8  2872   459
+objects  mlp  none         4    12.3     87.6  2872   459
+objects  decomp none         0    12.6     86.7  2872   459   theta_mae=8.2 beta_mae=10.3
+objects  decomp none         1    12.0     88.5  2872   459   theta_mae=7.6 beta_mae=9.6
+objects  decomp none         2    11.4     89.8  2872   459   theta_mae=7.5 beta_mae=9.6
+objects  decomp none         3    12.5     89.1  2872   459   theta_mae=8.3 beta_mae=9.9
+objects  decomp none         4    12.8     89.3  2872   459   theta_mae=8.2 beta_mae=10.1
+=== last token: vn (5000 steps) ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   vn   none         0    10.5     89.7  3900  2000
+random   vn   none         1    11.2     87.9  3900  2000
+random   vn   none         2    10.9     88.8  3900  2000
+random   vn   none         3    11.8     88.1  3900  2000
+random   vn   none         4    10.3     90.2  3900  2000
+extrap   vn   none         0    44.0     57.9  2925   518
+extrap   vn   none         1    55.7     52.5  2925   518
+extrap   vn   none         2    55.5     49.2  2925   518
+extrap   vn   none         3    57.7     49.8  2925   518
+extrap   vn   none         4    57.6     49.6  2925   518
+objects  vn   none         0    18.3     80.0  2872   459
+objects  vn   none         1    14.7     83.4  2872   459
+objects  vn   none         2    17.4     80.6  2872   459
+objects  vn   none         3    16.3     83.0  2872   459
+objects  vn   none         4    15.1     84.7  2872   459
+=== last token: extrap + span ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+extrap   mlp  out+span1    0     9.1     92.1  2925   518
+extrap   mlp  out+span1    1     9.4     92.3  2925   518
+extrap   mlp  out+span1    2    10.7     89.4  2925   518
+extrap   mlp  out+span1    3    10.3     91.3  2925   518
+extrap   mlp  out+span1    4     8.4     92.7  2925   518
+extrap   decomp out+span1    0    10.5     90.3  2925   518   theta_mae=38.7 beta_mae=38.9
+extrap   decomp out+span1    1     9.7     91.1  2925   518   theta_mae=34.8 beta_mae=33.6
+extrap   decomp out+span1    2    10.4     91.1  2925   518   theta_mae=33.9 beta_mae=34.0
+extrap   decomp out+span1    3     9.5     92.1  2925   518   theta_mae=30.2 beta_mae=31.0
+extrap   decomp out+span1    4    10.1     91.3  2925   518   theta_mae=37.6 beta_mae=37.4
+=== number token: decomp, mlp ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   decomp none         0     3.5     98.1  3900  2000   theta_mae=0.6 beta_mae=3.4
+random   decomp none         1     3.5     98.3  3900  2000   theta_mae=0.9 beta_mae=3.3
+random   decomp none         2     3.4     98.4  3900  2000   theta_mae=0.9 beta_mae=3.3
+random   decomp none         3     3.3     98.6  3900  2000   theta_mae=0.8 beta_mae=3.1
+random   decomp none         4     3.4     98.1  3900  2000   theta_mae=0.8 beta_mae=3.2
+random   mlp  none         0     5.8     96.5  3900  2000
+random   mlp  none         1     5.9     96.2  3900  2000
+random   mlp  none         2     6.0     95.8  3900  2000
+random   mlp  none         3     6.0     95.9  3900  2000
+random   mlp  none         4     5.7     96.0  3900  2000
+extrap   decomp none         0    63.8     34.6  2925   518   theta_mae=67.7 beta_mae=6.4
+extrap   decomp none         1    65.1     33.6  2925   518   theta_mae=68.9 beta_mae=6.3
+extrap   decomp none         2    67.2     32.4  2925   518   theta_mae=72.0 beta_mae=7.0
+extrap   decomp none         3    64.5     34.2  2925   518   theta_mae=68.6 beta_mae=6.7
+extrap   decomp none         4    66.1     32.2  2925   518   theta_mae=70.1 beta_mae=6.4
+extrap   mlp  none         0    53.4     44.6  2925   518
+extrap   mlp  none         1    53.8     48.3  2925   518
+extrap   mlp  none         2    55.6     47.3  2925   518
+extrap   mlp  none         3    52.6     46.7  2925   518
+extrap   mlp  none         4    53.9     47.5  2925   518
+objects  decomp none         0     4.4     97.8  2872   459   theta_mae=1.3 beta_mae=4.4
+objects  decomp none         1     4.1     97.8  2872   459   theta_mae=1.6 beta_mae=3.7
+objects  decomp none         2     4.4     98.5  2872   459   theta_mae=1.5 beta_mae=4.2
+objects  decomp none         3     4.4     98.5  2872   459   theta_mae=1.7 beta_mae=3.9
+objects  decomp none         4     4.1     97.6  2872   459   theta_mae=1.5 beta_mae=3.9
+objects  mlp  none         0     7.1     93.2  2872   459
+objects  mlp  none         1     7.0     94.1  2872   459
+objects  mlp  none         2     7.5     93.0  2872   459
+objects  mlp  none         3     7.5     94.1  2872   459
+objects  mlp  none         4     6.9     93.0  2872   459
+=== number token: extrap + span ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+extrap   decomp out+span1    0     4.1     97.5  2925   518   theta_mae=3.1 beta_mae=4.8
+extrap   decomp out+span1    1     3.7     98.6  2925   518   theta_mae=3.7 beta_mae=4.6
+extrap   decomp out+span1    2     4.4     97.9  2925   518   theta_mae=3.0 beta_mae=5.1
+extrap   decomp out+span1    3     3.9     98.1  2925   518   theta_mae=3.5 beta_mae=4.9
+extrap   decomp out+span1    4     4.1     97.1  2925   518   theta_mae=3.5 beta_mae=5.2
+extrap   mlp  out+span1    0     5.6     95.8  2925   518
+extrap   mlp  out+span1    1     6.6     94.2  2925   518
+extrap   mlp  out+span1    2     6.1     97.1  2925   518
+extrap   mlp  out+span1    3     6.3     96.3  2925   518
+extrap   mlp  out+span1    4     5.8     96.7  2925   518
+=== scenes: equivariance error ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+scenes   mlp  none         0    11.6     87.9  3120   780   eq_dev=15.5deg eq_err90=0.183 (pairs 1170)
+scenes   mlp  none         1    11.0     88.6  3120   780   eq_dev=14.5deg eq_err90=0.155 (pairs 1170)
+scenes   mlp  none         2    10.0     90.4  3120   780   eq_dev=13.0deg eq_err90=0.139 (pairs 1170)
+scenes   mlp  none         3    10.2     90.4  3120   780   eq_dev=13.8deg eq_err90=0.141 (pairs 1170)
+scenes   mlp  none         4     9.8     90.5  3120   780   eq_dev=12.9deg eq_err90=0.147 (pairs 1170)
+scenes   decomp none         0     9.1     93.3  3120   780   theta_mae=5.6 beta_mae=7.5   eq_dev=11.0deg eq_err90=0.089 (pairs 1170)
+scenes   decomp none         1     8.2     93.7  3120   780   theta_mae=5.0 beta_mae=7.6   eq_dev=9.8deg eq_err90=0.090 (pairs 1170)
+scenes   decomp none         2     9.5     92.2  3120   780   theta_mae=5.3 beta_mae=8.3   eq_dev=11.2deg eq_err90=0.097 (pairs 1170)
+scenes   decomp none         3     8.3     91.4  3120   780   theta_mae=5.1 beta_mae=7.4   eq_dev=10.1deg eq_err90=0.114 (pairs 1170)
+scenes   decomp none         4     9.4     91.9  3120   780   theta_mae=5.5 beta_mae=7.9   eq_dev=11.7deg eq_err90=0.126 (pairs 1170)
+scenes   vn   none         0    12.9     86.0  3120   780   eq_dev=17.9deg eq_err90=0.203 (pairs 1170)
+scenes   vn   none         1    14.3     84.6  3120   780   eq_dev=20.1deg eq_err90=0.224 (pairs 1170)
+scenes   vn   none         2    12.5     88.6  3120   780   eq_dev=16.8deg eq_err90=0.175 (pairs 1170)
+scenes   vn   none         3    12.0     88.1  3120   780   eq_dev=16.2deg eq_err90=0.170 (pairs 1170)
+scenes   vn   none         4    12.2     88.1  3120   780   eq_dev=16.4deg eq_err90=0.175 (pairs 1170)
+=== rich: vnprod, digits ===
+layers [14, 21, 28] feats (3900, 2, 3, 3, 3584)
+random   decomp1   0  MAE    3.5  acc  98.1  ntr 3900 nte 2000  theta_mae=0.6  beta_mae=3.4
+random   decomp1   1  MAE    3.5  acc  98.3  ntr 3900 nte 2000  theta_mae=0.9  beta_mae=3.3
+random   decomp1   2  MAE    3.4  acc  98.4  ntr 3900 nte 2000  theta_mae=0.9  beta_mae=3.3
+random   decomp1   3  MAE    3.3  acc  98.6  ntr 3900 nte 2000  theta_mae=0.8  beta_mae=3.1
+random   decomp1   4  MAE    3.4  acc  98.1  ntr 3900 nte 2000  theta_mae=0.8  beta_mae=3.2
+random   vnprod    0  MAE    2.2  acc  99.2  ntr 3900 nte 2000  theta_mae=0.8  beta_mae=3.2
+random   vnprod    1  MAE    2.5  acc  99.0  ntr 3900 nte 2000  theta_mae=1.1  beta_mae=3.9
+random   vnprod    2  MAE    2.7  acc  98.9  ntr 3900 nte 2000  theta_mae=1.1  beta_mae=3.0
+random   vnprod    3  MAE    2.6  acc  99.2  ntr 3900 nte 2000  theta_mae=0.8  beta_mae=3.4
+random   vnprod    4  MAE    3.1  acc  98.7  ntr 3900 nte 2000  theta_mae=1.0  beta_mae=3.4
+random   digits    0  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digits    1  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digits    2  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digits    3  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digits    4  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos  0  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos  1  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos  2  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos  3  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos  4  MAE    0.0  acc 100.0  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   decomp1   0  MAE   63.8  acc  34.6  ntr 2925 nte  518  theta_mae=67.7  beta_mae=6.4
+extrap   decomp1   1  MAE   65.1  acc  33.6  ntr 2925 nte  518  theta_mae=68.9  beta_mae=6.3
+extrap   decomp1   2  MAE   67.2  acc  32.4  ntr 2925 nte  518  theta_mae=72.0  beta_mae=7.0
+extrap   decomp1   3  MAE   64.5  acc  34.2  ntr 2925 nte  518  theta_mae=68.6  beta_mae=6.7
+extrap   decomp1   4  MAE   66.1  acc  32.2  ntr 2925 nte  518  theta_mae=70.1  beta_mae=6.4
+extrap   vnprod    0  MAE   55.0  acc  45.9  ntr 2925 nte  518  theta_mae=67.8  beta_mae=6.7
+extrap   vnprod    1  MAE   57.9  acc  42.5  ntr 2925 nte  518  theta_mae=69.2  beta_mae=7.2
+extrap   vnprod    2  MAE   57.4  acc  42.3  ntr 2925 nte  518  theta_mae=69.3  beta_mae=5.7
+extrap   vnprod    3  MAE   61.7  acc  36.1  ntr 2925 nte  518  theta_mae=69.1  beta_mae=6.9
+extrap   vnprod    4  MAE   54.1  acc  45.8  ntr 2925 nte  518  theta_mae=69.1  beta_mae=7.0
+extrap   digits    0  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digits    1  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digits    2  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digits    3  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digits    4  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digitpos  0  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digitpos  1  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digitpos  2  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digitpos  3  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digitpos  4  MAE    0.0  acc 100.0  ntr 2925 nte  518  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  decomp1   0  MAE    4.4  acc  97.8  ntr 2872 nte  459  theta_mae=1.3  beta_mae=4.4
+objects  decomp1   1  MAE    4.1  acc  97.8  ntr 2872 nte  459  theta_mae=1.6  beta_mae=3.7
+objects  decomp1   2  MAE    4.4  acc  98.5  ntr 2872 nte  459  theta_mae=1.5  beta_mae=4.2
+objects  decomp1   3  MAE    4.4  acc  98.5  ntr 2872 nte  459  theta_mae=1.7  beta_mae=3.9
+objects  decomp1   4  MAE    4.1  acc  97.6  ntr 2872 nte  459  theta_mae=1.5  beta_mae=3.9
+objects  vnprod    0  MAE    2.6  acc  99.6  ntr 2872 nte  459  theta_mae=1.5  beta_mae=3.6
+objects  vnprod    1  MAE    2.9  acc  99.1  ntr 2872 nte  459  theta_mae=1.7  beta_mae=4.5
+objects  vnprod    2  MAE    3.1  acc  98.5  ntr 2872 nte  459  theta_mae=1.4  beta_mae=3.4
+objects  vnprod    3  MAE    3.3  acc  98.3  ntr 2872 nte  459  theta_mae=1.7  beta_mae=4.1
+objects  vnprod    4  MAE    3.7  acc  98.3  ntr 2872 nte  459  theta_mae=1.5  beta_mae=4.1
+objects  digits    0  MAE    0.0  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digits    1  MAE    0.1  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=99.8  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digits    2  MAE    0.0  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digits    3  MAE    0.1  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=99.8  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digits    4  MAE    0.1  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=99.8  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos  0  MAE    0.0  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos  1  MAE    0.0  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos  2  MAE    0.0  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos  3  MAE    0.0  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos  4  MAE    0.0  acc 100.0  ntr 2872 nte  459  theta_exact=100.0  beta_exact=100.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+=== rich: digits, theta-only classifier ===
+layers [14, 21, 28] feats (3900, 2, 3, 3, 3584)
+random   digits[theta-only]  0  MAE    2.4  acc  98.6  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=28.6  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digits[theta-only]  1  MAE    2.0  acc  98.8  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=29.1  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digits[theta-only]  2  MAE    2.3  acc  98.5  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=28.4  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digits[theta-only]  3  MAE    2.0  acc  98.8  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=29.3  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digits[theta-only]  4  MAE    2.4  acc  98.4  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=28.5  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos[theta-only]  0  MAE    3.1  acc  97.7  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=19.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos[theta-only]  1  MAE    3.0  acc  97.7  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=19.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos[theta-only]  2  MAE    3.0  acc  97.8  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=19.0  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos[theta-only]  3  MAE    3.5  acc  97.2  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=18.9  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+random   digitpos[theta-only]  4  MAE    3.2  acc  97.5  ntr 3900 nte 2000  theta_exact=100.0  beta_exact=18.9  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+extrap   digits[theta-only]  0  MAE    9.4  acc  91.1  ntr 2925 nte  518  theta_exact=71.4  beta_exact=30.1  theta_hund_acc=100.0  theta_tens_acc=71.4  theta_ones_acc=100.0
+extrap   digits[theta-only]  1  MAE    7.3  acc  92.3  ntr 2925 nte  518  theta_exact=80.1  beta_exact=30.3  theta_hund_acc=100.0  theta_tens_acc=80.1  theta_ones_acc=100.0
+extrap   digits[theta-only]  2  MAE    9.1  acc  91.7  ntr 2925 nte  518  theta_exact=70.7  beta_exact=30.5  theta_hund_acc=100.0  theta_tens_acc=70.7  theta_ones_acc=100.0
+extrap   digits[theta-only]  3  MAE   11.4  acc  88.8  ntr 2925 nte  518  theta_exact=62.9  beta_exact=30.1  theta_hund_acc=100.0  theta_tens_acc=62.9  theta_ones_acc=100.0
+extrap   digits[theta-only]  4  MAE    9.7  acc  91.3  ntr 2925 nte  518  theta_exact=66.6  beta_exact=30.5  theta_hund_acc=100.0  theta_tens_acc=66.6  theta_ones_acc=100.0
+extrap   digitpos[theta-only]  0  MAE   71.5  acc  33.8  ntr 2925 nte  518  theta_exact=23.7  beta_exact=18.1  theta_hund_acc=35.9  theta_tens_acc=77.4  theta_ones_acc=100.0
+extrap   digitpos[theta-only]  1  MAE   70.6  acc  35.5  ntr 2925 nte  518  theta_exact=23.7  beta_exact=18.0  theta_hund_acc=35.9  theta_tens_acc=73.9  theta_ones_acc=100.0
+extrap   digitpos[theta-only]  2  MAE   71.6  acc  34.0  ntr 2925 nte  518  theta_exact=23.2  beta_exact=18.0  theta_hund_acc=35.9  theta_tens_acc=76.8  theta_ones_acc=100.0
+extrap   digitpos[theta-only]  3  MAE   70.1  acc  36.3  ntr 2925 nte  518  theta_exact=23.7  beta_exact=18.0  theta_hund_acc=35.9  theta_tens_acc=73.0  theta_ones_acc=100.0
+extrap   digitpos[theta-only]  4  MAE   72.1  acc  33.6  ntr 2925 nte  518  theta_exact=23.7  beta_exact=17.8  theta_hund_acc=35.9  theta_tens_acc=77.0  theta_ones_acc=100.0
+objects  digits[theta-only]  0  MAE    1.9  acc  98.5  ntr 2872 nte  459  theta_exact=100.0  beta_exact=29.6  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digits[theta-only]  1  MAE    1.9  acc  98.3  ntr 2872 nte  459  theta_exact=100.0  beta_exact=29.4  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digits[theta-only]  2  MAE    1.8  acc  98.5  ntr 2872 nte  459  theta_exact=100.0  beta_exact=29.4  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digits[theta-only]  3  MAE    2.4  acc  98.3  ntr 2872 nte  459  theta_exact=100.0  beta_exact=29.8  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digits[theta-only]  4  MAE    1.9  acc  98.5  ntr 2872 nte  459  theta_exact=100.0  beta_exact=29.4  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos[theta-only]  0  MAE    2.5  acc  97.6  ntr 2872 nte  459  theta_exact=100.0  beta_exact=19.6  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos[theta-only]  1  MAE    2.5  acc  97.6  ntr 2872 nte  459  theta_exact=100.0  beta_exact=19.6  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos[theta-only]  2  MAE    2.4  acc  97.6  ntr 2872 nte  459  theta_exact=100.0  beta_exact=19.6  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos[theta-only]  3  MAE    2.7  acc  97.4  ntr 2872 nte  459  theta_exact=100.0  beta_exact=19.4  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+objects  digitpos[theta-only]  4  MAE    2.5  acc  97.6  ntr 2872 nte  459  theta_exact=100.0  beta_exact=19.6  theta_hund_acc=100.0  theta_tens_acc=100.0  theta_ones_acc=100.0
+##### DONE qwen #####

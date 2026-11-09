@@ -1,0 +1,37 @@
+##### VNK3 qwen #####
+=== smoke test ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None
+# features (3900, 3584)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  vnlin readout+span1    0    43.1     57.1  2340   780   theta_mae=45.3 beta_mae=30.2   eq_dev=59.1deg eq_err90=0.600 (pairs 1170)   acc_in=66.5 acc_out=28.7 (n_out 195)   acc_q=61.5/69.7/68.2/28.7
+xscenes  vnkn readout+span1    0    40.8     59.0  2340   780   theta_mae=34.3 beta_mae=30.9   eq_dev=57.4deg eq_err90=0.590 (pairs 1170)   acc_in=70.3 acc_out=25.1 (n_out 195)   acc_q=70.3/68.2/72.3/25.1
+=== smoke ok ===
+=== qwen last token: pairs, five seeds, collapse fixes ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None
+# features (3900, 3584)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  vnlin readout+span1    0    73.4     37.2  2340   780   theta_mae=4.9 beta_mae=75.1   eq_dev=6.5deg eq_err90=0.052 (pairs 1170)   acc_in=37.3 acc_out=36.9 (n_out 195)   acc_q=36.4/37.9/37.4/36.9
+xscenes  vnlin readout+span1    1    19.5     80.4  2340   780   theta_mae=4.9 beta_mae=20.7   eq_dev=9.5deg eq_err90=0.095 (pairs 1170)   acc_in=80.7 acc_out=79.5 (n_out 195)   acc_q=80.5/81.0/80.5/79.5
+xscenes  vnlin readout+span1    2    26.6     70.4  2340   780   theta_mae=6.3 beta_mae=29.0   eq_dev=8.6deg eq_err90=0.083 (pairs 1170)   acc_in=70.1 acc_out=71.3 (n_out 195)   acc_q=69.7/69.7/70.8/71.3
+xscenes  vnlin readout+span1    3    14.6     87.1  2340   780   theta_mae=5.5 beta_mae=15.3   eq_dev=7.9deg eq_err90=0.086 (pairs 1170)   acc_in=87.7 acc_out=85.1 (n_out 195)   acc_q=88.7/87.7/86.7/85.1
+xscenes  vnlin readout+span1    4    69.0     34.4  2340   780   theta_mae=5.8 beta_mae=72.8   eq_dev=6.3deg eq_err90=0.087 (pairs 1170)   acc_in=34.5 acc_out=33.8 (n_out 195)   acc_q=32.8/34.9/35.9/33.8
+xscenes  vnkn readout+span1    0     8.9     91.8  2340   780   theta_mae=4.8 beta_mae=8.1   eq_dev=10.6deg eq_err90=0.109 (pairs 1170)   acc_in=92.6 acc_out=89.2 (n_out 195)   acc_q=92.8/90.3/94.9/89.2
+xscenes  vnkn readout+span1    1    10.8     91.7  2340   780   theta_mae=5.3 beta_mae=9.6   eq_dev=12.6deg eq_err90=0.126 (pairs 1170)   acc_in=92.3 acc_out=89.7 (n_out 195)   acc_q=92.8/90.3/93.8/89.7
+xscenes  vnkn readout+span1    2     9.1     92.2  2340   780   theta_mae=4.6 beta_mae=8.3   eq_dev=11.1deg eq_err90=0.112 (pairs 1170)   acc_in=93.5 acc_out=88.2 (n_out 195)   acc_q=95.4/91.8/93.3/88.2
+xscenes  vnkn readout+span1    3     9.1     91.7  2340   780   theta_mae=4.6 beta_mae=8.6   eq_dev=10.6deg eq_err90=0.114 (pairs 1170)   acc_in=92.0 acc_out=90.8 (n_out 195)   acc_q=92.3/90.3/93.3/90.8
+xscenes  vnkn readout+span1    4     9.4     92.8  2340   780   theta_mae=4.7 beta_mae=8.2   eq_dev=11.1deg eq_err90=0.096 (pairs 1170)   acc_in=93.3 acc_out=91.3 (n_out 195)   acc_q=96.4/91.3/92.3/91.3
+=== qwen number token: pairs, five seeds, collapse fixes ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None
+# features (3900, 7168)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  vnlin readout+span1    0    10.2     91.8  2340   780   theta_mae=1.3 beta_mae=10.0   eq_dev=2.5deg eq_err90=0.021 (pairs 1170)   acc_in=92.1 acc_out=90.8 (n_out 195)   acc_q=92.3/93.3/90.8/90.8
+xscenes  vnlin readout+span1    1     4.5     96.8  2340   780   theta_mae=0.9 beta_mae=4.4   eq_dev=1.8deg eq_err90=0.016 (pairs 1170)   acc_in=96.9 acc_out=96.4 (n_out 195)   acc_q=95.9/97.4/97.4/96.4
+xscenes  vnlin readout+span1    2     4.0     97.7  2340   780   theta_mae=0.8 beta_mae=3.7   eq_dev=1.9deg eq_err90=0.012 (pairs 1170)   acc_in=97.9 acc_out=96.9 (n_out 195)   acc_q=97.4/97.4/99.0/96.9
+xscenes  vnlin readout+span1    3     6.3     95.9  2340   780   theta_mae=1.5 beta_mae=6.1   eq_dev=2.7deg eq_err90=0.015 (pairs 1170)   acc_in=95.7 acc_out=96.4 (n_out 195)   acc_q=94.9/95.9/96.4/96.4
+xscenes  vnlin readout+span1    4     4.8     96.2  2340   780   theta_mae=1.0 beta_mae=4.6   eq_dev=2.2deg eq_err90=0.014 (pairs 1170)   acc_in=96.4 acc_out=95.4 (n_out 195)   acc_q=96.4/96.4/96.4/95.4
+xscenes  vnkn readout+span1    0     4.5     97.7  2340   780   theta_mae=1.1 beta_mae=4.3   eq_dev=3.4deg eq_err90=0.026 (pairs 1170)   acc_in=97.9 acc_out=96.9 (n_out 195)   acc_q=97.9/97.4/98.5/96.9
+xscenes  vnkn readout+span1    1     3.9     98.1  2340   780   theta_mae=0.7 beta_mae=3.9   eq_dev=3.3deg eq_err90=0.021 (pairs 1170)   acc_in=98.3 acc_out=97.4 (n_out 195)   acc_q=98.5/98.5/97.9/97.4
+xscenes  vnkn readout+span1    2     4.9     96.8  2340   780   theta_mae=1.0 beta_mae=4.8   eq_dev=3.9deg eq_err90=0.025 (pairs 1170)   acc_in=96.9 acc_out=96.4 (n_out 195)   acc_q=97.4/96.9/96.4/96.4
+xscenes  vnkn readout+span1    3     3.9     97.4  2340   780   theta_mae=0.8 beta_mae=3.7   eq_dev=3.4deg eq_err90=0.032 (pairs 1170)   acc_in=98.1 acc_out=95.4 (n_out 195)   acc_q=97.9/97.9/98.5/95.4
+xscenes  vnkn readout+span1    4     3.8     97.2  2340   780   theta_mae=0.7 beta_mae=3.7   eq_dev=3.0deg eq_err90=0.026 (pairs 1170)   acc_in=97.4 acc_out=96.4 (n_out 195)   acc_q=97.4/96.9/97.9/96.4
+##### DONE vnk3 qwen #####

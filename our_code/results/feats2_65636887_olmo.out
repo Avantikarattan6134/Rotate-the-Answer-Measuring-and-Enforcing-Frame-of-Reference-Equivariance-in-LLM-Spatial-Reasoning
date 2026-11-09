@@ -1,0 +1,51 @@
+# progress counters (N/3900 lines) removed with grep -v
+##### FEATS2 olmo #####
+=== orbit files (same 500 scenes as forest_c_orbit.jsonl: seed 1) ===
+wrote 3816 items to forest_c_orbit_loc.jsonl
+bin_relatum counts: {'front': 954, 'left': 954, 'back': 954, 'right': 954}
+needs_shift fraction: 0.743
+beta_rel identity: OK
+scenes: 500  items: 3816
+theta constant within scene: True
+beta_rel shifts by +1 * alpha: True
+wrote 3916 items to forest_c_orbit_scene.jsonl
+bin_relatum counts: {'front': 852, 'left': 944, 'back': 1068, 'right': 1052}
+needs_shift fraction: 0.75
+beta_rel identity: OK
+scenes: 500  items: 3916
+theta constant within scene: n/a (both turn)
+beta_rel shifts by +0 * alpha: True
+=== olmo: locatum orbit ===
+number-token features (3816, 2, 4096)
+n=3816  acc=21.7  shift=19.7  no-shift=27.7  unparsed=0.0%
+gold \ pred   left  right  front   back   none
+       left    253      0      0    701      0
+      right    504      0      0    450      0
+      front    522      0      1    431      0
+       back    379      0      0    575      0
+=== olmo: whole-scene orbit ===
+number-token features (3916, 2, 4096)
+n=3916  acc=23.5  shift=22.0  no-shift=28.1  unparsed=0.0%
+gold \ pred   left  right  front   back   none
+       left    230      0      1    713      0
+      right    579      0      0    473      0
+      front    518      0      0    334      0
+       back    375      0      1    692      0
+=== olmo: relatum orbit, all layers (stride 2) ===
+all-layer features saved: olmo_num_orbit_layers_alllayers.npz
+n=3900  acc=22.0  shift=20.8  no-shift=25.7  unparsed=0.0%
+gold \ pred   left  right  front   back   none
+       left    263      0      0    712      0
+      right    506      0      0    469      0
+      front    536      0      0    439      0
+       back    380      0      0    595      0
+-rw-rw-r-- 1 arattan arattan 1629389444 Nov  7 18:08 olmo_num_orbit_layers_alllayers.npz
+-rw-rw-r-- 1 arattan arattan   63897728 Nov  7 18:08 olmo_num_orbit_layers_feats.npy
+-rw-rw-r-- 1 arattan arattan     170490 Nov  7 18:08 olmo_num_orbit_layers.jsonl
+-rw-rw-r-- 1 arattan arattan   62521472 Nov  7 18:04 olmo_num_orbit_loc_feats.npy
+-rw-rw-r-- 1 arattan arattan     166796 Nov  7 18:04 olmo_num_orbit_loc.jsonl
+-rw-rw-r-- 1 arattan arattan  125042816 Nov  7 18:04 olmo_num_orbit_loc_numfeats.npy
+-rw-rw-r-- 1 arattan arattan   64159872 Nov  7 18:06 olmo_num_orbit_scene_feats.npy
+-rw-rw-r-- 1 arattan arattan     171198 Nov  7 18:06 olmo_num_orbit_scene.jsonl
+-rw-rw-r-- 1 arattan arattan  128319616 Nov  7 18:06 olmo_num_orbit_scene_numfeats.npy
+##### DONE feats2 olmo #####

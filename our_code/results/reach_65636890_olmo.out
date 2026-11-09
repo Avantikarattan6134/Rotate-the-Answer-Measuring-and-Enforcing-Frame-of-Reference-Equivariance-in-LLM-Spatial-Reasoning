@@ -1,0 +1,115 @@
+##### REACH olmo #####
+=== smoke test ===
+# cut-var=theta cut=90 max-turn=45.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  decomp readout+span1+turn45    0    11.0     89.9   780   780   theta_mae=9.1 beta_mae=8.1   eq_dev=12.1deg eq_err90=0.112 (pairs 1170)   acc_in=92.3 acc_out=89.1 (n_out 585)   acc_q=92.3/91.8/88.2/87.2
+=== smoke ok ===
+=== olmo number token: train theta < 270, no pairs ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  none            0    19.3     81.9  2340   780   eq_dev=31.2deg eq_err90=0.345 (pairs 1170)   acc_in=97.1 acc_out=36.4 (n_out 195)   acc_q=97.4/94.9/99.0/36.4
+xscenes  mlp  none            1    20.0     80.4  2340   780   eq_dev=32.6deg eq_err90=0.370 (pairs 1170)   acc_in=96.8 acc_out=31.3 (n_out 195)   acc_q=97.9/95.4/96.9/31.3
+xscenes  mlp  none            2    19.5     81.5  2340   780   eq_dev=31.5deg eq_err90=0.361 (pairs 1170)   acc_in=98.3 acc_out=31.3 (n_out 195)   acc_q=99.0/96.9/99.0/31.3
+xscenes  decomp none            0    20.1     78.7  2340   780   theta_mae=19.1 beta_mae=2.4   eq_dev=33.9deg eq_err90=0.415 (pairs 1170)   acc_in=99.0 acc_out=17.9 (n_out 195)   acc_q=99.0/98.5/99.5/17.9
+xscenes  decomp none            1    21.2     77.7  2340   780   theta_mae=19.9 beta_mae=2.3   eq_dev=35.6deg eq_err90=0.434 (pairs 1170)   acc_in=99.0 acc_out=13.8 (n_out 195)   acc_q=99.5/97.9/99.5/13.8
+xscenes  decomp none            2    19.9     79.9  2340   780   theta_mae=18.7 beta_mae=2.5   eq_dev=33.5deg eq_err90=0.400 (pairs 1170)   acc_in=99.7 acc_out=20.5 (n_out 195)   acc_q=100.0/99.5/99.5/20.5
+=== olmo number token: train theta < 270, pairs turning at most 45 deg ===
+# cut-var=theta cut=270 max-turn=45.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn45    0     5.3     95.8  2340   780   eq_dev=6.2deg eq_err90=0.056 (pairs 1170)   acc_in=95.6 acc_out=96.4 (n_out 195)   acc_q=97.9/93.8/94.9/96.4
+xscenes  mlp  out+span1+turn45    1     5.0     96.2  2340   780   eq_dev=6.2deg eq_err90=0.055 (pairs 1170)   acc_in=96.2 acc_out=95.9 (n_out 195)   acc_q=95.9/95.4/97.4/95.9
+xscenes  mlp  out+span1+turn45    2     5.3     95.3  2340   780   eq_dev=6.5deg eq_err90=0.061 (pairs 1170)   acc_in=94.9 acc_out=96.4 (n_out 195)   acc_q=96.9/93.8/93.8/96.4
+xscenes  decomp readout+span1+turn45    0     2.2     99.5  2340   780   theta_mae=0.4 beta_mae=2.2   eq_dev=1.5deg eq_err90=0.007 (pairs 1170)   acc_in=99.3 acc_out=100.0 (n_out 195)   acc_q=99.0/99.5/99.5/100.0
+xscenes  decomp readout+span1+turn45    1     2.0     99.1  2340   780   theta_mae=0.4 beta_mae=2.0   eq_dev=1.3deg eq_err90=0.008 (pairs 1170)   acc_in=99.0 acc_out=99.5 (n_out 195)   acc_q=99.0/98.5/99.5/99.5
+xscenes  decomp readout+span1+turn45    2     2.4     99.5  2340   780   theta_mae=0.3 beta_mae=2.4   eq_dev=1.5deg eq_err90=0.009 (pairs 1170)   acc_in=99.3 acc_out=100.0 (n_out 195)   acc_q=100.0/98.5/99.5/100.0
+=== olmo number token: train theta < 270, pairs turning at most 90 deg ===
+# cut-var=theta cut=270 max-turn=90.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn90    0     5.3     96.8  2340   780   eq_dev=6.1deg eq_err90=0.049 (pairs 1170)   acc_in=96.2 acc_out=98.5 (n_out 195)   acc_q=98.5/94.4/95.9/98.5
+xscenes  mlp  out+span1+turn90    1     4.7     96.3  2340   780   eq_dev=5.6deg eq_err90=0.054 (pairs 1170)   acc_in=96.4 acc_out=95.9 (n_out 195)   acc_q=98.5/95.4/95.4/95.9
+xscenes  mlp  out+span1+turn90    2     5.8     96.9  2340   780   eq_dev=6.7deg eq_err90=0.050 (pairs 1170)   acc_in=97.8 acc_out=94.4 (n_out 195)   acc_q=98.5/96.9/97.9/94.4
+xscenes  decomp readout+span1+turn90    0     2.1     99.7  2340   780   theta_mae=0.4 beta_mae=2.0   eq_dev=1.5deg eq_err90=0.003 (pairs 1170)   acc_in=99.8 acc_out=99.5 (n_out 195)   acc_q=99.5/100.0/100.0/99.5
+xscenes  decomp readout+span1+turn90    1     2.2     99.0  2340   780   theta_mae=0.4 beta_mae=2.2   eq_dev=1.5deg eq_err90=0.009 (pairs 1170)   acc_in=99.0 acc_out=99.0 (n_out 195)   acc_q=98.5/98.5/100.0/99.0
+xscenes  decomp readout+span1+turn90    2     2.3     99.0  2340   780   theta_mae=0.3 beta_mae=2.2   eq_dev=1.6deg eq_err90=0.010 (pairs 1170)   acc_in=98.8 acc_out=99.5 (n_out 195)   acc_q=99.0/98.5/99.0/99.5
+=== olmo number token: train theta < 270, pairs turning at most 180 deg ===
+# cut-var=theta cut=270 max-turn=180.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn180    0     5.2     95.8  2340   780   eq_dev=6.1deg eq_err90=0.066 (pairs 1170)   acc_in=95.2 acc_out=97.4 (n_out 195)   acc_q=95.4/95.9/94.4/97.4
+xscenes  mlp  out+span1+turn180    1     4.7     97.1  2340   780   eq_dev=5.5deg eq_err90=0.040 (pairs 1170)   acc_in=96.9 acc_out=97.4 (n_out 195)   acc_q=97.4/95.9/97.4/97.4
+xscenes  mlp  out+span1+turn180    2     5.4     96.7  2340   780   eq_dev=6.4deg eq_err90=0.050 (pairs 1170)   acc_in=96.6 acc_out=96.9 (n_out 195)   acc_q=97.9/95.4/96.4/96.9
+xscenes  decomp readout+span1+turn180    0     2.1    100.0  2340   780   theta_mae=0.3 beta_mae=2.0   eq_dev=1.4deg eq_err90=0.000 (pairs 1170)   acc_in=100.0 acc_out=100.0 (n_out 195)   acc_q=100.0/100.0/100.0/100.0
+xscenes  decomp readout+span1+turn180    1     2.0     99.5  2340   780   theta_mae=0.3 beta_mae=2.0   eq_dev=1.3deg eq_err90=0.005 (pairs 1170)   acc_in=99.5 acc_out=99.5 (n_out 195)   acc_q=99.5/99.0/100.0/99.5
+xscenes  decomp readout+span1+turn180    2     2.7     99.5  2340   780   theta_mae=0.3 beta_mae=2.7   eq_dev=1.7deg eq_err90=0.009 (pairs 1170)   acc_in=99.3 acc_out=100.0 (n_out 195)   acc_q=99.0/99.0/100.0/100.0
+=== olmo number token: train theta < 180, no pairs ===
+# cut-var=theta cut=180 max-turn=None label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  none            0    53.4     56.8  1560   780   eq_dev=75.6deg eq_err90=0.710 (pairs 1170)   acc_in=96.7 acc_out=16.9 (n_out 390)   acc_q=95.4/97.9/32.8/1.0
+xscenes  mlp  none            1    54.2     56.4  1560   780   eq_dev=76.1deg eq_err90=0.722 (pairs 1170)   acc_in=96.7 acc_out=16.2 (n_out 390)   acc_q=97.9/95.4/31.8/0.5
+xscenes  mlp  none            2    54.5     56.4  1560   780   eq_dev=77.4deg eq_err90=0.726 (pairs 1170)   acc_in=97.4 acc_out=15.4 (n_out 390)   acc_q=96.9/97.9/30.3/0.5
+xscenes  decomp none            0    56.3     55.8  1560   780   theta_mae=56.5 beta_mae=3.3   eq_dev=79.3deg eq_err90=0.744 (pairs 1170)   acc_in=99.2 acc_out=12.3 (n_out 390)   acc_q=99.5/99.0/24.6/0.0
+xscenes  decomp none            1    56.6     55.4  1560   780   theta_mae=56.7 beta_mae=3.0   eq_dev=79.8deg eq_err90=0.750 (pairs 1170)   acc_in=99.0 acc_out=11.8 (n_out 390)   acc_q=99.5/98.5/23.6/0.0
+xscenes  decomp none            2    58.0     54.6  1560   780   theta_mae=57.6 beta_mae=3.5   eq_dev=81.1deg eq_err90=0.758 (pairs 1170)   acc_in=98.5 acc_out=10.8 (n_out 390)   acc_q=99.0/97.9/21.5/0.0
+=== olmo number token: train theta < 180, pairs turning at most 45 deg ===
+# cut-var=theta cut=180 max-turn=45.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn45    0     5.2     96.7  1560   780   eq_dev=5.9deg eq_err90=0.048 (pairs 1170)   acc_in=96.7 acc_out=96.7 (n_out 390)   acc_q=97.4/95.9/96.4/96.9
+xscenes  mlp  out+span1+turn45    1     5.3     96.9  1560   780   eq_dev=6.0deg eq_err90=0.051 (pairs 1170)   acc_in=97.2 acc_out=96.7 (n_out 390)   acc_q=98.5/95.9/97.4/95.9
+xscenes  mlp  out+span1+turn45    2     5.2     95.6  1560   780   eq_dev=6.2deg eq_err90=0.056 (pairs 1170)   acc_in=95.6 acc_out=95.6 (n_out 390)   acc_q=96.9/94.4/94.9/96.4
+xscenes  decomp readout+span1+turn45    0     2.0     99.2  1560   780   theta_mae=0.4 beta_mae=1.9   eq_dev=1.5deg eq_err90=0.005 (pairs 1170)   acc_in=99.0 acc_out=99.5 (n_out 390)   acc_q=99.5/98.5/99.5/99.5
+xscenes  decomp readout+span1+turn45    1     2.2    100.0  1560   780   theta_mae=0.4 beta_mae=2.2   eq_dev=1.5deg eq_err90=0.000 (pairs 1170)   acc_in=100.0 acc_out=100.0 (n_out 390)   acc_q=100.0/100.0/100.0/100.0
+xscenes  decomp readout+span1+turn45    2    60.8     49.9  1560   780   theta_mae=62.7 beta_mae=3.4   eq_dev=90.3deg eq_err90=0.829 (pairs 1170)   acc_in=96.9 acc_out=2.8 (n_out 390)   acc_q=98.5/95.4/1.5/4.1
+=== olmo number token: train theta < 180, pairs turning at most 90 deg ===
+# cut-var=theta cut=180 max-turn=90.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn90    0     5.2     96.7  1560   780   eq_dev=6.2deg eq_err90=0.051 (pairs 1170)   acc_in=96.7 acc_out=96.7 (n_out 390)   acc_q=99.0/94.4/97.9/95.4
+xscenes  mlp  out+span1+turn90    1     5.2     96.7  1560   780   eq_dev=5.7deg eq_err90=0.050 (pairs 1170)   acc_in=96.7 acc_out=96.7 (n_out 390)   acc_q=97.4/95.9/95.4/97.9
+xscenes  mlp  out+span1+turn90    2     5.1     96.3  1560   780   eq_dev=5.7deg eq_err90=0.054 (pairs 1170)   acc_in=96.4 acc_out=96.2 (n_out 390)   acc_q=96.9/95.9/95.4/96.9
+xscenes  decomp readout+span1+turn90    0     2.2     99.9  1560   780   theta_mae=0.5 beta_mae=2.1   eq_dev=1.5deg eq_err90=0.003 (pairs 1170)   acc_in=100.0 acc_out=99.7 (n_out 390)   acc_q=100.0/100.0/100.0/99.5
+xscenes  decomp readout+span1+turn90    1     2.4     99.4  1560   780   theta_mae=0.4 beta_mae=2.3   eq_dev=1.5deg eq_err90=0.003 (pairs 1170)   acc_in=99.2 acc_out=99.5 (n_out 390)   acc_q=99.5/99.0/99.5/99.5
+xscenes  decomp readout+span1+turn90    2     2.5     99.2  1560   780   theta_mae=0.4 beta_mae=2.4   eq_dev=1.8deg eq_err90=0.005 (pairs 1170)   acc_in=99.2 acc_out=99.2 (n_out 390)   acc_q=99.5/99.0/99.5/99.0
+=== olmo number token: train theta < 180, pairs turning at most 180 deg ===
+# cut-var=theta cut=180 max-turn=180.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn180    0     5.2     96.4  1560   780   eq_dev=6.2deg eq_err90=0.060 (pairs 1170)   acc_in=96.4 acc_out=96.4 (n_out 390)   acc_q=97.9/94.9/96.4/96.4
+xscenes  mlp  out+span1+turn180    1     5.1     97.1  1560   780   eq_dev=6.0deg eq_err90=0.052 (pairs 1170)   acc_in=97.4 acc_out=96.7 (n_out 390)   acc_q=97.4/97.4/96.9/96.4
+xscenes  mlp  out+span1+turn180    2     4.8     97.4  1560   780   eq_dev=5.5deg eq_err90=0.044 (pairs 1170)   acc_in=97.2 acc_out=97.7 (n_out 390)   acc_q=97.4/96.9/97.9/97.4
+xscenes  decomp readout+span1+turn180    0     2.2     99.6  1560   780   theta_mae=0.3 beta_mae=2.1   eq_dev=1.4deg eq_err90=0.006 (pairs 1170)   acc_in=99.2 acc_out=100.0 (n_out 390)   acc_q=99.5/99.0/100.0/100.0
+xscenes  decomp readout+span1+turn180    1     2.1     99.1  1560   780   theta_mae=0.4 beta_mae=2.1   eq_dev=1.5deg eq_err90=0.003 (pairs 1170)   acc_in=99.0 acc_out=99.2 (n_out 390)   acc_q=99.0/99.0/99.5/99.0
+xscenes  decomp readout+span1+turn180    2     2.5     99.5  1560   780   theta_mae=0.4 beta_mae=2.5   eq_dev=1.8deg eq_err90=0.009 (pairs 1170)   acc_in=99.2 acc_out=99.7 (n_out 390)   acc_q=99.5/99.0/99.5/100.0
+=== olmo number token: train theta < 90, no pairs ===
+# cut-var=theta cut=90 max-turn=None label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  none            0    80.3     35.4   780   780   eq_dev=99.4deg eq_err90=0.911 (pairs 1170)   acc_in=95.9 acc_out=15.2 (n_out 585)   acc_q=95.9/33.8/0.0/11.8
+xscenes  mlp  none            1    80.7     34.2   780   780   eq_dev=99.2deg eq_err90=0.925 (pairs 1170)   acc_in=96.9 acc_out=13.3 (n_out 585)   acc_q=96.9/31.3/0.0/8.7
+xscenes  mlp  none            2    79.1     34.2   780   780   eq_dev=98.7deg eq_err90=0.925 (pairs 1170)   acc_in=96.9 acc_out=13.3 (n_out 585)   acc_q=96.9/29.7/1.0/9.2
+xscenes  decomp none            0    81.3     33.2   780   780   theta_mae=81.4 beta_mae=5.7   eq_dev=99.2deg eq_err90=0.929 (pairs 1170)   acc_in=99.5 acc_out=11.1 (n_out 585)   acc_q=99.5/28.7/0.0/4.6
+xscenes  decomp none            1    80.7     33.3   780   780   theta_mae=80.9 beta_mae=5.1   eq_dev=99.5deg eq_err90=0.931 (pairs 1170)   acc_in=100.0 acc_out=11.1 (n_out 585)   acc_q=100.0/27.2/0.0/6.2
+xscenes  decomp none            2    80.9     32.9   780   780   theta_mae=80.9 beta_mae=5.3   eq_dev=99.6deg eq_err90=0.930 (pairs 1170)   acc_in=99.0 acc_out=10.9 (n_out 585)   acc_q=99.0/23.1/0.0/9.7
+=== olmo number token: train theta < 90, pairs turning at most 45 deg ===
+# cut-var=theta cut=90 max-turn=45.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn45    0     5.0     96.9   780   780   eq_dev=5.5deg eq_err90=0.038 (pairs 1170)   acc_in=94.4 acc_out=97.8 (n_out 585)   acc_q=94.4/96.9/97.9/98.5
+xscenes  mlp  out+span1+turn45    1    29.2     76.5   780   780   eq_dev=35.6deg eq_err90=0.331 (pairs 1170)   acc_in=97.4 acc_out=69.6 (n_out 585)   acc_q=97.4/71.8/66.7/70.3
+xscenes  mlp  out+span1+turn45    2     5.3     96.3   780   780   eq_dev=6.1deg eq_err90=0.050 (pairs 1170)   acc_in=97.9 acc_out=95.7 (n_out 585)   acc_q=97.9/94.9/94.9/97.4
+xscenes  decomp readout+span1+turn45    0     2.1     99.7   780   780   theta_mae=0.5 beta_mae=2.1   eq_dev=1.4deg eq_err90=0.005 (pairs 1170)   acc_in=99.5 acc_out=99.8 (n_out 585)   acc_q=99.5/100.0/100.0/99.5
+xscenes  decomp readout+span1+turn45    1    78.6     33.3   780   780   theta_mae=79.6 beta_mae=2.4   eq_dev=99.7deg eq_err90=0.944 (pairs 1170)   acc_in=99.5 acc_out=11.3 (n_out 585)   acc_q=99.5/16.4/0.0/17.4
+xscenes  decomp readout+span1+turn45    2    80.0     32.6   780   780   theta_mae=81.0 beta_mae=2.8   eq_dev=100.1deg eq_err90=0.950 (pairs 1170)   acc_in=98.5 acc_out=10.6 (n_out 585)   acc_q=98.5/14.9/0.0/16.9
+=== olmo number token: train theta < 90, pairs turning at most 90 deg ===
+# cut-var=theta cut=90 max-turn=90.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn90    0     4.9     97.3   780   780   eq_dev=5.3deg eq_err90=0.035 (pairs 1170)   acc_in=96.9 acc_out=97.4 (n_out 585)   acc_q=96.9/97.9/96.9/97.4
+xscenes  mlp  out+span1+turn90    1     4.6     97.2   780   780   eq_dev=5.1deg eq_err90=0.038 (pairs 1170)   acc_in=96.4 acc_out=97.4 (n_out 585)   acc_q=96.4/96.9/98.5/96.9
+xscenes  mlp  out+span1+turn90    2     5.0     96.5   780   780   eq_dev=5.7deg eq_err90=0.049 (pairs 1170)   acc_in=96.4 acc_out=96.6 (n_out 585)   acc_q=96.4/95.9/96.9/96.9
+xscenes  decomp readout+span1+turn90    0     2.5     98.8   780   780   theta_mae=0.7 beta_mae=2.4   eq_dev=1.7deg eq_err90=0.009 (pairs 1170)   acc_in=99.0 acc_out=98.8 (n_out 585)   acc_q=99.0/98.5/98.5/99.5
+xscenes  decomp readout+span1+turn90    1     2.4     99.6   780   780   theta_mae=0.5 beta_mae=2.3   eq_dev=1.5deg eq_err90=0.008 (pairs 1170)   acc_in=100.0 acc_out=99.5 (n_out 585)   acc_q=100.0/99.0/100.0/99.5
+xscenes  decomp readout+span1+turn90    2     2.5     98.8   780   780   theta_mae=0.6 beta_mae=2.4   eq_dev=1.7deg eq_err90=0.006 (pairs 1170)   acc_in=99.0 acc_out=98.8 (n_out 585)   acc_q=99.0/98.5/99.0/99.0
+=== olmo number token: train theta < 90, pairs turning at most 180 deg ===
+# cut-var=theta cut=90 max-turn=180.0 label-frac=1 n-pairs=None
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  mlp  out+span1+turn180    0     4.6     97.2   780   780   eq_dev=5.1deg eq_err90=0.043 (pairs 1170)   acc_in=97.4 acc_out=97.1 (n_out 585)   acc_q=97.4/95.9/97.4/97.9
+xscenes  mlp  out+span1+turn180    1     4.9     96.4   780   780   eq_dev=5.3deg eq_err90=0.048 (pairs 1170)   acc_in=95.9 acc_out=96.6 (n_out 585)   acc_q=95.9/94.9/96.9/97.9
+xscenes  mlp  out+span1+turn180    2     5.3     97.1   780   780   eq_dev=5.8deg eq_err90=0.044 (pairs 1170)   acc_in=97.4 acc_out=96.9 (n_out 585)   acc_q=97.4/94.9/97.9/97.9
+xscenes  decomp readout+span1+turn180    0     2.2     99.5   780   780   theta_mae=0.4 beta_mae=2.1   eq_dev=1.3deg eq_err90=0.000 (pairs 1170)   acc_in=99.5 acc_out=99.5 (n_out 585)   acc_q=99.5/99.5/99.5/99.5
+xscenes  decomp readout+span1+turn180    1     2.1     99.6   780   780   theta_mae=0.4 beta_mae=2.0   eq_dev=1.4deg eq_err90=0.006 (pairs 1170)   acc_in=99.5 acc_out=99.7 (n_out 585)   acc_q=99.5/99.5/100.0/99.5
+xscenes  decomp readout+span1+turn180    2     2.6     98.8   780   780   theta_mae=0.4 beta_mae=2.5   eq_dev=1.8deg eq_err90=0.008 (pairs 1170)   acc_in=98.5 acc_out=99.0 (n_out 585)   acc_q=98.5/98.5/99.0/99.5
+##### DONE reach olmo #####

@@ -1,0 +1,2158 @@
+# FoREST-C: continuous-orientation frame-of-reference benchmark (design note)
+
+Owner: Member 4 (A4). Companion generator: `forest_c_generator.py`. Head: `vn_head.py`.
+
+## 1. Geometry (Stage 1, planar)
+
+Top-down view. Camera at the origin looking along +y. Angles are measured
+counter-clockwise (seen from above) from +y, i.e. from "straight away from
+the camera".
+
+| symbol | meaning | range |
+|---|---|---|
+| `theta` | relatum facing direction in the camera frame | [0, 360) |
+| `beta`  | bearing of the locatum from the relatum, camera frame | [0, 360) |
+| `beta_rel` | bearing of the locatum in the **relatum's own** frame | [0, 360) |
+
+Relatum frame: its facing direction is 0 degrees, left is 90.
+
+**Core identity:**  `beta_rel = (beta - theta) mod 360`.
+
+Sanity checks against FoREST's conventions:
+
+- relatum facing the camera (`theta=180`), locatum to the camera's left
+  (`beta=90`): `beta_rel = 270` = relatum's **right**. Matches FoREST.
+- relatum facing the camera, locatum closer to the camera than the relatum
+  (`beta=180`, "in front of" from the camera): `beta_rel = 0` = relatum's
+  **front**. Matches FoREST ("front of the car facing the observer").
+- relatum facing away (`theta=0`), locatum closer to camera (`beta=180`):
+  `beta_rel = 180` = **back**. Matches FoREST.
+
+4-way bins (both frames): front [-45,45), left [45,135), back [135,225),
+right [225,315). FoREST is the special case theta, beta in {0,90,180,270}.
+
+## 2. Group structure and what "equivariant" means here
+
+- Rotate the whole scene (equivalently, move the camera) by `alpha`:
+  `beta -> beta+alpha`, `theta -> theta+alpha`, so `beta_rel` is
+  **invariant**. The relatum-frame answer must not change.
+- Rotate only the relatum by `alpha`: `beta_rel -> beta_rel - alpha`. The
+  answer rotates by `-alpha`. This is the equivariance we test and train.
+- Group: SO(2). Its Lie algebra is 1-dimensional and abelian, so the Lie
+  bracket is zero. Vector Neurons (2-D vector features, VN-linear + VN-ReLU)
+  apply; Lie-bracket nonlinearities do **not** help at this stage.
+
+## 3. Stage 2 (SO(3), only after Stage 1 works)
+
+Add relatum pitch `phi` (nose up/down) and, optionally, roll. Locatum
+position becomes a unit vector in the camera frame; the relatum frame is
+`R(theta, phi)^T v`. Answers: 6-way bins {front, back, left, right, above,
+below} plus the unit vector. so(3) is non-abelian, so Lie Neurons' bracket
+nonlinearity is now informative. Text phrasing needs care ("tilted 20
+degrees nose-down") and a small human sanity check (10-20 items) before
+any model is run on it.
+
+## 4. Model: equivariant head on frozen LLM features
+
+```
+text --> frozen LLM (Llama-3.1-8B) --> h in R^d  (last-token hidden state)
+      --> learned linear map  h -> K vectors in R^2   (Stage 1) or R^3 (Stage 2)
+      --> VN layers (Stage 1) / Lie-Neuron layers (Stage 2)
+      --> output unit vector (sin, cos) of beta_rel  (+ bin via arctan2)
+```
+
+The head is equivariant by construction with respect to the rotation
+acting on the projected vectors. The projection from text is *not*
+automatically equivariant, so training uses orbit augmentation: for each
+item, its rotated versions with the same (rotated) label. The experiment
+is whether the inductive bias of the head makes the projection learn the
+symmetry with less data and extrapolate to unseen angle ranges.
+
+Comparisons (same frozen LLM, same training data):
+1. unconstrained MLP head (control)
+2. VN / Lie-Neuron head (ours)
+3. exact rotator on LLM-extracted (theta, beta) from A2 (upper bound)
+4. LoRA + consistency regularizer from A3
+
+## 5. Evaluation splits
+
+- **interpolation**: train on angles multiple of 15, test on multiples of 5
+  that were never seen
+- **extrapolation**: train on theta in [0,270), test on [270,360)
+- **held-out objects**: whole relatum/locatum nouns unseen in training
+- **equivariance error**: angular deviation between `f(rotate(x))` and
+  `rotate(f(x))`, averaged over sampled alpha
+
+Metrics: mean absolute angular error (degrees), 4-way bin accuracy
+(comparable to FoREST), equivariance error.
+
+## 6. Risks
+
+- Continuous bearings in text are unnatural. Keep the precise definition in
+  the instruction block once, and keep context sentences short. Offer a
+  "clock-face" phrasing variant ("at the dog's 2 o'clock") as a more natural
+  alternative and report both.
+- LLMs may fail to parse degrees at all. That is a result; report it as
+  the zero-shot baseline before the head is trained.
+- Stage 2 slips: ship Stage 1 only, say so in the report.
+
+## 7. Stage 1 generator: status and validation log
+
+Generator `forest_c_generator.py` (numpy only). Sampling: `theta` on a
+5-degree grid; `beta_rel` drawn uniformly inside one of the four bins so
+bins are balanced; `beta = (beta_rel + theta) mod 360`; items with `beta`
+or `beta_rel` within 3 degrees of a bin boundary are resampled. Relata are
+objects with an intrinsic front (dog, car, truck, chair, person, horse,
+bus, bicycle); locata have none (ball, box, tree, rock, cone, bucket).
+"camera" was removed from the relata because the observer is also called
+the camera, which made the questions ambiguous. Four context templates,
+one instruction block, two questions per scene (camera view, relatum view).
+
+Automated checks on `--n 2000 --seed 0` (2026-11-03): bin_relatum counts
+front 489 / left 491 / back 507 / right 513; needs_shift fraction 0.767;
+`beta_rel == (beta - theta) mod 360` for every item.
+
+Human validation (2026-11-03, Member 4): `--n 20 --seed 7 --out
+validation_20.jsonl`. Each item sketched top-down from the camera's view,
+relatum-frame answer decided by eye before reading the label.
+Agreement: 20/20. Two items were within 5 degrees of a bin edge (ids 10
+and 12) and still agreed. Milestone "Stage 1 data validated" (Nov 9) met.
+
+Baseline that any method must beat: answering every relatum-view question
+with the camera-view answer scores about 23% (1 - needs_shift fraction).
+
+## 8. Results log (every number points to a file on Great Lakes, ~/cse595/)
+
+| date | model | setting | n | acc | shift | no-shift | unparsed | source |
+|---|---|---|---|---|---|---|---|---|
+| 2026-11-04 | Qwen2.5-7B-Instruct | zero-shot, relatum question, greedy, bf16, A40 | 100 (first 100 of seed-0 set) | 22.0 | 20.7 | 27.8 | 0.0 | `llm_65341821.out`, `qwen_relatum_100.jsonl` |
+| 2026-11-04 | Qwen2.5-7B-Instruct | zero-shot, camera question, greedy, bf16, A40 | same 100 | 30.0 | 30.5 | 27.8 | 0.0 | `llm_65341946.out`, `qwen_camera_100.jsonl` |
+| 2026-11-04 | Qwen2.5-7B-Instruct | zero-shot, relatum question, greedy, bf16, A40 | 2000 (full seed-0 set) | 21.5 | 21.3 | 22.1 | 0.0 | `llm_65342076.out`, `qwen_relatum_2000.jsonl`; features `qwen_relatum_2000_feats.npy` (2000 x 3584, 28 MB) |
+| 2026-11-04 | Qwen2.5-7B-Instruct | zero-shot, relatum question, orbit set (500 scenes x 8 rotations, seed 1, 3900 items after edge drops) | 3900 | 19.8 | 19.0 | 22.1 | 0.0 | `llm_65358001.out`, `qwen_orbit.jsonl`; features `qwen_orbit_feats.npy` (54 MB) |
+| 2026-11-06 | Qwen3-8B (thinking off) | chain-of-thought prompt, `Answer: <word>` tag, 1024 tokens, greedy, A40 | 2000 | 46.8 | 46.0 | 49.4 | 0.0 | `qwen3cot_65592782.out`, `qwen3_cot_relatum_2000.jsonl` |
+| 2026-11-06 | Qwen3-8B (thinking off) | chain-of-thought + explicit bin ranges in prompt (`--cot --bins`), batch 16, 1024 tokens, greedy, A40 | 2000 | 72.2 | 68.5 | 84.5 | 0.2 | `qwen3cotbins_65596609.out`, `qwen3_cotbins_relatum_2000.jsonl` |
+| 2026-11-06 | Qwen3-8B (thinking off) | chain-of-thought, answer as degrees, binned in code (`--numeric`), 1024 tokens, greedy, A40 | 2000 | 67.5 | 60.8 | 89.7 | 0.1 | `qwen3num_65599284.out`, `qwen3_num_relatum_2000.jsonl`; angular error mean 39.5, median 0.0, within 10 deg 61.3% |
+| 2026-11-07 | Qwen3-8B (thinking off) | as above + one-sentence operation hint (`--numeric --rule`) | 2000 | 87.7 | 84.5 | 98.1 | 0.0 | `qwen3numrule_65599285.out`, `qwen3_numrule_relatum_2000.jsonl`; angular error mean 14.7, median 0.0, within 10 deg 85.0% |
+
+Notes: on the full set 1993/2000 answers are left or right (right 1119,
+left 874); front 4, back 3. The camera
+question needs no perspective shift, so the model fails to map a bearing in
+degrees to a direction at all; the FoR-shift failure sits on top of that.
+To do for a fair baseline: prompt variants that (a) state the bin ranges
+explicitly and (b) allow chain-of-thought (max_new_tokens ~256, parse the
+last direction word). Both to be run on the same 100 before the full set.
+Reference points: ignore-orientation baseline 23.3, chance 25.0.
+Compute: Great Lakes `spgpu` partition (A40 48 GB); the `gpu` partition's
+V100 16 GB cannot hold the 7B model in bf16 and needs the cu126 torch wheel.
+Course scratch is at its file-count limit (1,048,297 / 1,048,576), so venv
+and HF cache live in home.
+
+### Number-token features (2026-11-07, `numfeats_65601502.out`, `headnum_65601503.out`)
+
+`--numfeats` in `forest_c_llm.py`: final-layer state at the token of the
+last digit of theta and of beta (one-word prompt), saved as (n, 2, d):
+`qwen_num_{base,orbit}_numfeats.npy`, `qwen3_num_{base,orbit}_numfeats.npy`.
+`train_head.py --split-feats`: decomp reads theta from the theta-token half
+and beta from the beta-token half; mlp reads the concatenation. 3-seed
+means, bin acc / MAE (decomp: theta / beta readout MAE):
+
+| split | Qwen2.5 decomp | Qwen2.5 mlp | Qwen3 decomp | Qwen3 mlp |
+|---|---|---|---|---|
+| random | 98.3 / 3.5 (0.8 / 3.3) | 96.2 / 5.9 | 98.4 / 3.2 (0.7 / 3.1) | 95.9 / 5.5 |
+| objects | 98.0 / 4.3 (1.5 / 4.1) | 93.4 / 7.2 | 97.7 / 4.1 (1.6 / 3.8) | 96.6 / 5.7 |
+| extrap, strict | 33.5 / 65.4 (69.5 / 6.6) | 46.7 / 54.3 | 48.7 / 51.5 (54.1 / 5.3) | 54.6 / 47.1 |
+| extrap + span (out) | **98.0 / 4.1** (3.3 / 4.8) | 95.7 / 6.1 | **97.7 / 3.6** (1.9 / 3.8) | 97.0 / 5.3 |
+
+Readings: (1) reading each angle at its own digit token instead of the
+last token halves the error and gives near-perfect in-range accuracy
+(last-token decomp: 92.0 / 8.3). (2) On strict extrap the factorisation
+now holds: beta readout unaffected (5-7 deg), theta readout fails (54-70
+deg). The failure is isolated to the representation of a facing value
+outside the trained range. (3) Exact subtraction passes the theta error
+straight through, so decomp is below the MLP on strict extrap (the MLP
+hedges, decomp trusts a confidently wrong readout). (4) With unlabeled
+spanning orbit pairs + output consistency, extrapolation is restored to
+the in-range ceiling on both models (98.0 / 97.7 vs 91.4 / 83.0 on last-
+token features): the strongest result in the project.
+
+### Shape of the theta-readout failure (2026-11-07, `headtheta_65603120.out`, `analyze_theta.py`)
+
+Mean theta-readout prediction per 10-degree slice of unseen true theta
+(270-359), 3 seeds, decomp on number-token features:
+
+| true theta | Qwen2.5 mean pred (circ sd) | Qwen3 mean pred (circ sd) |
+|---|---|---|
+| 270-279 | 233 (11) | 246 (13) |
+| 290-299 | 245 (3) | 259 (3) |
+| 310-319 | 234 (4) | 252 (8) |
+| 330-339 | 243 (6) | 264 (4) |
+| 350-359 | 246 (5) | 263 (4) |
+
+The readout CLAMPS: every unseen facing is mapped, with small spread, to
+the edge of the trained range (~235-265), regardless of its value. It
+does not wrap at 100 (the pred-(true-100) column runs 58 -> -9, never
+flat at 0). A ReLU readout off-distribution projects onto the nearest
+trained region; it has learned a local map of the seen range, not a
+global periodic structure. This does not rule out a helix in the number
+features (Kantamneni & Tegmark 2025), only that a learned angular readout
+does not exploit one. The compositional digit lift (`train_lift.py`,
+heads `digits` / `digitpos`) is the direct test: a shared per-digit
+classifier composed in code extrapolates iff digit identity is encoded
+position-independently.
+
+### Rich digit-token features: VN product and compositional digit lift (2026-11-07, `rich_65604236.out`, `headrich_65604242.out`)
+
+`--richfeats`: state at EVERY digit token of theta and beta (Qwen tokenises
+digits singly) at layers [L/2, 3L/4, L] = [14, 21, 28] (Qwen2.5) /
+[18, 27, 36] (Qwen3), (n, 2, 3 slots, 3 layers, d) float16. Heads in
+`train_lift.py`: decomp1 (one readout per number, last digit, final layer =
+earlier decomp --split-feats); vnprod (3 readouts per number, one per
+depth, VNLinear mixing within the theta bank and within the beta bank,
+all 4x4 complex products, VNLinear to one arrow; aux cosine loss on every
+readout); digits (one shared 10-way classifier on every present digit
+token, layers concatenated, integer composed in code, exact subtraction;
+trained by cross-entropy on the digits only); digitpos (one classifier
+per slot). 3-seed means, bin acc / MAE:
+
+| head | Qwen2.5 random | Qwen2.5 objects | Qwen2.5 extrap strict | Qwen3 random | Qwen3 objects | Qwen3 extrap strict |
+|---|---|---|---|---|---|---|
+| decomp1 | 98.3 / 3.5 | 98.0 / 4.3 | 33.5 / 65.4 | 98.4 / 3.2 | 97.7 / 4.1 | 48.7 / 51.5 |
+| vnprod | 99.0 / 2.5 | 99.1 / 2.9 | 43.6 / 56.8 | 99.2 / 2.6 | 98.8 / 3.0 | 56.6 / 46.3 |
+| digits | 100 / 0.0 | 100 / 0.0 | **100 / 0.0** | 100 / 0.1 | 100 / 0.0 | **99.6 / 0.4** |
+| digitpos | 100 / 0.0 | 100 / 0.0 | 100 / 0.0 | 100 / 0.1 | 100 / 0.0 | 99.6 / 0.4 |
+
+Per-digit accuracy of the classifier is 100% on every slot and split for
+both models (Qwen3 extrap: 2 beta values wrong, theta exact 100%).
+
+Readings: (1) A compositional lift (digit classifier + composition in
+code) followed by the exact difference is an equivariant head on LLM
+features that extrapolates perfectly with NO unlabeled data: equivariance
+error 0 by construction, strict extrap 100 / 99.6 (vs 33.5 / 48.7 for the
+best learned readout, 57.7 / 48.4 for the last-token MLP). The lift is
+the whole problem; once it is exact the geometry is trivial. This is A2's
+extraction-then-rotate decomposition performed on hidden states instead
+of generated text, and it closes the gap the CoT models leave (87.7).
+(2) vnprod (multi-depth readouts, within-bank VN mixing, products):
+best learned head in range, +0.7-1.1 points over decomp1, MAE 2.5 vs 3.5;
+on strict extrap it hedges to 44 / 57 but still clamps (theta readout
+MAE unchanged at 68 / 55). (3) CAVEAT on digits/digitpos extrapolation:
+beta is unrestricted on the extrap split and the classifier reads both
+numbers, so a '3' in the hundreds slot WAS seen in training (inside beta).
+The transfer shown is across sentence role (bearing -> facing), not
+across digit position. Position transfer is tested by `--digit-src theta`
+(classifier trained on theta's digits only: hundreds slot then holds only
+1, 2 in training; '3' seen in tens/ones): `run_head_digits.sh`, pending.
+Expected: shared `digits` transfers, per-slot `digitpos` cannot.
+(4) Caveat for the report: the digits head uses the LLM only to read
+digits; it is a probe + calculator. State it as the end of the spectrum
+"learned angular lift (clamps) -> compositional lift (exact)", not as a
+reasoning result about the LLM.
+
+### Position transfer of the digit lift (2026-11-07, `headdigits_65618709.out`, `--digit-src theta`)
+
+Digit classifier trained on theta's digit tokens only. On the extrap
+split the hundreds slot then holds only 1 and 2 in training; the digit
+3 is seen in the tens and ones slots only. 3-seed means, Qwen2.5 / Qwen3:
+
+| | digits (shared across slots) | digitpos (one per slot) |
+|---|---|---|
+| extrap: theta hundreds-digit acc | **100 / 100** | 35.9 / 35.9 (= fraction of test items with theta in 270-299: every 3 misread) |
+| extrap: theta tens-digit acc | 74.1 / 65.4 | 76.0 / 75.7 |
+| extrap: theta ones-digit acc | 100 / 100 | 100 / 100 |
+| extrap: theta exact | 74.1 / 65.4 | 23.5 / 21.4 |
+| extrap: bin acc / MAE | **91.7 / 8.6**, **88.0 / 11.7** | 34.4 / 71.2, 43.9 / 59.9 |
+| random: bin acc / MAE | 98.6 / 2.2, 98.6 / 2.0 | 97.7 / 3.0, 98.6 / 2.2 |
+
+(beta_exact is 28-30% / 19% in this run because the classifier never
+trained on beta tokens; its beta errors are small, one digit off, hence
+the random-split bin acc stays 98.6. Not a claim; ignore.)
+
+Readings: (1) digit identity at the FIRST digit token transfers across
+slots perfectly: the shared classifier reads a 3 in the hundreds slot it
+never saw there; the per-slot control fails on exactly the items whose
+hundreds digit is 3. (2) Later digit tokens encode the running number:
+the tens digit after an unseen hundreds digit drops to 65-74%, although
+the tens slot saw every digit 0-9 in training. The lift is compositional
+at the first digit and contextual afterwards (consistent with a helix
+built token by token). (3) Net: strict extrap with no unlabeled data and
+no 3-in-hundreds anywhere in training = 91.7 / 88.0, vs 33-57 for every
+learned readout and 57.7 / 48.4 for the last-token MLP; with the
+hundreds context available through beta (previous section) it is 100 /
+99.6. Report both numbers with their conditions.
+
+### OLMo-2-7B-Instruct, third family (2026-11-07, `olmo_65618726.out`, `headolmo_65618727.out`; local copy `results/headolmo_65618727.out`)
+
+One-word zero-shot relatum question: 22.9 on the base set (shift 20.6,
+no-shift 30.3), 22.0 on the orbit set; the model answers only "left" or
+"back" (right and front never). Same failure as Qwen2.5 (21.5, left/right
+only). Heads, 3-seed means (bin acc / MAE deg), full run 3 h 50 min:
+
+| features | split | mlp | decomp | vn | vnprod |
+|---|---|---|---|---|---|
+| last token | random | 88.5 / 11.4 | 88.9 / 11.2 (theta 7.3, beta 8.6) | 84.3 / 14.9 | |
+| last token | extrap strict | 54.2 / 41.7 | 35.8 / 65.5 (theta 66.3, beta 24.6) | 53.6 / 43.6 | |
+| last token | extrap + span | 84.9 / 12.8 | 86.0 / 13.3 (theta 22.8, beta 25.1) | | |
+| last token | objects | 77.6 / 20.3 | 78.8 / 18.8 | 62.2 +- 5.5 / 38.6 | |
+| number token | random | 96.8 / 4.7 | 99.2 / 2.3 (theta 0.5, beta 2.2) | | 99.6 / 1.8 |
+| number token | extrap strict | 37.9 / 63.2 | 27.7 / 72.3 (theta 73.8, beta 2.8) | | 26.1 +- 4.7 / 75.4 |
+| number token | objects | 96.3 / 5.6 | 98.8 / 2.6 | | 99.0 / 2.4 |
+
+(vnprod and decomp1 use the rich file; decomp1 equals the number-token
+decomp row exactly, as it should. OLMo's tokenizer keeps a number in one
+token, so the rich file has one digit slot and the digit-lift heads do
+not apply.)
+
+Same pattern as both Qwen models, with every effect in the same
+direction: number-token features beat last-token features by about ten
+points in range (99.2 vs 88.9); strict extrapolation fails through the
+theta readout alone (73.8 deg vs 2.8 for beta on number tokens); spanning
+pairs restore most of the last-token loss (35.8 -> 86.0); the VN head is
+the worst last-token head and collapses on the object split (62.2, seed
+spread 5.5), and vnprod buys nothing on extrapolation (26.1 +- 4.7, worse
+than decomp1). Two differences from Qwen: last-token objects transfer is
+weaker (77-79 vs 87-89), and the beta readout on last-token extrap is
+hurt less (24.6 vs 48.3 for Qwen2.5), i.e. OLMo's last token keeps the
+camera bearing more separably. The five-seed OLMo table is job 65619640.
+
+### Final five-seed table, Qwen2.5-7B-Instruct (2026-11-07, `final_65619637.out`, local copy `results/final_65619637_qwen.out`)
+
+`run_final.sh qwen`; mean +- sd over seeds 0-4 (population sd). Every
+number below is the five-seed version of a row already logged above; none
+moved by more than one seed-sd from the 3-seed value.
+
+Last-token features (bin acc / MAE deg):
+
+| split | mlp | decomp | vn (5000 steps) |
+|---|---|---|---|
+| random | 90.9 +- 0.8 / 9.2 | 92.7 +- 0.4 / 8.4 (theta 5.4, beta 6.8) | 88.9 +- 0.9 / 10.9 |
+| extrap (theta >= 270 held out) | 59.4 +- 1.8 / 49.0 | 50.0 +- 1.8 / 57.5 (theta 46.8, beta 48.3) | 51.8 +- 3.3 / 54.1 |
+| extrap + spanning pairs (eq=out) | 91.6 +- 1.2 / 9.6 | 91.2 +- 0.6 / 10.0 (theta 35.0, beta 35.0) | - |
+| objects (horse, bicycle) | 86.9 +- 0.8 / 13.1 | 88.7 +- 1.1 / 12.3 | 82.3 +- 1.8 / 16.4 |
+
+Note the decomp + span row: bin accuracy is restored (91.2) while both
+readouts are still 35 deg off on average. The spanning pairs fix the
+*difference* theta - beta, not the two readouts separately, which is what
+the eq=out loss asks for.
+
+Number-token features (theta digit token | beta digit token, last layer):
+
+| split | decomp | mlp |
+|---|---|---|
+| random | 98.3 +- 0.2 / 3.4 (theta 0.8, beta 3.3) | 96.1 +- 0.2 / 5.9 |
+| extrap strict | 33.4 +- 1.0 / 65.3 (theta 69.5, beta 6.6) | 46.9 +- 1.2 / 53.9 |
+| extrap + spanning pairs | 97.8 +- 0.5 / 4.0 (theta 3.4, beta 4.9) | 96.0 +- 1.0 / 6.1 |
+| objects | 98.0 +- 0.4 / 4.3 | 93.5 +- 0.5 / 7.2 |
+
+Equivariance error of the heads, held-out scenes (full orbits in test,
+1170 pairs at 90-deg multiples): mlp eq_err90 0.153 +- 0.016 (eq_dev
+13.9 deg), decomp 0.103 +- 0.014 (10.8 deg), vn 0.189 +- 0.021 (17.5 deg);
+zero-shot 0.823, gold 0. Accuracy on the same split: mlp 89.6, decomp
+92.5, vn 87.1.
+
+Rich digit-token features (3 digit slots x 3 layers [14, 21, 28]):
+
+| split | decomp1 | vnprod | digits (shared) | digitpos (per slot) |
+|---|---|---|---|---|
+| random | 98.3 +- 0.2 | 99.0 +- 0.2 / 2.6 | 100.0 / 0.0 | 100.0 / 0.0 |
+| extrap strict | 33.4 +- 1.0 | 42.5 +- 3.6 / 57.2 (theta 68.9, beta 6.7) | 100.0 / 0.0 | 100.0 / 0.0 |
+| objects | 98.0 +- 0.4 | 98.8 +- 0.5 / 3.1 | 100.0 / 0.1 (beta exact 99.9) | 100.0 / 0.0 |
+
+Digit classifier trained on theta digits only (`--digit-src theta`), so
+the hundreds digit 3 is never a training label:
+
+| split | digits (shared) | digitpos (per slot) |
+|---|---|---|
+| random | 98.6 +- 0.2 (theta exact 100, beta exact 28.8) | 97.6 +- 0.2 (beta exact 19.0) |
+| extrap strict | 91.0 +- 1.2 (theta exact 70.3 +- 5.8; hund 100, tens 70.3, ones 100) | 34.6 +- 1.1 (hund 35.9, tens 75.6, ones 100) |
+| objects | 98.4 +- 0.1 | 97.6 +- 0.1 |
+
+Both the shared and the per-slot classifier reach 100 on every split when
+beta digits are in the labels; the difference appears only when the
+hundreds digit 3 is unseen: the shared classifier transfers it perfectly
+from the ones/tens slots (position-independent digit identity), the
+per-slot one cannot (35.9 = chance among the three seen hundreds digits).
+The remaining theta error on extrap is entirely the tens digit after an
+unseen hundreds digit (70.3 +- 5.8, the only entry with real seed spread).
+
+### Final five-seed tables, Qwen3-8B and OLMo-2-7B-Instruct (2026-11-07, `final_65619639.out`, `final_65619640.out`; local copies `results/final_65619639_qwen3.out`, `results/final_65619640_olmo.out`)
+
+Same protocol as the Qwen2.5 table above (mean +- population sd over seeds 0-4).
+Bin accuracy; MAE and readout errors in deg where informative.
+
+| features / split | model | mlp | decomp | vn or vnprod | digits lift |
+|---|---|---|---|---|---|
+| last token, random | Qwen3 | 85.1 +- 1.5 | 86.7 +- 0.3 (theta 8.3, beta 10.5) | vn 78.4 +- 3.0 | |
+| | OLMo | 88.2 +- 0.4 | 89.0 +- 0.5 (theta 7.3, beta 8.6) | vn 84.0 +- 1.9 | |
+| last token, extrap strict | Qwen3 | 47.7 +- 1.5 | 42.4 +- 2.1 (theta 60.1, beta 29.6) | vn 48.4 +- 2.4 | |
+| | OLMo | 55.0 +- 2.1 | 36.5 +- 1.8 (theta 66.4, beta 24.8) | vn 55.7 +- 3.8 | |
+| last token, extrap + span | Qwen3 | 83.7 +- 0.7 | 84.2 +- 0.6 (theta 21.7, beta 23.9) | | |
+| | OLMo | 85.0 +- 0.9 | 85.7 +- 0.9 (theta 21.5, beta 23.8) | | |
+| last token, objects | Qwen3 | 81.0 +- 2.2 | 84.8 +- 0.8 | vn 72.5 +- 2.4 | |
+| | OLMo | 78.0 +- 2.5 | 79.4 +- 1.5 | vn 65.8 +- 4.0 | |
+| number token, random | Qwen3 | 96.1 +- 0.4 | 98.5 +- 0.2 (theta 0.7, beta 3.1) | vnprod 99.2 +- 0.1 | 100.0 |
+| | OLMo | 97.0 +- 0.2 | 99.2 +- 0.2 (theta 0.5, beta 2.2) | vnprod 99.6 +- 0.2 | n/a |
+| number token, extrap strict | Qwen3 | 55.4 +- 2.5 | 48.5 +- 2.4 (theta 54.4, beta 5.3) | vnprod 55.0 +- 3.0 | 99.6 +- 0.0 |
+| | OLMo | 38.4 +- 1.9 | 27.3 +- 2.5 (theta 74.1, beta 2.8) | vnprod 25.3 +- 4.4 | n/a |
+| number token, extrap + span | Qwen3 | 96.8 +- 0.3 | 97.7 +- 0.3 (theta 1.7, beta 3.7) | | |
+| | OLMo | 96.6 +- 0.6 | 99.2 +- 0.2 (theta 1.0, beta 2.7) | | |
+| number token, objects | Qwen3 | 96.4 +- 0.6 | 97.7 +- 0.2 | vnprod 98.8 +- 0.2 | 100.0 |
+| | OLMo | 96.2 +- 0.6 | 98.8 +- 0.3 | vnprod 99.3 +- 0.3 | n/a |
+| digits, theta-only labels, extrap | Qwen3 | | | | shared 87.7 +- 0.5 (tens 65.7 +- 4.0); per-slot 43.9 +- 0.6 (hund 35.9) |
+
+Equivariance error on held-out scenes (eq_err90, 1170 pairs; zero-shot 0.823):
+
+| model | mlp | decomp | vn |
+|---|---|---|---|
+| Qwen2.5 | 0.153 +- 0.016 | 0.103 +- 0.014 | 0.189 +- 0.021 |
+| Qwen3 | 0.238 +- 0.011 | 0.174 +- 0.017 | 0.367 +- 0.011 |
+| OLMo-2 | 0.188 +- 0.008 | 0.155 +- 0.012 | 0.269 +- 0.041 |
+
+Every ordering from the Qwen2.5 table holds on both other models: decomp >
+mlp > vn in range and on the equivariance metric; mlp > decomp on strict
+extrapolation with a learned angular lift (the decomp theta readout clamps:
+54-74 deg error while beta stays at 3-5 deg on number tokens); spanning
+pairs restore 97-99 on number tokens; vnprod is the best learned head in
+range (99.2 / 99.6) and no better than decomp1 out of range; the digit
+lift extrapolates (99.6 on Qwen3, the 0.4 being two beta values; not
+testable on OLMo, one token per number). Qwen3 has the weakest last-token
+features of the three (85-87 in range vs 88-93) but number-token features
+as good as the others. The Qwen3 theta-only digit lift reaches 87.7 vs
+91.0 for Qwen2.5, again limited by the tens digit after an unseen
+hundreds digit.
+
+### Levers 1 and 2: readout consistency and test-time canonicalisation (2026-11-07, `canon_65626033.out`, complete; local copy `results/canon_65626033.out`)
+
+Split `xscenes`: train on the theta < 270 items of 400 scenes (2340),
+test on all 8 rotations of the other 100 scenes (780 items, 195 with
+theta >= 270), so the test side has full orbits (equivariance error
+measurable) and out-of-range theta (clamp measurable), and the orbit
+sibling used for canonicalisation is never a training item.
+
+- Lever 1, `eq=readout` (decomp only): over same-scene pairs (x, y) of
+  *training* scenes, all rotations, no labels: theta readout of y must
+  equal theta readout of x rotated by +d, beta readout of y must equal
+  that of x. The pairs reach theta >= 270 through the unlabelled side.
+  `eq=out` is the older version with the loss on the final answer; it is
+  the fair version of the lever for the mlp and vn heads, which have no
+  readouts.
+- Lever 2, `--canon`: at test time, predict on the same-scene item whose
+  theta is 180 + (theta mod 90) (always in the training range) and
+  subtract theta_y - theta_sib. The 90-deg group action lives in the
+  wrapper, not in the head. Equivariance error at 90-deg multiples is 0
+  by construction, for every head including the mlp.
+
+All numbers: 3 seeds, mean +- population sd; acc_in / acc_out = bin
+accuracy on test items with theta < 270 / >= 270; eq_err90 on 1170
+same-scene 90-deg pairs; theta_mae in deg on the decomp theta readout.
+Means produced by `summarize_final.py results/canon_65626033.out`.
+
+Qwen2.5-7B number-token features:
+
+| head | lever | acc_in | acc_out | eq_err90 | theta_mae |
+|---|---|---|---|---|---|
+| mlp | none | 95.4 +- 0.2 | 43.2 +- 2.3 | 0.311 +- 0.013 | |
+| decomp | none | 97.6 +- 1.1 | 26.0 +- 2.1 | 0.385 +- 0.008 | 18.1 |
+| vn | none | 87.9 +- 2.2 | 52.7 +- 1.9 | 0.341 +- 0.020 | |
+| mlp | 2: canon | 96.9 +- 1.1 | 96.9 +- 1.1 | 0.000 | |
+| decomp | 2: canon | 97.6 +- 1.2 | 97.6 +- 1.2 | 0.000 | 0.9 |
+| vn | 2: canon | 87.9 +- 2.8 | 87.9 +- 2.8 | 0.000 | |
+| mlp | 1: eq=out | 95.3 +- 0.2 | 94.9 +- 0.0 | 0.071 +- 0.003 | |
+| decomp | 1: eq=out | 98.1 +- 0.5 | 95.7 +- 0.8 | 0.029 +- 0.002 | 1.3 |
+| decomp | 1: eq=readout | 97.7 +- 0.5 | 96.7 +- 0.6 | 0.024 +- 0.004 | 0.7 |
+| vn | 1: eq=out | 86.9 +- 2.1 | 87.9 +- 0.2 | 0.205 +- 0.029 | |
+| mlp | 1+2 | 96.6 +- 0.5 | 96.6 +- 0.5 | 0.000 | |
+| decomp | 1 (out) + 2 | 98.1 +- 0.7 | 98.1 +- 0.7 | 0.000 | 0.7 |
+| decomp | 1 (readout) + 2 | 97.1 +- 0.2 | 97.1 +- 0.2 | 0.000 | 0.8 |
+| vn | 1+2 | 89.2 +- 2.2 | 89.2 +- 2.2 | 0.000 | |
+
+Qwen2.5-7B last-token features:
+
+| head | lever | acc_in | acc_out | eq_err90 | theta_mae |
+|---|---|---|---|---|---|
+| mlp | none | 91.1 +- 0.7 | 53.5 +- 1.4 | 0.294 +- 0.005 | |
+| decomp | none | 91.8 +- 0.7 | 48.0 +- 4.6 | 0.319 +- 0.026 | 15.3 |
+| vn | none | 87.1 +- 0.8 | 48.0 +- 1.2 | 0.357 +- 0.016 | |
+| mlp | 2: canon | 90.9 +- 1.3 | 90.9 +- 1.3 | 0.000 | |
+| decomp | 2: canon | 91.3 +- 1.7 | 91.3 +- 1.7 | 0.000 | 6.5 |
+| vn | 2: canon | 87.4 +- 2.2 | 87.4 +- 2.2 | 0.000 | |
+| mlp | 1: eq=out | 91.2 +- 0.4 | 89.7 +- 1.5 | 0.133 +- 0.009 | |
+| decomp | 1: eq=out | 92.6 +- 1.2 | 90.1 +- 3.4 | 0.115 +- 0.020 | 14.6 +- 3.7 |
+| decomp | 1: eq=readout | 92.2 +- 0.9 | 92.8 +- 0.8 | 0.102 +- 0.014 | 5.2 +- 0.0 |
+| vn | 1: eq=out | 87.6 +- 0.7 | 86.3 +- 1.4 | 0.176 +- 0.009 | |
+| mlp | 1+2 | 91.8 +- 1.4 | 91.8 +- 1.4 | 0.000 | |
+| decomp | 1 (out) + 2 | 92.6 +- 0.5 | 92.6 +- 0.5 | 0.000 | 6.3 |
+| decomp | 1 (readout) + 2 | 92.3 +- 1.1 | 92.3 +- 1.1 | 0.000 | 6.5 |
+| vn | 1+2 | 87.5 +- 1.7 | 87.5 +- 1.7 | 0.000 | |
+
+OLMo-2-7B number-token features:
+
+| head | lever | acc_in | acc_out | eq_err90 | theta_mae |
+|---|---|---|---|---|---|
+| mlp | none | 97.4 +- 0.6 | 33.0 +- 2.4 | 0.359 +- 0.010 | |
+| decomp | none | 99.2 +- 0.3 | 17.4 +- 2.8 | 0.416 +- 0.014 | 19.2 |
+| vn | none | 91.4 +- 1.2 | 44.5 +- 2.7 | 0.353 +- 0.018 | |
+| mlp | 2: canon | 98.3 +- 1.0 | 98.3 +- 1.0 | 0.000 | |
+| decomp | 2: canon | 99.5 +- 0.0 | 99.5 +- 0.0 | 0.000 | 0.4 |
+| vn | 2: canon | 91.8 +- 1.7 | 91.8 +- 1.7 | 0.000 | |
+| mlp | 1: eq=out | 96.2 +- 0.7 | 97.2 +- 0.2 | 0.052 +- 0.011 | |
+| decomp | 1: eq=out | 99.2 +- 0.1 | 99.3 +- 0.6 | 0.009 +- 0.004 | 0.5 |
+| decomp | 1: eq=readout | 99.6 +- 0.3 | 99.8 +- 0.2 | 0.005 +- 0.004 | 0.3 |
+| vn | 1: eq=out | 88.6 +- 3.4 | 91.8 +- 1.8 | 0.162 +- 0.037 | |
+| mlp | 1+2 | 96.1 +- 1.2 | 96.1 +- 1.2 | 0.000 | |
+| decomp | 1 (out) + 2 | 99.7 +- 0.2 | 99.7 +- 0.2 | 0.000 | 0.4 |
+| decomp | 1 (readout) + 2 | 100.0 +- 0.0 | 100.0 +- 0.0 | 0.000 | 0.3 |
+| vn | 1+2 | 89.1 +- 3.2 | 89.1 +- 3.2 | 0.000 | |
+
+Qwen2.5-7B rich digit-token features (train_lift.py, 3 slots x 3 layers):
+
+| head | lever | acc_in | acc_out | eq_err90 |
+|---|---|---|---|---|
+| decomp1 | none | 97.6 +- 1.1 | 26.0 +- 2.1 | 0.385 +- 0.008 |
+| vnprod | none | 99.5 +- 0.2 | 39.0 +- 1.5 | 0.310 +- 0.007 |
+| decomp1 | 2: canon | 97.6 +- 1.2 | 97.6 +- 1.2 | 0.000 |
+| vnprod | 2: canon | 99.5 +- 0.0 | 99.5 +- 0.0 | 0.000 |
+
+decomp1 here is seed-for-seed identical to the train_head decomp rows
+above (same features, same seeds), a useful cross-check of the two
+scripts. The `theta_mae=90.0` printed on the rich `+canon` rows is a
+reporting artefact: train_lift shifts the final prediction back by
+theta_y - theta_sib but not the theta readout it reports, and the four
+possible shifts {0, 90, 180, 270} average to exactly 90 deg of angular
+error. The prediction shift itself is right (acc_out = acc_in, beta_mae
+unchanged). Lever 1 was not run on the rich heads (no theta readout to
+rotate in vnprod).
+
+Headline comparison, no wrapper, the fair version of Lever 1 for each
+head (mlp: consistency on the answer; decomp: consistency on the
+readouts):
+
+| features | mlp acc_out / eq_err90 | decomp acc_out / eq_err90 / theta_mae |
+|---|---|---|---|
+| Qwen2.5 number token | 94.9 / 0.071 | 96.7 / 0.024 / 0.7 |
+| Qwen2.5 last token | 89.7 / 0.133 | 92.8 / 0.102 / 5.2 |
+| OLMo-2 number token | 97.2 / 0.052 | 99.8 / 0.005 / 0.3 |
+
+Reading:
+
+1. Lever 2 does exactly what it must: acc_out = acc_in and eq_err90 = 0
+   for every head on every feature set, 12 of 12 blocks. It therefore
+   ranks heads by in-range accuracy (decomp >= mlp > vn everywhere,
+   vnprod best on rich features) and cannot by itself show that
+   structure helps: the mlp gets the same guarantee from the wrapper.
+   Combining the two levers adds nothing over Lever 2 alone (all
+   differences within one sd), as expected, since canonicalisation
+   already removes the out-of-range inputs that Lever 1 fixes.
+2. Lever 1 is the real result and it holds on all three feature sets.
+   With no wrapper and no out-of-range label, the decomp theta readout
+   learns theta >= 270 from unlabelled rotations of training scenes:
+   theta_mae 18.1 -> 0.7 (Qwen2.5 number token), 15.3 -> 5.2 (last
+   token), 19.2 -> 0.3 (OLMo). Out-of-range accuracy goes 26.0 -> 96.7,
+   48.0 -> 92.8, 17.4 -> 99.8. On every feature set the decomp head
+   with readout consistency beats the mlp with answer consistency on
+   acc_out and eq_err90 at once (and on acc_in on two of three), which
+   reverses the mlp > decomp ordering seen on strict extrapolation
+   without the lever. OLMo number token is the cleanest case: 99.6 in,
+   99.8 out, eq_err90 0.005 vs mlp 96.2 / 97.2 / 0.052.
+3. Readout consistency vs answer consistency on the decomp head:
+   readout wins on acc_out and eq_err90 on all three feature sets, and
+   is far more stable on the weak last-token lift (theta_mae 5.2 +- 0.0
+   vs 14.6 +- 3.7, where one eq=out seed left theta at 19.7). The
+   answer-level loss can be satisfied by compensating errors in the two
+   readouts; the readout-level loss cannot.
+4. Where the lift is weak (last token) the residual error is in beta
+   (beta_mae 7.8 with the lever vs 3.9 on number tokens), which no
+   rotation-consistency lever can touch: beta is invariant under turning
+   the relatum, so the pairs carry no signal about it. eq_err90 stays at
+   0.10 there for the same reason.
+5. The vn head is last everywhere, with or without levers, as before;
+   with eq=out its eq_err90 (0.16-0.21) is also the worst of the three.
+
+### Wave 2 (planned 2026-11-07): second rotation, reach of the pairs, data efficiency, mechanistic checks
+
+Seven follow-ups were proposed after the lever result. Items 1, 3, 4 and 6
+are implemented below (code written and smoke-tested locally; cluster jobs
+to submit); items 2 (composition), 5 (LoRA with a consistency loss on the
+model's own answer distribution) and 7 (surface-form robustness) follow in
+wave 3 once these are in.
+
+Code changes (all backward compatible: every earlier command reproduces its numbers):
+
+- `forest_c_generator.py --orbit-kind relatum|locatum|scene`: besides the
+  relatum turn (theta + alpha), the locatum can move round the relatum
+  (beta + alpha, answer rotates by +alpha) or the whole scene can turn
+  (both + alpha, answer fixed). `forest_c_orbit.jsonl` is `--n 500 --seed 1
+  --orbit 8` (verified: regenerated byte-identical); `forest_c_orbit_loc.jsonl`
+  (3816 items) and `forest_c_orbit_scene.jsonl` (3916) use the same seed, so
+  all three share the same 500 scenes and their alpha = 0 items.
+- `train_head.py`: pairs now carry (dth, dbe) = (theta_y - theta_x,
+  beta_y - beta_x); the answer moves by dbe - dth, the theta readout by
+  dth, the beta readout by dbe (`eq=out` and `eq=readout` use these; the
+  relatum-orbit numbers are unchanged). New flags: `--cut-var theta|beta|both`
+  and `--cut C` (training range [0, C) of the held-out angle(s); extrap and
+  xscenes splits, acc_in / acc_out and `--canon` follow it), `--max-turn T`
+  (pairs may differ by at most T deg), `--label-frac f` (fraction of the
+  labelled items, per seed), `--n-pairs N` (subsample the pairs). xscenes rows
+  also print `acc_q=` accuracy per 90-deg quarter of the held-out angle.
+- `merge_orbits.py`: concatenates orbit files sharing their scenes
+  (drops duplicate alpha = 0 items), so one scene holds relatum turns and
+  locatum moves together (pairs of mixed kind get both dth and dbe != 0).
+- `forest_c_llm.py --alllayers k`: saves [theta token, beta token, last
+  token] at every k-th layer and the last, `<out>_alllayers.npz` float16.
+- `analyze_fourier.py` (numpy): per number token, CV R^2 of linear
+  decoding of cos/sin(2 pi angle / P) for P in {360, 180, 120, 90, 100,
+  50, 20, 10}; linear extrapolation of the angle from theta < 270 (linear
+  version of the clamp); variance of the features explained by the 360
+  family vs the digit cycles (100, 10); linear digit decodability.
+- `layer_sweep.py`: per saved layer, decomp on the number tokens (theta
+  MAE in / out of range, beta MAE, acc_in, acc_out, eq_err90) and mlp /
+  decomp on the last token, xscenes split.
+- `patch_theta.py`: activation patching of the theta digit tokens at
+  layer l from a same-scene donor with theta + 90 (or + 180); reads whether
+  the model's answer follows the donor's gold bin and whether a decomp
+  probe on the final-layer theta token follows the donor's theta.
+
+Jobs (scripts take the model as argument; `olmo` first because its weights
+are on the cluster, Qwen2.5 was deleted for space):
+
+| script | partition, time | what | output |
+|---|---|---|---|
+| `run_feats2.sh <m>` | spgpu, 3.5 h | locatum + scene orbit features (number + last token), all-layer features of the relatum orbit | `feats2_<id>.out`, `<m>_num_orbit_loc_*`, `<m>_num_orbit_scene_*`, `<m>_num_orbit_layers_alllayers.npz` |
+| `run_reach.sh <m>` | standard, 3.5 h | item 3: cut 270 / 180 / 90 x pairs turning <= 45 / 90 / 180, mlp:out vs decomp:readout, 3 seeds, acc per quarter | `reach_<id>.out` |
+| `run_eff.sh <m>` | standard, 3.5 h | `analyze_fourier.py` on all available number-token files; item 4: label fraction {0.05, 0.1, 0.25, 1} x pairs {0, 100, 1000, all} | `eff_<id>.out` |
+| `run_beta.sh <m>` (afterok feats2) | standard, 4 h | item 1: locatum orbit with beta >= 270 held out (number and last token); relatum+locatum joint and relatum+scene joint with theta or beta >= 270 held out; layer sweep | `beta_<id>.out` |
+| `run_patch.sh <m>` | spgpu, 1 h | item 6c: patching at every 2nd layer, shifts 90 and 180, 200 pairs each | `patch_<id>.out`, `patch_<m>_90.json`, `patch_<m>_180.json` |
+
+Expectations to check against: (1) locatum pairs fix the beta readout
+out of range the way relatum pairs fixed theta, and the whole-scene orbit
+trains the readouts (readout loss) but not the answer (answer loss); (3)
+with pairs limited to 45-deg turns the anchor has to be passed along in
+hops, so accuracy per quarter should fall with distance from the training
+range if the hops lose precision; (4) decomp + readout pairs should match
+the mlp with far fewer labels; (6) the number token should show strong
+digit-cycle structure and a weaker, non-extrapolating period-360 direction
+(linear readout clamps too), theta should be cleanest in the middle
+layers, and patching should move the probe before it moves the answer.
+
+### Wave 2 results, part 1: reach of the pairs, data efficiency, Fourier check (2026-11-07, `reach_65636888.out`, `eff_65636889.out`; local copies `results/reach_65636888_qwen.out`, `results/eff_65636889_qwen.out`)
+
+All Qwen2.5-7B number-token features, xscenes split, 3 seeds, 2000 steps.
+mlp = answer-level consistency (`mlp:out`), decomp = readout-level
+consistency (`decomp:readout`), pairs from all rotations of the training
+scenes. acc_q = accuracy per 90-deg quarter of theta on the held-out
+scenes (quarter 0 = [0, 90) ... quarter 3 = [270, 360)).
+
+**Item 3: how far do the pairs reach?** Training range narrowed to
+theta < 270, < 180, < 90; pairs limited to turns of at most 45, 90 or
+180 deg (45 = adjacent rotations only, so the anchor must be passed along
+in hops: 3 hops to reach [270, 360) from [0, 180), 6 hops from [0, 90)).
+
+| train range | pairs | mlp acc_out (eq_err90) | decomp acc_out (eq_err90, theta_mae) | decomp acc_q |
+|---|---|---|---|---|
+| < 270 (2340 labelled) | none | 43.2 (0.311) | 26.0 (0.385, 18.1) | 97.8/97.4/97.6/26.0 |
+| | <= 45 | 92.5 (0.076) | 96.2 +- 1.2 (0.023, 0.6) | 97.6/98.1/97.9/96.2 |
+| | <= 90 | 93.2 (0.085) | 96.4 +- 0.4 (0.028, 0.6) | 97.6/97.1/97.9/96.4 |
+| | <= 180 | 94.9 (0.071) | 96.7 +- 0.6 (0.024, 0.7) | 98.0/98.1/97.1/96.7 |
+| < 180 (1560) | none | 22.2 (0.665) | 14.0 (0.718, 55.3) | 97.2/97.8/28.0/0.0 |
+| | <= 45 | 94.2 (0.069) | 96.3 +- 0.4 (0.038, 0.7) | 96.9/97.4/97.1/95.6 |
+| | <= 90 | 94.7 (0.081) | 96.2 +- 0.6 (0.031, 0.7) | 97.8/97.1/96.9/95.4 |
+| | <= 180 | 94.5 (0.086) | 96.9 +- 0.6 (0.029, 0.7) | 97.6/97.8/97.3/96.6 |
+| < 90 (780) | none | 12.9 (0.914) | 11.7 (0.927, 81.7) | 96.9/29.4/0.0/5.6 |
+| | <= 45 | 83.2 +- 2.7 (0.204) | **10.7 +- 0.6 (0.951, 80.2)**, all 3 seeds | 95.9/14.5/0.0/17.6 |
+| | <= 90 | 95.0 (0.075) | 66.1 +- 42.0: seeds 0 and 2 at 94.5 / 97.1 (eq 0.06 / 0.02, theta 0.7), seed 1 failed (6.7, 0.968, 84.5) | |
+| | <= 180 | 94.7 (0.080) | 95.8 +- 1.4 (0.031, 0.7) | 97.4/95.7/96.2/95.6 |
+
+Reading. (a) With half the circle labelled (< 180) the pairs reach the
+whole circle at every turn limit, including adjacent-only pairs: 94-97
+in the far quarter, flat across quarters, no fall-off with distance. (b)
+With a quarter labelled (< 90) there is a limit, and it is sharper for
+the structured head: adjacent-only pairs (6 hops) leave the decomp theta
+readout at 80 deg error on all three seeds (eq_err90 0.95, in-range
+accuracy intact at 95.9), while the mlp gets 83 with a degraded
+equivariance error of 0.20; with turns up to 90 deg (3 hops) two decomp
+seeds succeed completely and one fails completely; with direct pairs
+(<= 180) both heads are back at 95-96. The readout consistency loss
+has a bad basin when the labelled anchor is small and the chain of hops
+is long: the readout stays clamped and the optimiser does not escape in
+2000 steps. The answer-level loss on the mlp degrades gracefully
+instead. (c) Where the anchor is large enough (< 180 or < 270) the decomp
+head needs no long turns at all: 45-deg pairs give 96.2-96.3, the same
+as all pairs. Summary for the report: the pairs pass the anchor along
+over at least 3 hops; over 6 hops the structured head needs a larger
+anchor, longer turns, or (untested) more steps or a curriculum.
+
+**Item 4: data efficiency.** Training range theta < 270 (2340 labelled
+items at fraction 1.0; 117-135 at 0.05); pairs subsampled to 0, 100,
+1000 or all (~11,000). acc_in / acc_out:
+
+| labels | pairs | mlp | decomp |
+|---|---|---|---|
+| 5% | 0 | 55.4 / 22.1 | 85.6 / 28.7 |
+| 5% | 100 | 51.1 / 35.2 | 84.6 / 80.3 |
+| 5% | 1000 | 54.4 / 50.4 | 87.5 / 86.3 |
+| 5% | all | 79.6 +- 6.5 / 76.9 +- 6.5 | 91.0 +- 1.8 / 90.1 +- 2.8 |
+| 10% | 0 | 69.7 / 28.5 | 91.4 / 32.0 |
+| 10% | 100 | 63.2 / 35.5 | 90.3 / 85.1 |
+| 10% | 1000 | 77.8 / 72.1 | 94.4 / 93.1 |
+| 10% | all | 92.5 / 90.6 | 95.3 / 93.7 |
+| 25% | 0 | 85.5 / 36.4 | 95.1 / 31.0 |
+| 25% | 100 | 83.5 / 51.0 | 93.8 / 89.0 |
+| 25% | 1000 | 89.8 / 87.4 | 96.0 / 94.2 |
+| 25% | all | 94.3 / 92.0 | 97.1 / 95.9 |
+| 100% | 0 | 95.4 / 43.2 | 97.6 / 26.0 |
+| 100% | 100 | 93.7 / 71.8 | 96.8 / 91.6 |
+| 100% | 1000 | 94.5 / 93.1 | 97.8 / 96.2 |
+| 100% | all | 95.3 / 94.9 | 97.7 / 96.7 |
+
+eq_err90 with all pairs: mlp 0.105 / 0.081 / 0.081 / 0.071, decomp
+0.042 / 0.042 / 0.025 / 0.024 (5 / 10 / 25 / 100 % labels).
+
+Reading. (a) The decomposition itself is label-efficient before any
+pairs: with ~125 labelled items the two readouts of directly stated
+quantities reach 85.6 in range where the mlp reaches 55.4. (b) Headline
+numbers: decomp with 10% of the labels and all pairs (95.3 / 93.7)
+matches the mlp with 100% of the labels and all pairs (95.3 / 94.9);
+decomp with 5% labels and 100 pairs (80.3 out of range) beats the mlp
+with 20x the labels and the same 100 pairs (71.8). (c) The pairs also
+regularise the label-starved mlp in range (55 -> 80 at 5% labels), with
+high seed variance (+- 6.5). (d) The remaining decomp error at few
+labels is beta (beta_mae 9.4 at 5% vs 3.9 at 100%), which relatum pairs
+cannot teach; theta is at 0.7 deg already at 5%.
+
+**Item 6b: Fourier / digit structure of the number tokens**
+(`analyze_fourier.py`, all three models, numpy ridge, 5-fold CV by scene).
+
+- Linear decodability of cos/sin(2 pi angle / P): R^2 >= 0.998 for every
+  period on the theta token (72 distinct values in 3584-4096 dims, so any
+  function of the number is linearly decodable and the test is
+  uninformative there) and 0.80-0.99 on the beta token (267 values). The
+  digits are linearly decodable at 100 / 100 / 100 % (hundreds / tens /
+  ones) on both tokens for all three models: the number token holds the
+  exact digit identity.
+- Linear extrapolation (fit cos/sin of the angle on theta < 270, read
+  back with atan2): in range 0.1-0.5 deg, out of range 60-81 deg (Qwen2.5
+  70.5 theta / 63.0 beta, Qwen3 59.6 / 65.5, OLMo 81.5 / 79.3 at lambda
+  10); mean predicted angle on [270, 360) is 231-253 deg against the true
+  315. A **linear** readout clamps exactly like the MLP readout did:
+  there is no single direction with period 360 that spans the circle;
+  the in-range fit uses directions that stop at the edge of the range.
+- Variance explained (CV R^2 of the features regressed on functions of
+  the angle), theta token: one-hot of the angle 0.76 / 0.82 / 0.79
+  (Qwen2.5 / Qwen3 / OLMo), the 360-family of harmonics 0.24 / 0.38 /
+  0.31, digit cycles (100, 50, 33, 25) 0.07-0.12, period 10 0.06-0.08,
+  all low-frequency designs together 0.40-0.56. About 80% of the
+  variance of the token is a function of the number, but only half of
+  that is smooth in the angle or in the digit cycles; the rest is
+  categorical, digit-identity-like. Beta token: one-hot overfits (267
+  values; the ceiling is not meaningful); 360-family 0.18-0.26.
+
+Picture for the report (to be completed with 6a and 6c): the number
+token carries the digits exactly plus a weak, piecewise period-360
+component; an angle readout fitted on three quarters of the circle,
+linear or not, has nothing to continue along in the fourth quarter.
+That is why the clamp appears, and why either the digit lift (exact) or
+unlabelled rotations (anchoring the fourth quarter) are needed.
+
+### Wave 2 results, part 2: reach on OLMo, new orbit features, activation patching (2026-11-07, `reach_65636890.out`, `feats2_65636887.out`, `patch_65636892.out`; local copies in `results/`)
+
+**Item 3 on OLMo-2 number tokens** (same grid as the Qwen2.5 table above;
+acc_out, 3 seeds, eq_err90 in brackets):
+
+| train range | pairs | mlp | decomp |
+|---|---|---|---|
+| < 270 | none | 33.0 (0.359) | 17.4 (0.416, theta 19.2) |
+| | <= 45 | 96.2 (0.057) | 99.8 (0.008, theta 0.4) |
+| | <= 90 | 96.3 (0.051) | 99.3 (0.007) |
+| | <= 180 | 97.2 (0.052) | 99.8 (0.005) |
+| < 180 | none | 16.2 (0.719) | 11.6 (0.751, theta 56.9) |
+| | <= 45 | 96.3 (0.052) | seeds 0, 1: 99.5 / 100.0; seed 2 failed (2.8, eq 0.829, theta 62.7) |
+| | <= 90 | 96.5 (0.052) | 99.5 (0.004) |
+| | <= 180 | 96.9 (0.052) | 99.6 (0.006) |
+| < 90 | none | 13.9 (0.920) | 11.0 (0.930, theta 81.1) |
+| | <= 45 | seeds 0, 2: 97.8 / 95.7; seed 1 degraded (69.6, eq 0.331) | seed 0: 99.8 (0.005); seeds 1, 2 failed (11.3 / 10.6, eq 0.95, theta 80) |
+| | <= 90 | 97.1 (0.041) | 99.0 (0.008, theta 0.6), all seeds |
+| | <= 180 | 96.9 (0.045) | 99.4 (0.005) |
+
+Same picture as Qwen2.5, with the failure now visibly probabilistic:
+with adjacent-only pairs the decomp readout loss fails on 1 of 3 seeds
+at 3 hops (< 180) and 2 of 3 at 6 hops (< 90), and when it does not
+fail it is at 99.5-100. The mlp answer loss also has one degraded seed
+at 6 hops (69.6). With turns up to 90 deg every seed of both heads
+succeeds even from a 90-deg anchor (decomp 99.0, mlp 97.1), so the
+practical rule is: pairs should include turns of at least 90 deg, or
+the anchor should cover half the circle. OLMo features are cleaner
+than Qwen2.5 throughout (decomp 99-100 vs 96-97 when the pairs work).
+
+**New feature files (OLMo-2, `run_feats2.sh olmo`).** Locatum orbit
+`forest_c_orbit_loc.jsonl` (3816 items) and whole-scene orbit
+`forest_c_orbit_scene.jsonl` (3916), same 500 scenes as the relatum
+orbit (seed 1), with number-token and last-token features
+(`olmo_num_orbit_loc_*`, `olmo_num_orbit_scene_*`); all-layer features
+of the relatum orbit `olmo_num_orbit_layers_alllayers.npz` (3900, 3, 17,
+4096) float16, 1.6 GB, layers 0, 2, ..., 32. OLMo zero-shot on the new
+orbits: 21.7 (locatum) and 23.5 (scene), answering only left / back as
+on the relatum orbit (22.0). Home quota after this job: 73.2 / 80 GiB.
+
+**Item 6c: activation patching (OLMo-2, 200 pairs per shift).** Pairs
+of same-scene held-out items with theta_d = theta_r + 90 (or + 180);
+the donor's residual-stream states at the theta digit token(s) are
+written into the recipient's forward pass at layer l (0 = embeddings,
+32 = final). Probe = decomp head trained on the saved number-token
+features of the training scenes (theta MAE 0.5 deg on held-out scenes).
+
+| | shift 90 | shift 180 |
+|---|---|---|
+| base model answer = recipient gold | 18.0 | 29.0 |
+| base model answer = donor gold | 21.5 | 25.5 |
+| patched answer = donor gold, any layer | 20.5-22.5 | 23.5-26.0 |
+| patched answer unchanged from base, layer 0 / 8 / 16 / 32 | 85.5 / 91.5 / 97.5 / 100 | 73.0 / 85.5 / 96.0 / 100 |
+| probe theta after patch, error to donor theta, every layer | 0.5 | 0.5 |
+| probe theta after patch, error to recipient theta | 89.8 | 179.5 |
+| probe beta after patch | 2.0-2.7 (base 2.1 / 1.9) | |
+
+Reading. The probe follows the patch perfectly at every layer, from the
+embeddings to the final state, and beta is untouched: the facing angle
+is present, localised at its own token, and carried intact through the
+whole stack. The model's answer never follows: at no layer does the
+patched answer match the donor's gold above the base rate, and the
+answer is unchanged in 85.5% of cases even when the theta token is
+replaced at the embedding layer, which is the same as editing the
+digits in the prompt (the remaining 14.5% change without moving toward
+the donor's answer). OLMo-2's zero-shot answer is therefore nearly
+independent of theta, consistent with its confusion matrix (left and
+back only, 22% accuracy, below chance). This is the cleanest statement
+of the project's premise: the information is in h, exactly readable by
+a two-line probe, and the model does not use it. The sensitivity of the
+answer to the theta token decays with depth (unchanged 85.5 -> 100%
+from layer 0 to 32), so whatever little the model reads from that token
+it reads early. Replicating on Qwen2.5 (zero-shot 46.8, so an answer
+that does depend on theta) would show at which layer the model reads
+theta; this needs the Qwen2.5 weights back on the cluster.
+
+### Wave 2 results, part 3: the second rotation fixes beta; layer sweep (2026-11-07, `beta_65636891.out`; local copy `results/beta_65636891_olmo.out`)
+
+OLMo-2 features, xscenes-style splits on the new orbits, 3 seeds, 2000
+steps, pairs from all items of the training scenes. acc_in / acc_out,
+eq_err90 in brackets, decomp readout errors theta / beta in deg.
+
+**Item 1a: locatum orbit (the box moves, theta fixed), beta >= 270 held out.**
+
+| features | head | no pairs | locatum pairs |
+|---|---|---|---|
+| number token | mlp | 96.1 / 30.2 (0.382) | 96.1 / 94.5 (0.070) |
+| number token | decomp, eq=out | 99.4 / 21.9 (0.394; theta 1.2, beta 19.1) | 99.2 / 99.7 (0.008; theta 1.2, beta 1.4) |
+| number token | decomp, eq=readout | | 99.6 / 99.8 (0.004; theta 1.2, beta 1.4) |
+| last token | mlp | 86.5 / 62.4 (0.282) | 87.6 / 84.5 (0.176) |
+| last token | decomp, eq=out | 85.9 / 27.3 (0.426; theta 21.5, beta 23.5) | 84.4 / 80.2 (0.157; theta 17.0, beta 7.9) |
+| last token | decomp, eq=readout | | 83.0 / 81.4 (0.127; theta 16.5, beta 4.9) |
+
+The mirror image of Lever 1: with beta held out the *beta* readout
+clamps (19.1 deg, theta untouched at 1.2) and locatum pairs fix it (1.4
+deg, 99.8 out of range), exactly as relatum pairs fixed theta. Each
+readout is repaired by the rotation that acts on it. On the last token
+the same holds for beta (23.5 -> 4.9 with readout consistency, vs 7.9
+with answer consistency), while theta, which the locatum orbit never
+moves, stays at 16.5-17; there the mlp is slightly ahead on accuracy
+(84.5 vs 81.4) and behind on equivariance error (0.176 vs 0.127), so on
+the weak last-token lift the picture is mixed as before.
+
+**Item 1b: joint orbits, theta >= 270 or beta >= 270 held out
+(number token).** relatum+locatum: 7216 items, 3184 labelled, 1452 test
+(703 out of range); relatum+scene: 7316 / 3254 / 1472 (670).
+
+| orbit | head | no pairs | pairs |
+|---|---|---|---|
+| relatum + locatum | mlp | 96.8 / 33.1 (0.481) | 97.2 / 98.3 (0.036) |
+| | decomp, eq=out | 99.9 / 31.6 (0.470; theta 23.2, beta 20.1) | 99.7 / 99.9 (0.004; 0.6, 1.3) |
+| | decomp, eq=readout | | 99.7 / 99.8 (0.005; 0.4, 1.2) |
+| relatum + scene | mlp | 97.6 / 33.0 (0.487) | 97.5 / 97.5 (0.039) |
+| | decomp, eq=out | 99.9 / 31.5 (0.486; theta 18.9, beta 20.5) | 100.0 / 99.9 (0.000; 0.6, 1.2) |
+| | decomp, eq=readout | | 100.0 / 100.0 (0.000; 0.3, 1.1) |
+
+Both readouts clamp when both ranges are held out (23 / 20 deg) and
+both are repaired at once by the mixed pairs; the decomp head reaches
+99.8-100 with eq_err90 0.000-0.005 on 4716-6002 pairs, the mlp 97.5-98.3
+with 0.036-0.039. Caveat on the relatum+scene block: the joint file also
+contains mixed pairs between a relatum-turned item and a scene-turned
+item of the same scene (dth = alpha' - alpha, dbe = alpha'), which move
+the answer, so this block does not isolate the pure whole-scene pairs
+(answer invariant) as intended; a `--pair-kinds` filter would be needed
+for that test. Not run.
+
+**Item 6a: layer sweep (OLMo-2, relatum orbit, theta >= 270 held out, 1
+seed, 1500 steps; `layer_sweep.py`).** Number tokens -> decomp (split
+readouts); last token -> mlp and decomp.
+
+| layer | num decomp: theta in / out, beta, acc_in / acc_out, eq90 | last mlp: acc_in / acc_out | last decomp: theta, beta |
+|---|---|---|---|
+| 0 (embeddings) | 0.2 / 67.9, 1.6, 100.0 / 25.6, 0.372 | 26.3 / 21.0 | 90.0, 82.7 |
+| 2 | 0.1 / 66.1, 1.1, 99.5 / 26.2, 0.372 | 67.7 / 21.0 | 40.7, 35.0 |
+| 4 | 0.2 / 64.9, 1.2, 99.7 / 28.7, 0.360 | 66.8 / 26.2 | 36.9, 38.5 |
+| 8 | 0.2 / 80.8, 1.6, 99.5 / 11.3, 0.446 | 77.9 / 28.2 | 25.7, 28.0 |
+| 12 | 0.4 / 82.0, 2.9, 98.5 / 15.9, 0.433 | 83.6 / 48.2 | 21.2, 21.5 |
+| 16 | 0.4 / 89.8, 2.9, 99.3 / 10.3, 0.454 | 86.5 / 66.2 | 19.0, 16.9 |
+| 18 | 0.2 / 83.3, 2.4, 99.5 / 14.9, 0.426 | 89.9 / 61.5 | 18.0, 11.0 |
+| 20 | 0.2 / 72.7, 2.2, 100.0 / 24.1, 0.379 | 89.4 / 67.7 | 18.9, 11.9 |
+| 22 | 0.2 / 71.9, 2.3, 99.7 / 25.6, 0.374 | 89.1 / 64.6 | 18.3, 11.2 |
+| 26 | 0.3 / 75.7, 2.1, 99.7 / 19.0, 0.407 | 89.6 / 57.9 | 19.4, 11.7 |
+| 32 (final) | 0.4 / 76.0, 2.6, 99.0 / 18.5, 0.412 | 86.5 / 50.3 | 22.5, 13.0 |
+
+Reading. (a) Number tokens: theta and beta are read exactly (0.1-0.4 /
+1.1-2.9 deg) at every depth, the embedding layer included (OLMo spells
+a number as one token, so the embedding is a lookup table), and the
+out-of-range clamp is present at every depth too (65-90 deg, worst in
+the middle layers 8-16, mildest at the embeddings and around layer 20).
+No layer develops a representation of the number that continues round
+the circle; the clamp is a property of how numbers are stored, not of
+one depth. (b) Last token: it carries nothing at layer 0 (26 = chance),
+picks the angles up through the stack, peaks at layers 18-22 (acc_in
+89.9, acc_out 67.7, theta 18, beta 11) and then loses part of it again
+towards the output (final layer 86.5 / 50.3, theta 22.5, beta 13.0). The
+final layer, which all last-token experiments in this project use, is
+not the best layer for the last token: about layer 20 would add 3 points
+in range and 17 out of range. The number-token results are unaffected
+(final-layer number tokens read theta at 0.4 deg). Worth one sentence in
+the report; redoing the last-token baselines at layer 20 is optional.
+
+Wave 2 is complete with this job. Disk after wave 2: 73.2 / 80 GiB; the
+all-layer file (1.6 GB) can be deleted now that the sweep is logged.
+
+### Wave 3 (written 2026-11-07, not yet submitted): composition and an equivariant LLM
+
+- Item 2, composition. `forest_c_compose.py` makes two-step items: R faces
+  theta, M is turned gamma counter-clockwise from R's heading (M faces
+  theta + gamma, never stated), L is at camera bearing beta from M; asked
+  in M's frame, so beta_rel = beta - theta - gamma. 4000 items, seed 1,
+  balanced bins. `forest_c_llm.py --numfeats` saves the theta, gamma and
+  beta tokens (n, 3, d) for such items. `train_compose.py`: mlp on the
+  three tokens vs decomp2 (a learned phi readout from the theta and gamma
+  tokens jointly, exact subtraction of beta) vs decomp3 (three readouts,
+  two exact products). Splits: random; combo:0,2 and combo:0,1,2 = train
+  on items whose quarter difference (q_theta - q_gamma) mod 4 is in the
+  set, test on the others, so each readout sees its whole range but the
+  theta/gamma combinations are new. Job `run_compose.sh <m>` (spgpu,
+  2.5 h): generation, zero-shot answers, features, heads.
+- Item 5, equivariant LLM. `lora_consistency.py`: LoRA (r 16, q/k/v/o)
+  on the relatum orbit; labelled items = training scenes with theta <
+  270 (cross-entropy on the four answer-word logits); consistency = KL
+  between the answer distribution of y and that of x shifted by -d/90
+  bins over same-scene pairs of training scenes with d a multiple of 90
+  (both directions, stop-gradient target). Modes base / sup / sup+cons /
+  cons; 600 steps of 8 labelled items + 8 pairs. Evaluation on held-out
+  scenes: acc_in, acc_out, eq_err90 of the model's own answers
+  (restricted argmax over the four words), plus the 2000-item base set.
+  Job `run_lora.sh <m>` (spgpu, 3 h; needs `pip install peft`).
+- Item 7 (surface forms) not yet written.
+
+### Wave 3 results, part 1: composition (2026-11-07, `compose_65645441.out`; local copy `results/compose_65645441_olmo.out`)
+
+OLMo-2 number-token features at the theta, gamma and beta tokens of the
+4000 two-step items (`forest_c_compose.jsonl`, seed 1). Zero-shot OLMo-2
+on the two-step question: 25.7 (chance; answers left or back only, as
+on the one-step task). Heads, 3 seeds, 2000 steps, bin accuracy (MAE in
+deg; readout errors in deg):
+
+| split | n_train / n_test | mlp | decomp2 (phi from [theta, gamma] tokens, exact minus beta) | decomp3 (three readouts, two exact products) |
+|---|---|---|---|---|
+| random | 3200 / 800 | 87.4 +- 0.6 (12.3) | 99.1 +- 0.1 (2.9; phi 2.7, beta 1.1) | 99.8 +- 0.0 (1.5; theta 0.5, gamma 0.8, beta 1.2) |
+| combo:0,2 (half the theta x gamma quarter combinations in training) | 1951 / 2049 | 64.4 +- 3.8 (33.9) | 67.2 +- 4.1 (32.1; phi 32.2, beta 1.2) | 99.2 +- 0.2 (2.1; theta 0.6, gamma 1.5, beta 1.4) |
+| combo:0,1,2 (three quarters; test = the fourth) | 2966 / 1034 | 55.4 +- 6.6 (45.9) | 51.4 +- 3.0 (51.1; phi 51.2, beta 1.2) | 99.5 +- 0.1 (1.7; theta 0.5, gamma 1.1, beta 1.1) |
+
+Reading. (a) In distribution the ordering is the one-step ordering,
+widened: mlp 87.4 < decomp2 99.1 < decomp3 99.8. (b) On unseen
+combinations of the two facing angles the mlp collapses to 55-64 and so
+does decomp2, whose learned phi readout has to compose theta and gamma
+inside one network and does not generalise (phi error 32-51 deg while
+its beta readout stays at 1.2). decomp3 is unaffected: 99.2-99.5, every
+readout within 1.7 deg. The structure composes; a learned map does not,
+and putting the exact subtraction only at the last step (decomp2) is not
+enough: the equivariant arithmetic has to sit at every composition.
+(c) The combo:0,1,2 split is harder than combo:0,2 for the learned heads
+(the held-out combination is a single quarter difference, so every test
+item is maximally far from the training combinations), which is the
+expected direction for a memorised joint map. Gap on the hardest split:
+decomp3 99.5 vs mlp 55.4, by far the largest in the project.
+
+### Wave 3 results, part 2: making the LLM itself equivariant (2026-11-07, `lora_65647039.out`; local copy `results/lora_65647039_olmo.out`)
+
+OLMo-2-7B-Instruct, LoRA r = 16 on q/k/v/o (16.8 M trainable parameters,
+0.23%), 600 steps, lr 1e-4, 8 labelled items + 8 pairs per step
+(`lora_consistency.py`). Labels: the theta < 270 rotations of the 400
+training scenes (2340 items). Pairs: 4680 same-scene pairs of training
+scenes with a 90-deg-multiple turn, all theta, no labels. Loss on the
+next-token logits restricted to the four answer words (bare tokens
+front / left / back / right, chosen by the base model's preference).
+Test: the 100 held-out scenes, all 8 rotations (780 items, 195 with
+theta >= 270), plus the 2000-item base set. Accuracy = restricted argmax
+over the four words. One seed.
+
+| condition | held-out acc | acc_in | acc_out | eq_err90 (1170 pairs) | base set acc (in / out) |
+|---|---|---|---|---|---|
+| base model | 22.9 | 21.0 | 28.7 | 0.915 | 22.9 (21.3 / 27.6) |
+| sup (labels only) | 79.6 | 88.5 | 52.8 | 0.290 | 80.3 (89.3 / 54.4) |
+| sup + cons | **92.2** | 93.0 | **89.7** | **0.126** | 91.5 (93.1 / 86.7) |
+| cons only (no labels) | 22.7 | 20.2 | 30.3 | 0.889 | 26.6 |
+
+Reading. (a) Supervised LoRA on three quarters of the circle teaches
+the answer in range (88.5) and clamps out of range (52.8), with an
+equivariance error of 0.29: the model, like the probe, learns the
+mapping where it has labels. (b) Adding the consistency loss on the
+answer distribution over unlabelled rotated pairs lifts out-of-range
+accuracy 52.8 -> 89.7 and halves the equivariance error (0.290 ->
+0.126), with in-range accuracy up as well (88.5 -> 93.0); the base set
+replicates (80.3 -> 91.5). The information that the probes read out of
+h can be taught to the model's own output with 600 LoRA steps and no
+out-of-range label. (c) Consistency alone has the trivial solution: the
+loss goes to 0.000 within 50 steps and nothing is learned (22.7,
+eq_err90 0.889), because a bin-permutation-invariant (near-uniform)
+answer distribution is perfectly consistent. The labels are what pin
+the solution; the pairs then extend it. (d) The fine-tuned model is
+far less equivariant than the head on the same features (0.126 vs
+0.005 for decomp with readout consistency), and its out-of-range
+accuracy is 10 points lower (89.7 vs 99.8): moving the constraint from
+a two-readout head into 7B parameters through 4 attention matrices per
+layer is much less sample-efficient than putting it where the geometry
+is. Base-set zero-shot references for OLMo-2 (one-word, free
+generation): 22.0 on the orbit set; restricted argmax here 22.9.
+Costs: 7-20 min per condition on one A40-class GPU.
+
+Wave 3 items 2 and 5 are done on OLMo-2. Item 7 (surface-form
+robustness) is not written. Qwen2.5 replications (patching with a model
+whose answer depends on theta; composition; LoRA) need the Qwen2.5
+weights back on the cluster: home quota 73.4 / 80 GiB as of the end of
+2026-11-07, Qwen3 blobs (~16 GB) deletable (`~/hf/hub/blobs` is a flat
+blob store; resolve the symlinks under
+`models--Qwen--Qwen3-8B/snapshots` to find them).
+
+### Wave 4 (written 2026-11-07, to submit): fixing the VN head
+
+Diagnosis of the VN head's losses so far (last in every table): (1) its
+input arrows came from one linear projection of h, which does not
+rotate with the scene, so the equivariance constraint matched nothing
+real; (2) all nonlinear work had to happen inside the equivariant layers,
+after the constraint. Recipe (user's, implemented in `train_head.py`):
+
+- `Lift(d, K)`: a 2-layer MLP per angle (width 256) mapping the theta
+  token state to K unit arrows and the beta token state to K unit arrows
+  (normalised, so arrows cannot shrink to zero). The nonlinear work
+  happens before any equivariant layer.
+- `eq=readout` now applies to every lifted arrow: theta arrows of y must
+  equal those of x rotated by dth, beta arrows by dbe. For the decomp
+  head (K = 1 arrow per angle) this is exactly the earlier readout loss.
+- `decompk`: plain average of the K arrows per angle, normalised, exact
+  product. This is the "K readouts, averaged" baseline the comparison
+  needs.
+- `vnk`: same lifts, then VNLinear + VNReLU mixing within the theta bank
+  and within the beta bank (never across them), initialised as identity /
+  pass-through so it starts exactly as decompk; then trust weights per
+  arrow from the bank's Gram matrix (invariant under a common rotation),
+  softmax, weighted average (still equivariant), zero-initialised so it
+  starts as the plain average. The trust weights are the one thing a
+  plain MLP cannot do while staying exactly equivariant: down-weight,
+  per item, the arrows that disagree with the rest.
+- `--K` (default 8), `--layers` to concatenate several layers of an
+  `_alllayers.npz` at the two tokens (different views for the lifts).
+
+Comparisons: vnk vs mlp (structure vs none), vnk vs decomp (do K arrows
+help), vnk vs decompk (does the learned mixing + trust help on its
+own). Job `run_vnk.sh <m>` (standard, 3.5 h): number tokens with /
+without pairs (mlp, decomp, decompk, vnk; vnk also with the answer-level
+loss), the hard case (theta < 90 anchor, 45-deg pairs) where the
+single-readout decomp fell into the clamped basin on 3 / 3 (Qwen) and
+2 / 3 (OLMo) seeds, K = 32, and for OLMo the five layers 16-32
+concatenated as lift input (needs `olmo_num_orbit_layers_alllayers.npz`,
+still on disk).
+
+### Wave 4 results, part 1: the fixed VN head on Qwen2.5 (2026-11-07, `vnk_65654283.out`; local copy `results/vnk_65654283_qwen.out`)
+
+Qwen2.5-7B-Instruct number-token features (3900 x 7168), xscenes split,
+train theta < 270 on 400 scenes, test all 8 turns of 100 held-out scenes
+(780 items, 195 out of range), 2000 steps, 3 seeds, means. K = 8 arrows
+per angle unless stated. Equivariance over 1170 90-deg pairs of the test
+scenes; eq_dev is the mean angular deviation of the answer arrow from the
+rotated one.
+
+| block | head | eq | acc | acc_in | acc_out | eq_dev (deg) | eq_err90 |
+|---|---|---|---|---|---|---|---|
+| no pairs | mlp | none | 82.4 | 95.4 | 43.2 | 27.4 | 0.311 |
+| no pairs | decomp | none | 79.7 | 97.6 | 26.0 | 31.1 | 0.385 |
+| no pairs | decompk | none | 79.5 | 97.0 | 27.0 | 31.5 | 0.385 |
+| no pairs | vnk | none | 78.9 | 96.5 | 26.1 | 31.6 | 0.388 |
+| pairs (span) | mlp | out | 95.2 | 95.3 | 94.9 | 7.7 | 0.071 |
+| pairs (span) | decomp | readout | 97.5 | 97.7 | 96.7 | 3.3 | 0.024 |
+| pairs (span) | decompk | readout | 96.8 | 97.0 | 95.9 | 3.3 | 0.027 |
+| pairs (span) | **vnk** | **readout** | **97.9** | **98.1** | **97.2** | **2.0** | **0.019** |
+| pairs (span) | vnk | out | 95.7 | 95.7 | 95.7 | 4.3 | 0.038 |
+| old VN head (canon job, same features) | vn | out | 87.2 | 86.9 | 87.9 | 18.2 | 0.205 |
+| hard case (theta < 90, turns <= 45) | decomp | readout | 32.0 | 95.9 | 10.7 | 100.0 | 0.951 |
+| hard case | decompk | readout | 52.4 (+-19) | 96.7 | 37.6 (+-25) | 67.2 | 0.651 |
+| hard case | vnk | readout | 25.1 | 81.0 | 6.4 | 102.8 | 0.995 |
+| K = 32, pairs | decompk | readout | 97.3 | 97.9 | 95.6 | 3.3 | 0.027 |
+| K = 32, pairs | vnk | readout | 76.3 (+-15) | 76.4 | 76.1 | 1.4 | 0.011 |
+
+Reading.
+
+1. The recipe works where the old head failed. On the main setting
+   (pairs from the training scenes, arrow-level readout loss) vnk is the
+   best head on every column: acc 97.9 vs decomp 97.5 vs mlp 95.2,
+   acc_out 97.2 vs 96.7 vs 94.9, eq_err90 0.019 vs 0.024 vs 0.071. The
+   old VN head on the same features sat at 87.2 / 0.205, last in every
+   table; moving the nonlinearity in front of the equivariant layers
+   (the lifts) and training every arrow to rotate takes it from last to
+   first. The accuracy gain over decomp is within seed noise (acc_out per
+   seed 97.9 / 96.9 / 96.9 vs 96.9 / 97.4 / 95.9); the equivariance gain
+   is not: eq_dev 1.9 / 2.0 / 2.2 deg vs 3.6 / 2.9 / 3.4 on every seed.
+2. The gain is from the mixing + trust, not from K. decompk (the same K
+   = 8 lifted arrows, plainly averaged) is slightly *worse* than the
+   single-readout decomp (96.8 / 95.9 / 0.027 vs 97.5 / 96.7 / 0.024), at
+   K = 8 and at K = 32 alike. So "more readouts, averaged" buys nothing;
+   the learned per-item down-weighting of disagreeing arrows (the one
+   thing a plain MLP cannot do while staying exactly equivariant) is what
+   vnk adds. vnk vs decompk: 97.9 / 97.2 / 0.019 vs 96.8 / 95.9 / 0.027.
+3. The arrow-level loss matters for vnk too: with the answer-level loss
+   (vnk:out) it drops to 95.7 / 0.038, i.e. to mlp level, confirming the
+   lever-1 finding that the constraint has to be placed on the readouts.
+4. Without pairs every head clamps alike (acc_out 26-27 for the three
+   lifted heads, 43 for mlp), as before: the structure does not
+   extrapolate on its own, the rotation pairs do.
+5. The hard case (anchor theta < 90, pairs turning at most 45 deg) is
+   NOT rescued, and the trust weighting makes it worse. decomp falls
+   into the clamped basin on 3 / 3 seeds (theta_mae 80, eq_err90 0.95,
+   as in wave 2); decompk escapes partially on 1 / 3 seeds (seed 1:
+   theta_mae 24, acc_out 72.1) and fails on the other two; vnk collapses
+   on 3 / 3 seeds to theta_mae 90.0 +- 0.1 with acc_in 81, which is
+   exactly what a constant theta readout at the training-range mean
+   (~45 deg) gives (MAE 90 over uniform theta; a 45-deg constant is
+   within 45 deg of every training theta, so about 80% of in-range bins
+   are right). The extra flexibility opens an easier basin: meet the
+   label loss with a constant pooled arrow and ignore the 45-deg pair
+   loss. Pairs still need turns >= 90 deg or an anchor covering half the
+   circle; no head architecture fixes that.
+6. K = 32 breaks vnk: theta stays exact (2.2 deg) but the beta bank
+   collapses to varying degrees (beta_mae 42.8 / 11.4 / 14.9), while
+   eq_err90 is the lowest seen (0.011): the pooled beta arrow is
+   perfectly equivariant and wrong. decompk at K = 32 is fine (97.3). The
+   likely cause (untested) is optimisation: the trust nets take a K x K
+   = 1024-entry Gram matrix with no normalisation, and the beta bank,
+   whose pairs carry no beta signal when only the relatum turns, has
+   nothing to pin it; dividing the Gram by K or lowering the trust-net lr
+   would be the first fix. K = 8 is the setting to report.
+
+Net: vnk at K = 8 with the arrow-level loss is the best head on Qwen
+number tokens by a small margin in accuracy and a clear one in
+equivariance (eq_dev 2.0 vs 3.3 deg), decompk shows the margin is the
+mixing + trust rather than the extra arrows, and the head is less robust
+than decomp (hard case, K = 32). OLMo run (65654284, incl. the five-layer
+input) logged in part 2 below.
+
+### Wave 4 results, part 2: the fixed VN head on OLMo-2, incl. five concatenated layers (2026-11-08, `vnk_65654284.out`; local copy `results/vnk_65654284_olmo.out`)
+
+Same protocol as part 1 on OLMo-2-7B-Instruct number-token features
+(3900 x 8192 at the final layer; 3900 x 40960 for layers 16, 20, 24, 28,
+32 concatenated at both tokens). 3 seeds, means; K = 8 unless stated.
+
+| block | head | eq | acc | acc_in | acc_out | eq_dev (deg) | eq_err90 |
+|---|---|---|---|---|---|---|---|
+| final layer, no pairs | mlp | none | 81.3 | 97.4 | 33.0 | 31.8 | 0.359 |
+| final layer, no pairs | decomp | none | 78.8 | 99.2 | 17.4 | 34.3 | 0.416 |
+| final layer, no pairs | decompk | none | 78.6 | 99.1 | 17.3 | 34.9 | 0.419 |
+| final layer, no pairs | vnk | none | 78.7 | 98.9 | 18.1 | 34.5 | 0.416 |
+| final layer, pairs | mlp | out | 96.5 | 96.2 | 97.2 | 6.0 | 0.052 |
+| final layer, pairs | decomp | readout | 99.7 | 99.6 | 99.8 | 1.5 | 0.005 |
+| final layer, pairs | decompk | readout | 98.8 | 98.8 | 99.0 | 1.6 | 0.006 |
+| final layer, pairs | **vnk** | **readout** | **99.9** | **99.9** | **100.0** | **1.1** | **0.001** |
+| final layer, pairs | vnk | out | 99.0 | 98.9 | 99.2 | 2.0 | 0.006 |
+| old VN head (canon job, same features) | vn | out | 89.4 | 88.6 | 91.8 | 15.0 | 0.162 |
+| final layer, hard case | decomp | readout | 55.2 (1 / 3 seeds escape) | 99.2 | 40.6 | 67.1 | 0.633 |
+| final layer, hard case | decompk | readout | 53.2 (1 / 3 partial) | 99.0 | 37.9 | 69.3 | 0.663 |
+| final layer, hard case | vnk | readout | 25.0 (3 / 3 collapse) | 81.5 | 6.2 | 102.9 | 0.997 |
+| final layer, K = 32 | decompk | readout | 99.0 | 98.9 | 99.2 | 1.4 | 0.005 |
+| final layer, K = 32 | vnk | readout | 87.1 (+-10) | 90.5 | 76.9 | 7.9 | 0.086 |
+| 5 layers, no pairs | mlp | none | 83.3 | 98.5 | 37.3 | 29.9 | 0.328 |
+| 5 layers, no pairs | decomp / decompk / vnk | none | 78.8 / 78.7 / 79.3 | 98.9-99.3 | 16.9-20.0 | 33-35 | 0.40-0.42 |
+| 5 layers, pairs | mlp | out | 98.4 | 98.3 | 98.7 | 4.8 | 0.026 |
+| 5 layers, pairs | decomp | readout | 99.2 | 99.2 | 99.2 | 1.3 | 0.005 |
+| 5 layers, pairs | decompk | readout | 99.4 | 99.4 | 99.3 | 1.5 | 0.007 |
+| 5 layers, pairs | **vnk** | **readout** | **99.9** | **99.9** | **100.0** | **0.8** | **0.001** |
+| 5 layers, hard case | decomp / decompk / vnk | readout | 55.0 / 48.9 / 24.7 | 98.8 / 99.3 / 81.0 | 40.5 / 32.1 / 6.0 | 67 / 72 / 103 | 0.63 / 0.71 / 1.00 |
+
+Reading.
+
+1. Replicates Qwen, with a larger ceiling effect. vnk with the arrow-
+   level loss is the best head: 99.9 / 100.0 out of range / eq_dev 1.1
+   deg / eq_err90 0.001 (two of three seeds are exactly 100.0 and 0.000),
+   vs decomp 99.7 / 99.8 / 1.5 / 0.005 and mlp 96.5 / 97.2 / 6.0 / 0.052.
+   The old VN head on these features: 89.4 / 0.162. decompk is again a
+   little worse than decomp (98.8 / 0.006), so again the gain is the
+   mixing + trust, not K. The per-seed eq_dev is lower for vnk on every
+   seed (1.2 / 0.7 / 1.3 vs 1.4 / 1.3 / 1.7).
+2. On OLMo the answer-level loss already works well for vnk (99.0 /
+   0.006, vs 95.7 / 0.038 on Qwen), i.e. the lift is good enough here
+   that the constraint's placement matters less; the readout placement is
+   still better.
+3. Five concatenated layers help the MLP (96.5 -> 98.4, eq 0.052 ->
+   0.026: different views of the number help an unstructured head) and
+   do nothing for the structured heads, which are at the ceiling with
+   the final layer alone (decomp 99.7 -> 99.2, vnk 99.9 -> 99.9, eq_dev
+   1.1 -> 0.8). The ordering mlp < decompk ~ decomp < vnk is the same at
+   both inputs. The 1.6 GB all-layer file can now be deleted.
+4. The hard case is unchanged by the head and by the layers: decomp
+   escapes the clamped basin on 1 / 3 seeds (as in wave 2: 2 / 3
+   failures on OLMo), decompk partially on 1 / 3, vnk collapses on 3 / 3
+   seeds to the constant theta readout (theta_mae 90.0, acc_in 81) seen
+   on Qwen, at the final layer and with five layers alike. The reach
+   limit of the pairs (turns >= 90 deg or an anchor covering half the
+   circle) is a property of the loss landscape, not of the features or
+   the head.
+5. K = 32 again destabilises the beta bank (beta_mae 12.4 / 5.0 / 19.8
+   across seeds; eq_err90 up to 0.167 on one seed here, unlike the
+   "equivariant and wrong" Qwen case), while decompk at K = 32 is fine.
+   Report K = 8.
+
+Wave 4 verdict (both model families). The VN-head recipe (nonlinear
+lifts to K unit arrows per angle, every arrow trained to rotate with the
+scene, VN mixing within banks, Gram-matrix trust weights) turns the
+worst head into the best one on the number-token features of both
+models: Qwen 97.9 / 97.2 / 0.019, OLMo 99.9 / 100.0 / 0.001, vs decomp
+97.5 / 96.7 / 0.024 and 99.7 / 99.8 / 0.005 and vs the old VN head 87.2
+/ 0.205 and 89.4 / 0.162. The controlled baseline decompk shows the
+margin over decomp comes from the learned per-item trust weighting, not
+from more arrows. The margin is small in accuracy (within seed noise on
+Qwen, at the ceiling on OLMo) and consistent in equivariance (eq_dev
+lower on every seed of both models). The head is less robust than decomp
+in two regimes outside the main protocol: small-turn pairs with a
+quarter-circle anchor (collapses to a constant theta readout) and K = 32
+(beta bank unstable). All wave-4 jobs done; no jobs in flight.
+
+### Wave 4b (written 2026-11-08, to submit): three checks before claiming the vnk result
+
+User's checks: (1) mean +- std over seeds; (2) test where there is room
+to improve (Qwen last token, decomp 92.8 out of range with the lever);
+(3) ablate the trust weights from the mixing.
+
+Std over the existing 3 seeds (pairs block, acc / acc_out / eq_dev /
+eq_err90):
+
+| model | head | acc | acc_out | eq_dev (deg) | eq_err90 |
+|---|---|---|---|---|---|
+| Qwen | decomp | 97.50 +- 0.66 | 96.73 +- 0.76 | 3.30 +- 0.36 | 0.024 +- 0.005 |
+| Qwen | decompk | 96.77 +- 0.40 | 95.90 +- 0.50 | 3.30 +- 0.17 | 0.027 +- 0.002 |
+| Qwen | vnk | 97.87 +- 0.31 | 97.23 +- 0.58 | 2.03 +- 0.15 | 0.019 +- 0.002 |
+| OLMo | decomp | 99.67 +- 0.29 | 99.83 +- 0.29 | 1.47 +- 0.21 | 0.005 +- 0.005 |
+| OLMo | decompk | 98.83 +- 0.61 | 99.00 +- 0.50 | 1.57 +- 0.21 | 0.006 +- 0.006 |
+| OLMo | vnk | 99.90 +- 0.17 | 100.00 +- 0.00 | 1.07 +- 0.32 | 0.001 +- 0.002 |
+
+So: the accuracy gap vnk - decomp (0.4 / 0.5 points on Qwen) is within
+one std; the eq_dev gap (3.30 -> 2.03 deg on Qwen) is 3-4 std. The
+honest claim as it stands: vnk matches the best single readout in
+accuracy, is clearly more equivariant, and is robust to bad readouts
+(decompk, which averages the same arrows, is worse than one readout).
+
+New heads in `train_head.py` for the ablation: `vnmix` (lifts + VN
+mixing within banks, plain average, no trust) and `vntrust` (lifts +
+Gram-matrix trust weights, no mixing); `vnk` = both. Job `run_vnk2.sh
+<m>` (standard, 2.5 h): number tokens with pairs, 5 seeds, all six heads
+(mlp:out, decomp / decompk / vnmix / vntrust / vnk :readout); last-token
+features (`qwen_orbit_feats.npy`, `olmo_num_orbit_feats.npy`) without
+pairs (3 seeds) and with pairs (5 seeds, same six heads + vnk:out). On
+the last token the two readouts share the same input vector (no
+`--split-feats`), so the lifts must separate theta and beta from one
+state; that is where the readouts are noisy and trust weighting has room
+to help.
+
+### Wave 4b results, part 1: the three checks on Qwen2.5 (2026-11-08, `vnk2_65666493.out`; local copy `results/vnk2_65666493_qwen.out`)
+
+Five seeds, mean +- std. xscenes split, pairs from the training scenes,
+K = 8. Ablation: decompk = lifts + plain average; vnmix = + VN mixing
+(VNLinear + VNReLU within each bank), plain average; vntrust = lifts +
+Gram-matrix trust weights, no mixing; vnk = mixing + trust.
+
+**Number tokens (3900 x 7168, the two readouts see different tokens):**
+
+| head | eq | acc | acc_out | eq_dev (deg) | eq_err90 | beta_mae |
+|---|---|---|---|---|---|---|
+| mlp | out | 95.10 +- 0.27 | 94.58 +- 1.02 | 8.00 +- 0.43 | 0.071 +- 0.003 | - |
+| decomp | readout | **97.68 +- 0.55** | 96.70 +- 1.04 | 3.32 +- 0.36 | 0.026 +- 0.007 | 3.9 +- 0.5 |
+| decompk | readout | 97.10 +- 0.58 | 96.10 +- 0.84 | 3.30 +- 0.19 | 0.028 +- 0.006 | 3.9 +- 0.3 |
+| vnmix | readout | 94.96 +- 3.67 | 91.46 +- 7.63 | 4.08 +- 3.08 | 0.044 +- 0.036 | 6.3 +- 3.8 |
+| vntrust | readout | 97.14 +- 0.47 | 96.30 +- 0.65 | 3.24 +- 0.19 | 0.028 +- 0.006 | 3.8 +- 0.3 |
+| vnk | readout | 97.44 +- 0.66 | **96.90 +- 0.94** | **2.06 +- 0.13** | **0.018 +- 0.003** | 4.4 +- 0.9 |
+
+**Last token (3900 x 3584, both readouts lift from the same vector):**
+
+| head | eq | acc | acc_out | eq_dev (deg) | eq_err90 | beta_mae |
+|---|---|---|---|---|---|---|
+| mlp | none | 81.70 +- 0.98 | 53.50 +- 1.66 | 31.8 | 0.294 | - |
+| decomp | none | 80.87 +- 2.02 | 48.03 +- 5.61 | 32.5 | 0.319 | 17.9 |
+| vnk | none | 78.93 +- 2.76 | 43.23 +- 2.07 | 34.5 | 0.342 | 19.7 |
+| mlp | out | 91.32 +- 0.68 | 90.14 +- 1.57 | 12.90 +- 0.61 | 0.130 +- 0.012 | - |
+| decomp | readout | 92.72 +- 0.84 | **92.30 +- 1.32** | 10.64 +- 0.27 | 0.102 +- 0.014 | 7.6 +- 0.3 |
+| decompk | readout | 92.72 +- 0.97 | 90.16 +- 2.27 | 10.52 +- 0.50 | 0.100 +- 0.012 | 8.5 +- 0.6 |
+| vnmix | readout | 73.12 +- 10.55 | 53.04 +- 1.84 | 26.40 +- 2.60 | 0.277 +- 0.017 | 29.7 +- 8.9 |
+| vntrust | readout | **92.82 +- 0.66** | 90.88 +- 0.86 | 10.72 +- 0.33 | 0.101 +- 0.007 | 8.3 +- 0.4 |
+| vnk | readout | 57.54 +- 23.35 | 57.24 +- 23.60 | 7.62 +- 1.77 | 0.099 +- 0.018 | 46.2 +- 25.3 |
+| vnk | out | 92.34 +- 0.41 | 90.46 +- 1.19 | 11.38 +- 0.37 | 0.111 +- 0.009 | 14.6 +- 0.4 |
+
+Reading.
+
+1. Check 1 (seeds). At five seeds the accuracy gap between vnk and
+   decomp on number tokens is gone (97.44 +- 0.66 vs 97.68 +- 0.55;
+   acc_out 96.90 +- 0.94 vs 96.70 +- 1.04). The equivariance gap stays:
+   eq_dev 2.06 +- 0.13 vs 3.32 +- 0.36 deg (every vnk seed below every
+   decomp seed), eq_err90 0.018 +- 0.003 vs 0.026 +- 0.007. The honest
+   claim is the one the user anticipated: vnk matches the best single
+   readout in accuracy and is more equivariant; it is NOT more accurate.
+2. Check 3 (ablation). The equivariance gain comes from the VN mixing,
+   not the trust weights: vnmix reaches eq_dev 1.8-1.9 deg on the three
+   seeds where it does not collapse, while vntrust is identical to
+   decompk on every column (97.14 vs 97.10, 3.24 vs 3.30 deg, 0.028 vs
+   0.028). Trust weighting alone does nothing. What the trust weights do
+   is stabilise the mixing: vnmix loses the beta readout on 2 of 5 seeds
+   (beta_mae 9.1 and 11.5, acc_out 85.6 and 81.0), vnk on none of the
+   five on these features. So vnk = mixing (gain) + trust (stabiliser);
+   neither half alone is the head.
+3. Check 2 (room to improve, last token). The prediction that trust
+   weighting gives the largest gain where the readouts are noisy is
+   falsified, in the strongest way: vnk with the arrow-level loss FAILS
+   on the last token (57.5 +- 23.4, beta_mae 20-80 across seeds), and so
+   does vnmix (73.1 +- 10.6, beta_mae 22-41); vntrust (92.8) and decompk
+   (92.7) match decomp (92.7); vnk with the answer-level loss is fine
+   but no better than mlp / decomp (92.3). decomp with the readout loss
+   remains the best head on the last token on acc_out (92.3 vs 90.2 mlp)
+   and eq_err90 (0.102 vs 0.130). The failure is always the beta bank
+   (theta_mae 5.5-6.0 in every collapsed run, same as decomp), and it is
+   equivariant while wrong (eq_dev 5.7-9.8 deg, the lowest in the
+   table): the pooled beta arrow has stopped depending on beta.
+4. Why always beta. With relatum-only pairs the beta arrows' consistency
+   loss asks them to be IDENTICAL across a pair (dbe = 0), which any
+   constant bank satisfies, so only the label loss on the pooled,
+   normalised arrow pins the beta bank; the theta bank gets a rotating
+   target from every pair and cannot collapse. The VN mixing adds a path
+   to a degenerate bank (VNReLU can shrink arrows, VNLinear can make them
+   cancel, and the normalised sum of a near-zero vector carries almost no
+   gradient back), which the clean beta-token state on number tokens
+   mostly avoids and the noisy last-token state does not. Hypothesis
+   with two testable fixes, run as wave 4c: (a) architecture: `vnlin`
+   (VNLinear mixing, no VNReLU, + trust) and `vnkn` (vnk with every
+   mixed arrow renormalised before pooling); (b) data: relatum +
+   locatum pairs (OLMo has the locatum-orbit features), where dbe != 0
+   gives the beta arrows a rotating target too; prediction: no collapse.
+5. Standing conclusion for the report unless 4c changes it. The
+   recommended head is decomp with the readout-level consistency loss:
+   best or tied-best accuracy on every feature set, never collapses, 2
+   readouts. vnk is a more equivariant variant on clean number-token
+   features (eq_dev 2.1 vs 3.3 deg, five seeds, both halves needed) with
+   a documented failure mode on noisy features; the old VN head's
+   deficit was the linear input projection (fixed by the lifts), not a
+   lack of equivariant capacity.
+
+### Wave 4b results, part 2: the number-token ablation on OLMo-2 (2026-11-08, `vnk2_65666494.out`, job hit its 2.5 h limit after the number-token block; local copy `results/vnk2_65666494_olmo_partial.out`)
+
+Five seeds (vnk: 3, the job was cancelled during its 4th), mean +- std,
+OLMo number tokens, pairs from the training scenes, K = 8. The last-token
+blocks did not run; they are re-queued in `run_vnk3.sh olmo` (4 h).
+
+| head | eq | acc | acc_out | eq_dev (deg) | eq_err90 | beta_mae |
+|---|---|---|---|---|---|---|
+| mlp | out | 96.94 +- 0.74 | 97.30 +- 0.42 | 5.78 +- 0.47 | 0.045 +- 0.014 | - |
+| decomp | readout | 99.60 +- 0.22 | 99.80 +- 0.27 | 1.56 +- 0.24 | 0.006 +- 0.004 | 2.3 +- 0.4 |
+| decompk | readout | 99.00 +- 0.51 | 99.20 +- 0.57 | 1.50 +- 0.19 | 0.008 +- 0.004 | 2.5 +- 0.3 |
+| vnmix | readout | 98.14 +- 3.77 | 97.34 +- 5.95 | 1.54 +- 1.60 | 0.011 +- 0.020 | 3.4 +- 3.4 |
+| vntrust | readout | 99.28 +- 0.20 | 99.40 +- 0.22 | 1.58 +- 0.28 | 0.007 +- 0.003 | 2.5 +- 0.2 |
+| vnk (3 seeds) | readout | 99.90 +- 0.17 | 100.00 +- 0.00 | 1.07 +- 0.32 | 0.001 +- 0.002 | 1.9 +- 0.1 |
+
+Same pattern as Qwen: vntrust = decompk (trust weights alone do
+nothing); vnmix reaches the lowest eq_dev of all (0.8-0.9 deg) on 4 of 5
+seeds and loses the beta readout on the 5th (seed 2: beta_mae 9.5,
+acc_out 86.7), exactly the 1-in-5 / 2-in-5 instability seen on Qwen; vnk
+(mixing + trust) has the gain without the collapse on the seeds run.
+decomp 99.6 vs vnk 99.9 is within noise. The beta bank is again the
+failing half (theta_mae 0.6 in the collapsed vnmix run).
+
+### Wave 4c results, part 1: the two architecture-side fixes on Qwen2.5 (2026-11-08, `run_vnk3.sh qwen`; local copy `results/vnk3_qwen.out`)
+
+Five seeds, mean +- std, pairs from the training scenes, K = 8. vnlin =
+lifts + VNLinear mixing (no VNReLU) + trust; vnkn = vnk with every mixed
+arrow renormalised to unit length before pooling. Reference rows from
+wave 4b (same seeds, same features).
+
+| features | head | acc | acc_out | eq_dev (deg) | eq_err90 | beta_mae |
+|---|---|---|---|---|---|---|
+| last token | decomp (ref) | 92.72 +- 0.84 | 92.30 +- 1.32 | 10.64 +- 0.27 | 0.102 +- 0.014 | 7.6 +- 0.3 |
+| last token | vnk (ref) | 57.54 +- 23.35 | 57.24 +- 23.60 | 7.62 +- 1.77 | 0.099 +- 0.018 | 46.2 +- 25.3 |
+| last token | vnlin | 61.90 +- 24.58 | 61.32 +- 24.23 | 7.76 +- 1.37 | 0.081 +- 0.017 | 42.6 +- 29.1 |
+| last token | vnkn | 92.04 +- 0.47 | 89.84 +- 1.24 | 11.20 +- 0.82 | 0.111 +- 0.011 | 8.6 +- 0.6 |
+| number token | decomp (ref) | 97.68 +- 0.55 | 96.70 +- 1.04 | 3.32 +- 0.36 | 0.026 +- 0.007 | 3.9 +- 0.5 |
+| number token | vnk (ref) | 97.44 +- 0.66 | 96.90 +- 0.94 | 2.06 +- 0.13 | 0.018 +- 0.003 | 4.4 +- 0.9 |
+| number token | vnlin | 95.68 +- 2.28 | 95.18 +- 2.51 | 2.22 +- 0.38 | 0.016 +- 0.003 | 5.8 +- 2.5 |
+| number token | vnkn | 97.44 +- 0.49 | 96.50 +- 0.74 | 3.40 +- 0.32 | 0.026 +- 0.004 | 4.1 +- 0.5 |
+
+Reading.
+
+1. Removing the VNReLU does not stop the collapse: vnlin collapses on
+   the last token on 5 / 5 seeds (beta_mae 15-75) and partially on 1 / 5
+   number-token seeds (beta_mae 10.0). The VNReLU is not the culprit;
+   the linear mixing is enough to shrink or cancel the beta arrows.
+2. Renormalising every mixed arrow stops the collapse completely (vnkn
+   last token 92.0 +- 0.5, beta_mae 8.6, no failed seed) and removes
+   the equivariance gain with it: vnkn eq_dev 3.40 vs vnk 2.06 vs decomp
+   3.32 deg on number tokens, 11.2 vs decomp 10.6 on the last token. vnkn
+   is decomp with extra parameters.
+3. So the gain and the instability are one mechanism. What the mixing
+   adds over a plain average is the ability to change the arrows'
+   magnitudes (shrink the arrows that disagree, i.e. a soft, unbounded
+   trust weighting), which lowers the deviation of the pooled arrow on
+   clean features and lets the beta bank shrink to nothing on noisy
+   ones. Fix the magnitudes and the head is decompk; free them and it is
+   vnk. The bounded version (softmax trust weights on the Gram matrix,
+   vntrust) does neither, presumably because the Gram matrix of unit
+   arrows carries too little signal for the trust net to act on.
+4. Standing conclusion unchanged and now firmer: the recommended head is
+   decomp with the readout-level consistency loss (best or tied-best
+   accuracy on every feature set of both models, never collapses). The
+   data-side test (relatum + locatum pairs, `run_vnk4.sh olmo`) is the
+   one remaining way for vnk to keep its equivariance gain without the
+   collapse; if the beta arrows get a rotating target the shrinking
+   solution stops being free.
+
+### Wave 4c results, part 2: the OLMo-2 last-token ablation and the two architecture-side fixes (2026-11-08, job 65699080 `run_vnk3.sh olmo`, 52 min; local copy `results/vnk3_65699080_olmo.out`)
+
+Five seeds, mean +- std, OLMo last-token features (3900 x 4096), pairs
+from the training scenes, K = 8. This is the block that the cancelled
+job 65666494 never reached, plus vnlin / vnkn.
+
+| features | head | eq | acc | acc_out | eq_dev (deg) | eq_err90 | beta_mae | collapsed seeds |
+|---|---|---|---|---|---|---|---|---|
+| last token | mlp | out | 86.88 +- 0.83 | 85.96 +- 1.30 | 16.10 +- 0.68 | 0.184 +- 0.009 | - | 0 / 5 |
+| last token | decomp | readout | 88.12 +- 1.27 | 86.14 +- 2.23 | 12.18 +- 0.76 | 0.144 +- 0.013 | 10.3 +- 0.5 | 0 / 5 |
+| last token | decompk | readout | 88.28 +- 1.60 | 85.84 +- 2.24 | 11.18 +- 0.52 | 0.132 +- 0.011 | 10.8 +- 1.3 | 0 / 5 |
+| last token | vnmix | readout | 75.92 +- 18.61 | 66.06 +- 15.11 | 13.72 +- 3.79 | 0.158 +- 0.037 | 25.1 +- 23.1 | 1 / 5 full (seed 4, beta_mae 66), 4 / 5 weakened (acc_out 62-78) |
+| last token | vntrust | readout | 88.40 +- 0.51 | 86.48 +- 1.00 | 10.88 +- 0.31 | 0.125 +- 0.008 | 10.9 +- 0.6 | 0 / 5 |
+| last token | vnk | readout | 72.42 +- 17.94 | 73.24 +- 17.94 | 9.40 +- 1.26 | 0.106 +- 0.022 | 29.4 +- 19.5 | 3 / 5 (beta_mae 29, 59, 36) |
+| last token | vnk | out | 87.52 +- 1.57 | 84.30 +- 2.26 | 12.46 +- 0.85 | 0.134 +- 0.024 | 11.9 +- 0.8 | 0 / 5 |
+| last token | vnlin | readout | 47.46 +- 25.43 | 47.88 +- 25.64 | 8.60 +- 0.66 | 0.106 +- 0.006 | 58.6 +- 31.2 | 4 / 5 |
+| last token | vnkn | readout | 88.46 +- 1.32 | 86.96 +- 1.84 | 11.50 +- 0.68 | 0.124 +- 0.012 | 11.0 +- 1.0 | 0 / 5 |
+| number token | vnlin | readout | 99.60 +- 0.50 | 99.60 +- 0.55 | 0.92 +- 0.13 | 0.004 +- 0.004 | 1.9 +- 0.2 | 0 / 5 |
+| number token | vnkn | readout | 99.24 +- 0.38 | 99.50 +- 0.61 | 1.58 +- 0.08 | 0.006 +- 0.002 | 2.6 +- 0.3 | 0 / 5 |
+
+Reading.
+
+1. The collapse replicates on the second model: vnk:readout loses the
+   beta bank on 3 of 5 OLMo last-token seeds (Qwen: 5 of 5), vnlin on
+   4 of 5, vnmix fully on 1 of 5 and partially on the other four (beta
+   readout 13-17 deg instead of 10, acc_out 62-78). theta_mae is 7-9 on
+   every one of these runs: the theta bank is always fine, the beta bank
+   is always the failing half.
+2. The ablation pattern also replicates: vntrust = decompk (88.4 vs 88.3,
+   eq_dev 10.9 vs 11.2), vnk:out never collapses (87.5, the answer-level
+   loss pins the beta readout), vnkn never collapses and has decomp
+   equivariance (11.5 vs 12.2 deg). All stable heads sit within one std
+   of each other in accuracy (88.1-88.5); the last-token OLMo features are
+   simply weaker (number token 99-100).
+3. On the clean OLMo number tokens vnlin does not collapse at all and has
+   the lowest deviation of any head so far (0.92 deg vs vnk 1.07, decomp
+   1.56) at decomp accuracy (99.6). So on clean features all three VN
+   variants (vnk, vnlin, vnmix on 4/5 seeds) share the equivariance gain
+   and the gain survives dropping the VNReLU; the instability is a
+   property of noisy features, not of the nonlinearity.
+
+### Wave 4c results, part 3: the data-side fix, relatum + locatum pairs on OLMo-2 (2026-11-08, job 65699081 `run_vnk4.sh olmo`, 25 min; local copy `results/vnk4_65699081_olmo.out`)
+
+Setup. `merge_orbits.py` joined the relatum orbit (3900 items) with the
+locatum orbit (3816, 3316 kept after de-duplication) into 7216 items on
+500 scenes and the matching last-token feature matrix
+`olmo_num_orbit_rl_feats.npy` (7216 x 4096); the merged item file is
+byte-identical to the wave-2 `forest_c_orbit_rl.jsonl` (checked with
+`cmp`), so the number-token rows below use the wave-2 features. The
+xscenes split now has 4295 train / 1452 test items (425 out of range) and
+4716 pairs, of which the locatum pairs have dbe != 0. Three seeds,
+mean +- std, K = 8. Not directly comparable to the 780-item test set
+above (different test items); the comparison is between heads within
+the table.
+
+| features | head | eq | acc | acc_out | eq_dev (deg) | eq_err90 | beta_mae | theta_mae | collapsed seeds |
+|---|---|---|---|---|---|---|---|---|---|
+| last token | mlp | out | 89.97 +- 0.99 | 89.70 +- 0.17 | 13.23 +- 1.03 | 0.146 +- 0.012 | - | - | 0 / 3 |
+| last token | decomp | readout | 94.40 +- 0.52 | 93.90 +- 1.51 | 9.63 +- 0.50 | 0.087 +- 0.004 | 4.2 +- 0.4 | 6.2 +- 0.4 | 0 / 3 |
+| last token | decompk | readout | 94.30 +- 0.78 | 93.83 +- 0.60 | 8.63 +- 0.61 | 0.086 +- 0.010 | 3.9 +- 0.5 | 5.5 +- 0.2 | 0 / 3 |
+| last token | vnmix | readout | 92.73 +- 0.60 | 92.07 +- 1.71 | 7.10 +- 0.69 | 0.094 +- 0.011 | 6.8 +- 0.7 | 6.7 +- 0.6 | 0 / 3 |
+| last token | vnk | readout | 92.17 +- 1.00 | 93.33 +- 1.16 | 6.77 +- 0.32 | 0.097 +- 0.004 | 7.1 +- 0.5 | 6.5 +- 0.2 | 0 / 3 |
+| last token | vnlin | readout | 91.03 +- 2.51 | 91.03 +- 3.16 | 8.97 +- 2.80 | 0.115 +- 0.033 | 7.5 +- 1.6 | 6.6 +- 0.5 | 0 / 3 (seed 1 weaker: 88.2, dev 12.2) |
+| number token | decomp | readout | 99.90 +- 0.10 | 99.93 +- 0.12 | 1.57 +- 0.06 | 0.002 +- 0.002 | 1.1 +- 0.1 | 0.4 +- 0.1 | 0 / 3 |
+| number token | decompk | readout | 99.87 +- 0.15 | 100.00 +- 0.00 | 1.47 +- 0.06 | 0.003 +- 0.003 | 1.1 +- 0.0 | 0.4 +- 0.1 | 0 / 3 |
+| number token | vnmix | readout | 99.87 +- 0.15 | 99.93 +- 0.12 | 0.97 +- 0.25 | 0.002 +- 0.002 | 1.8 +- 0.2 | 0.8 +- 0.2 | 0 / 3 |
+| number token | vnk | readout | 99.97 +- 0.06 | 100.00 +- 0.00 | 0.93 +- 0.06 | 0.000 +- 0.001 | 2.0 +- 0.1 | 0.6 +- 0.1 | 0 / 3 |
+
+Reading.
+
+1. The prediction holds: with a rotating target for the beta arrows
+   (locatum pairs, dbe != 0) no VN head collapses on the last token.
+   vnk beta_mae 6.6-7.6 on all three seeds, vnmix 6.1-7.4, where the
+   relatum-only pairs gave 29-66 on most seeds. vnmix also stops
+   collapsing on the number token (0 / 3 vs 1 / 5 before). The collapse
+   is therefore a property of the training signal, not an architecture
+   bug: relatum-only pairs only ask the beta arrows to stay identical,
+   which a shrunk bank satisfies for free, and the label loss alone is
+   not enough to hold the bank up on noisy features.
+2. The equivariance gain survives the fix on both feature sets: last
+   token vnk 6.8 deg vs decomp 9.6 (-30%), number token 0.93 vs 1.57
+   (-40%). eq_err90 does not follow on the last token (0.097 vs 0.087,
+   within noise), because the deviation that remains is concentrated in
+   the pairs that cross a bin boundary.
+3. The price on noisy features is accuracy: vnk 92.2 +- 1.0 vs decomp
+   94.4 +- 0.5 and beta_mae 7.1 vs 4.2. The mixing that rotates the
+   pooled arrow more faithfully also blurs the beta readout. On clean
+   features there is no price (99.97 vs 99.90, within noise).
+4. Side result on data: adding the locatum turns lifts every head on the
+   last token (decomp 88 -> 94, mlp 87 -> 90), with the caveat that the
+   test set changed as well (1452 items including locatum turns, which
+   are easier for the last-token features because the relatum facing is
+   fixed across the orbit). The beta readout benefits most (10.3 -> 4.2
+   deg), as in the wave-2 beta job (19 -> 1.4 deg on the number token).
+
+Wave 4c verdict and the head for the report (final).
+
+- Recommended head: decomp with the readout-level consistency loss.
+  Best or tied-best accuracy on every feature set of both models, every
+  pair type and every seed; never collapses; one readout per angle, so
+  the equivariance argument is exact and the head is the smallest.
+- vnk (lifts + VN mixing + trust): a more-equivariant variant. On clean
+  (number-token) features it matches decomp in accuracy and cuts the
+  deviation by 35-40% (Qwen 2.06 vs 3.32, OLMo 1.07 vs 1.56 with
+  relatum pairs; 0.93 vs 1.57 with joint pairs). Its failure mode is now
+  fully characterised: on noisy features with relatum-only pairs the
+  beta bank shrinks to nothing (Qwen 5/5 seeds, OLMo 3/5), because the
+  loss leaves the magnitude of the beta arrows free; fixing the
+  magnitudes (vnkn) removes the gain, fixing the data (locatum pairs)
+  removes the collapse and keeps the gain at a 2-point accuracy cost on
+  noisy features and none on clean ones.
+- The old VN head (87-89% at wave 1) failed for a different reason, the
+  linear input projection; the nonlinear lifts fixed that, and the
+  wave-4 architecture is the right form of the VN idea.
+- Nothing left in flight. All waves (1, 2, 3, 4, 4b, 4c) complete and
+  logged; the report comes next.
+
+### Wave 4d (written 2026-11-08): one fixed protocol, paired comparison of the heads on noisy features
+
+The user asked for a single protocol in which every head sees the same
+test items, the same training pairs and the same seed list, compared
+paired rather than by mean +- std alone. Pieces:
+
+- `train_head.py --dump <prefix>` now also stores `correct` (per test
+  item), `in_range` and `scene` in each `<prefix>_<split>_<head>_<tag>_<seed>.npz`
+  (backup of the previous version in the scratchpad, `train_head.dump.bak.py`).
+- `paired_compare.py`: for every head against a baseline, the per-seed
+  paired difference in acc and acc_out (mean, sd, paired t-test over
+  seeds; scipy if present, incomplete-beta fallback otherwise) and an
+  item-level paired bootstrap within each seed (10 000 resamples of the
+  test items, win rate of head over baseline, ties count half; >= 0.95
+  or <= 0.05 = reliable). With `--out <job output>` it also runs the
+  seed-level paired test on eq_dev and eq_err90, which need the pair
+  structure and are read from the printed table. Tested on synthetic
+  dumps (a +2-point effect is detected at 3 seeds, p = 0.025 and win
+  rate 1.000; a +0.1-point effect is not, p = 0.18, win rates 0.85 /
+  0.50 / 0.86).
+- `run_paired.sh olmo` (3 h): joint relatum + locatum orbit
+  (`forest_c_orbit_rl.jsonl`, 7216 items, xscenes split 4295 / 1452 test,
+  425 out of range), pairs from the training scenes with dbe != 0 on the
+  locatum pairs, seeds 0-4 for every head (the split and the pairs are
+  deterministic, `torch.manual_seed(seed)` fixes the initialisation, so
+  seed s is the same data everywhere), heads mlp:out, decomp, decompk,
+  vnmix, vntrust, vnk (all :readout). Block 1 last-token features
+  (`olmo_num_orbit_rl_feats.npy`, built by vnk4); block 2 the same on
+  the number-token features as the clean control. Paired tests against
+  mlp:out and against decomp:readout after each block. No new
+  "beta-trust" head was added; vntrust (trust weights on both banks,
+  no mixing) is the trust-only ablation already in the code.
+
+Pre-registered expectations from wave 4c part 3 (3 seeds): on the last
+token decomp beats mlp by about 4.4 points and vnk by about 2.2 points
+in accuracy; vnk beats everyone on eq_dev (6.8 vs 9.6 vs 13.2 deg). The
+paired test decides whether the 2.2-point decomp-over-vnk gap and the
+2.8-deg vnk-over-decomp equivariance gap are reliable at five seeds.
+
+### Wave 4d results: the fixed-protocol paired comparison on OLMo-2 (2026-11-08, job 65701326 `run_paired.sh olmo`, about 1 h; local copy `results/paired_65701326_olmo.out`; per-item dumps in `~/cse595/dumps/paired_olmo_*`)
+
+Protocol as planned: joint relatum + locatum orbit, xscenes split (1452
+test items, 425 out of range, 4716 pairs), seeds 0-4 shared by every
+head, K = 8, 2000 steps. Paired t-test over the five seed differences;
+item-level paired bootstrap (10 000 resamples) within each seed, win
+rate of head over baseline, reliable at >= 0.95 or <= 0.05. The number
+token block is the clean-feature control under the same protocol.
+
+Last token (noisy features), five seeds, mean +- std:
+
+| head | acc | acc_out | eq_dev (deg) | eq_err90 | d acc vs mlp (p) | d acc vs decomp (p) | boot wins vs decomp (5 seeds) |
+|---|---|---|---|---|---|---|---|
+| mlp:out | 90.22 +- 1.02 | 89.88 +- 0.71 | 13.06 +- 0.99 | 0.144 +- 0.015 | - | -4.04 (<0.001) | 0/5 |
+| decomp | 94.26 +- 0.40 | 93.93 +- 1.19 | 9.50 +- 0.45 | 0.089 +- 0.006 | +4.04 +- 0.94 (<0.001) | - | - |
+| decompk | 94.20 +- 0.69 | 93.65 +- 1.10 | 8.82 +- 0.52 | 0.085 +- 0.007 | +3.98 +- 1.31 (0.002) | -0.06 +- 0.61 (0.85) | 0.31 0.16 0.88 0.23 0.79 |
+| vnmix | 92.62 +- 0.57 | 92.00 +- 1.23 | 6.94 +- 0.55 | 0.093 +- 0.008 | +2.40 +- 1.24 (0.012) | -1.64 +- 0.85 (0.013) | 0.00 0.05 0.12 0.08 0.00 |
+| vntrust | 94.93 +- 0.53 | 94.16 +- 0.61 | 8.56 +- 0.47 | 0.079 +- 0.009 | +4.71 +- 0.97 (<0.001) | +0.67 +- 0.63 (0.075) | 0.56 0.94 0.98 0.99 0.45 |
+| vnk | 92.07 +- 0.74 | 92.56 +- 1.46 | 6.78 +- 0.42 | 0.097 +- 0.003 | +1.85 +- 1.52 (0.053) | -2.19 +- 1.01 (0.008) | 0.00 0.15 0.00 0.00 0.00 |
+
+Equivariance, last token, paired against decomp: eq_dev vnk -2.72 +- 0.83
+(p 0.002), vnmix -2.56 (0.001), vntrust -0.94 (0.028), decompk -0.68
+(0.059). eq_err90: no head differs from decomp (vntrust -0.011, p 0.086;
+vnk +0.007, p 0.080). Against mlp every head is reliably better on acc,
+eq_dev and eq_err90, except vnk on overall acc (+1.85, p 0.053, bootstrap
+reliable on 3 of 5 seeds; its acc_out gain +2.68 is reliable, p 0.016).
+
+Number token (clean control), five seeds:
+
+| head | acc | acc_out | eq_dev (deg) | eq_err90 | d acc vs mlp (p) | d acc vs decomp (p) |
+|---|---|---|---|---|---|---|
+| mlp:out | 97.45 +- 0.35 | 97.88 +- 0.69 | 4.92 +- 0.29 | 0.040 +- 0.006 | - | -2.45 (<0.001) |
+| decomp | 99.90 +- 0.08 | 99.95 +- 0.11 | 1.60 +- 0.12 | 0.002 +- 0.002 | +2.45 +- 0.37 (<0.001) | - |
+| decompk | 99.86 +- 0.10 | 100.00 +- 0.00 | 1.50 +- 0.12 | 0.003 +- 0.002 | +2.41 (<0.001) | -0.04 (0.31) |
+| vnmix | 99.86 +- 0.15 | 99.86 +- 0.21 | 1.00 +- 0.37 | 0.002 +- 0.002 | +2.41 (<0.001) | -0.04 (0.37) |
+| vntrust | 99.86 +- 0.07 | 99.95 +- 0.11 | 1.60 +- 0.07 | 0.003 +- 0.002 | +2.41 (<0.001) | -0.04 (0.31) |
+| vnk | 99.94 +- 0.06 | 100.00 +- 0.00 | 0.92 +- 0.04 | 0.001 +- 0.001 | +2.49 +- 0.33 (<0.001) | +0.04 (0.50) |
+
+Equivariance, number token, paired against decomp: eq_dev vnk -0.68 +- 0.13
+(p < 0.001), vnmix -0.60 (0.006), decompk -0.10, vntrust 0.00; eq_err90
+all within 0.001 of each other (p 0.19-0.59). Bootstrap win rates vs
+decomp are 0.16-0.97 on single seeds, 0.50 wherever both heads are
+perfect out of range: no accuracy difference between any readout head
+on clean features.
+
+What is now claimable, with the paired evidence behind each claim.
+
+1. decomp with the readout loss beats the MLP with the answer-level loss
+   on both feature sets, in accuracy (+4.0 noisy, +2.5 clean, p < 0.001,
+   bootstrap 1.000 on every seed), out-of-range accuracy (p 0.005 /
+   0.002), eq_dev (p < 0.001) and eq_err90 (p 0.003 / < 0.001). This is
+   the central result of the head study and it is solid.
+2. vnk is reliably more equivariant than decomp in arrow deviation on
+   both feature sets (-2.7 deg noisy, -0.7 deg clean, p <= 0.002), and the
+   lower deviation does not translate into fewer bin flips: eq_err90 is
+   tied with decomp on both feature sets. The gain is in the continuous
+   quantity, not in the discrete one that FoREST scores.
+3. On noisy features vnk is reliably less accurate than decomp (-2.2
+   points, p 0.008, bootstrap win rate <= 0.15 on every seed), and its
+   advantage over the MLP is not reliable at five seeds (p 0.053). On
+   clean features it is tied with decomp (+0.04, p 0.50). So the honest
+   claim from wave 4b stands and is now paired: VN mixing matches the
+   best single readout on clean features, does not beat it, and costs
+   accuracy on noisy features; what it buys is arrow-level equivariance.
+4. vntrust (trust weights without mixing) is the best head on noisy
+   features in every column (94.93, acc_out 94.16 with the smallest
+   spread, eq_err90 0.079), but its edge over decomp is not reliable at
+   five seeds (+0.67, p 0.075; bootstrap >= 0.94 on 3 of 5 seeds). With
+   relatum-only pairs it was identical to decompk, so the trust weights
+   only find a signal when the beta arrows get a rotating target. A
+   candidate, not a claim: it would need more seeds or a second model.
+5. decompk = decomp everywhere (p 0.85 / 0.31): K lifted arrows with a
+   plain average add nothing over one readout per angle.
+
+Head for the report, unchanged and now with paired statistics: decomp
+with the readout-level consistency loss. vnk goes in the analysis as the
+more-equivariant variant (claims 2-3 and the collapse story of wave 4c);
+vntrust as a footnote-level observation (claim 4). Nothing in flight.
+
+### Wave 4e (written 2026-11-08): three follow-ups to the paired comparison
+
+The user asked for (1) paired tests against the MLP, (2) deviation
+percentiles per head, (3) vntrust with 15 seeds.
+
+1. Already in the wave-4d output: the first paired table after each
+   block uses mlp:out as the baseline (the "d acc vs mlp (p)" column of
+   the wave-4d tables above). No run needed.
+2. `dev_percentiles.py`: rebuilds the same-scene test pairs from the
+   per-item dumps (scene, theta, beta, pred_deg, exactly as
+   `head_equivariance` / `make_pairs` do) and reports per head, pooled
+   over seeds: mean (check against the printed eq_dev), median, p90,
+   p99, share of pairs with deviation > 45 deg, and for the 90-degree
+   pairs the bin-flip rate split by whether the deviation is above 45
+   deg plus the share of all flips that come from such pairs. Tested on
+   synthetic dumps (exact predictions give 0; N(0, 10) noise on every
+   prediction gives the expected |N(0, 14.1)| distribution).
+3. `run_vt15.sh olmo` (3 h): percentiles for all six wave-4d heads on
+   both feature sets; then decomp vs vntrust with 15 shared seeds on
+   the last token and on the number token (paired t-test + item
+   bootstrap, baseline decomp), with percentiles for those runs too.
+   Decision rule fixed in advance: vntrust over decomp is a claim if
+   the 15-seed paired p is below 0.05 and the bootstrap win rate is at
+   or above 0.95 on a clear majority of seeds; otherwise one sentence
+   in future work.
+
+### Wave 4e results: deviation percentiles and vntrust at 15 seeds (2026-11-08, job 65704399 `run_vt15.sh olmo`; local copy `results/vt15_65704399_olmo.out`)
+
+Deviation distribution over the same-scene test pairs (9980 pairs per
+seed, 4716 of them with a 90-degree expected shift), five wave-4d seeds
+pooled, OLMo last token. The mean column reproduces the printed eq_dev.
+
+| head | mean | median | p90 | p99 | pairs > 45 deg | flip rate (90-pairs) | flip rate, dev <= 45 | share of flips from dev > 45 |
+|---|---|---|---|---|---|---|---|---|
+| mlp:out | 13.06 | 10.22 | 27.61 | 50.83 | 1.78% | 0.144 | 0.133 | 9.3% |
+| decomp | 9.48 | 7.64 | 19.91 | 35.66 | 0.23% | 0.089 | 0.088 | 2.1% |
+| decompk | 8.82 | 7.11 | 18.44 | 33.12 | 0.18% | 0.086 | 0.085 | 0.9% |
+| vntrust | 8.57 | 6.89 | 17.93 | 32.83 | 0.13% | 0.078 | 0.077 | 1.5% |
+| vnmix | 6.96 | 5.39 | 14.77 | 28.49 | 0.11% | 0.093 | 0.092 | 1.0% |
+| vnk | 6.80 | 5.25 | 14.41 | 28.45 | 0.10% | 0.097 | 0.096 | 0.6% |
+
+Number token: medians 0.73-1.29 deg (mlp 3.99), p90 1.96-3.40 (mlp
+10.31), no pair above 45 deg for any head, flip rates 0.001-0.003 (mlp
+0.040), i.e. at the floor.
+
+Why the lower deviation of vnk does not reduce bin flips. vnk's whole
+distribution is tighter than decomp's (median 5.3 vs 7.6, p90 14.4 vs
+19.9, p99 28 vs 36), not just its mean. But 98-99% of the bin flips of
+every readout head occur on pairs whose deviation is below 45 deg, i.e.
+on pairs where the two predictions straddle a bin boundary by a few
+degrees. A flip therefore needs two things: an inconsistency (the
+deviation) and a prediction close to a boundary (placement). For a
+prediction placed uniformly at random the flip probability would be
+dev / 90: decomp would flip 0.105 and does 0.089; vnk would flip 0.076
+and does 0.097. So decomp's predictions sit further from the boundaries
+than chance and vnk's sit closer: vnk's beta readout is less accurate
+(beta_mae 7.1 vs 4.2) and its pooled arrow is more often near a bin
+edge, which cancels the consistency gain. The VN mixing improves
+consistency and worsens placement; eq_err90 sees the product. On clean
+features both terms are at the floor and there is nothing to separate.
+
+vntrust vs decomp at 15 shared seeds, paired (same protocol as wave 4d):
+
+| features | head | acc | acc_out | eq_dev | eq_err90 | d acc (p) | bootstrap >= 0.95 | d eq_dev (p) | d eq_err90 (p) |
+|---|---|---|---|---|---|---|---|---|---|
+| last token | decomp | 94.01 +- 0.56 | 93.90 +- 1.16 | 9.58 +- 0.33 | 0.092 +- 0.008 | | | | |
+| last token | vntrust | 94.63 +- 0.82 | 94.38 +- 1.08 | 8.73 +- 0.52 | 0.082 +- 0.010 | +0.62 +- 0.90 (0.018) | 6 / 15 seeds | -0.85 +- 0.58 (<0.001) | -0.010 +- 0.013 (0.012) |
+| number token | decomp | 99.82 +- 0.11 | 99.98 +- 0.06 | 1.59 +- 0.13 | 0.003 +- 0.002 | | | | |
+| number token | vntrust | 99.85 +- 0.10 | 99.92 +- 0.15 | 1.57 +- 0.10 | 0.003 +- 0.002 | +0.03 +- 0.13 (0.34) | 3 / 15 | -0.02 (0.55) | -0.001 (0.28) |
+
+Verdict under the rule fixed in advance (p < 0.05 and bootstrap win
+rate >= 0.95 on a clear majority of seeds). The accuracy edge on the
+last token passes the seed test (p 0.018) and fails the per-seed
+bootstrap: reliable on 6 of 15 seeds, below 0.5 on 6 others, and the
+out-of-range edge is not significant (p 0.27). On the number token
+there is nothing (p 0.34). So vntrust is not a claim; it is one
+sentence in future work: trust weights without mixing gave a small,
+seed-inconsistent accuracy gain (+0.6, p 0.018) and a reliable
+equivariance gain (-0.85 deg, eq_err90 -0.010, p 0.012) on noisy
+features with joint pairs, and nothing on clean features. The percentile
+table shows the same picture: vntrust has decomp's placement (flip rate
+given small deviation 0.077 vs 0.088) with a slightly tighter deviation
+distribution.
+
+Status after wave 4e: every question raised in waves 4-4e is answered
+and logged; nothing in flight; head for the report decomp with the
+readout loss, vnk as the more-equivariant variant with the collapse
+story and the consistency-vs-placement explanation, vntrust in future
+work. The report is next.
+
+### Jobs in flight 2026-11-07 (after cancelling duplicate scenes jobs 65603119, 65603168)
+
+| job | script | output | status |
+|---|---|---|---|
+| 65601502 | `run_numfeats.sh` | `numfeats_65601502.out` | done |
+| 65601503 | `run_head_numfeats.sh` | `headnum_65601503.out` | done |
+| 65603097 | `run_head_scenes.sh` (--time 4h) | `headscenes_65603097.out` | done |
+| 65603120 | `run_head_theta.sh` | `headtheta_65603120.out` | done |
+| 65603211 | `run_olmo.sh` | `olmo_65603211.out` | FAILED: home quota (73/80 GiB; OLMo needs ~15 GB); head job dropped |
+| 65604236 | `run_rich.sh` (Qwen2.5 + Qwen3 only) | `rich_65604236.out` | done |
+| 65604242 | `run_head_rich.sh` (afterok 65604236) | `headrich_65604242.out` | done, logged above |
+| 65618709 | `run_head_digits.sh` | `headdigits_65618709.out` | done, logged |
+| 65618726 / 65618727 | `run_olmo.sh` -> `run_head_olmo.sh` (Qwen2.5 weights deleted first; home at 60/80 GiB) | `olmo_65618726.out` (done), `headolmo_65618727.out` (done, logged above) | OLMo pair: one-word preds + numfeats + richfeats + all heads |
+| 65619637 | `run_final.sh qwen` | `final_65619637.out` | done, logged above (1 h 20 min) |
+| 65619639 | `run_final.sh qwen3` | `final_65619639.out` | done, logged above |
+| 65619640 | `run_final.sh olmo` (afterok 65618727) | `final_65619640.out` | done, logged above |
+| 65626033 | `run_canon.sh` | `canon_65626033.out` | done, logged above: Levers 1 (eq=readout) and 2 (--canon) on the xscenes split, qwen num/last token, olmo num token, qwen rich decomp1/vnprod |
+| 65636887 | `run_feats2.sh olmo` | `feats2_65636887.out` | done, logged above |
+| 65636888 | `run_reach.sh qwen` | `reach_65636888.out` | done, logged above |
+| 65636889 | `run_eff.sh qwen` | `eff_65636889.out` | done, logged above |
+| 65636890 | `run_reach.sh olmo` | `reach_65636890.out` | done, logged above |
+| 65636891 | `run_beta.sh olmo` (afterok 65636887) | `beta_65636891.out` | done, logged above |
+| 65636892 | `run_patch.sh olmo` (afterok 65636887) | `patch_65636892.out` | done, logged above |
+| 65645441 | `run_compose.sh olmo` | `compose_65645441.out` | done, logged above (wave 3, item 2) |
+| 65645442 | `run_lora.sh olmo` | `lora_65645442.out` | FAILED at import: `equivariance.py` was never uploaded to the cluster; resubmit after scp |
+| 65647039 | `run_lora.sh olmo` (after scp of equivariance.py) | `lora_65647039.out` | done, logged above (wave 3, item 5): sup 79.6 / 0.290 -> sup+cons 92.2 / 0.126 |
+| 65654283 | `run_vnk.sh qwen` | `vnk_65654283.out` | done, logged above (wave 4, part 1): vnk:readout 97.9 / 97.2 / 0.019 best head; decompk no better than decomp; hard case and K = 32 not robust |
+| 65654284 | `run_vnk.sh olmo` | `vnk_65654284.out` | done, logged above (wave 4, part 2): vnk:readout 99.9 / 100.0 / 0.001 best head at final layer and with 5 layers; 5 layers help mlp only; hard case and K = 32 as on Qwen |
+| 65666493 | `run_vnk2.sh qwen` | `vnk2_65666493.out` | done, logged above (wave 4b, part 1): 5 seeds, last token, ablation; vnk = decomp in accuracy, more equivariant; gain from mixing, trust stabilises; vnk:readout collapses (beta bank) on the last token |
+| 65666494 | `run_vnk2.sh olmo` | `vnk2_65666494.out` | TIME LIMIT (2.5 h) after the number-token block; that block logged above (wave 4b, part 2); last-token blocks moved into `run_vnk3.sh olmo` |
+| (4c) | `run_vnk3.sh qwen` | `vnk3_<id>.out` | done, logged above (wave 4c, part 1): vnlin still collapses, vnkn never collapses but loses the equivariance gain (= decomp) |
+| 65699080 / 65699081 | `run_vnk3.sh olmo`, `run_vnk4.sh olmo` | `vnk3_65699080.out`, `vnk4_65699081.out` | COMPLETED (52 min / 25 min), logged above (wave 4c parts 2 and 3): collapse replicates on OLMo last token (vnk 3/5 seeds); locatum pairs stop the collapse on every head and keep the equivariance gain (vnk 6.8 vs decomp 9.6 deg) at a 2-point accuracy cost on noisy features |
+| 65701326 | `run_paired.sh olmo` | `paired_65701326.out`, `paired_olmo_lt.txt`, `paired_olmo_num.txt`, `dumps/paired_olmo_*` | COMPLETED, logged above (wave 4d): decomp > mlp reliable on both feature sets; vnk more equivariant (eq_dev) but 2.2 points less accurate on the last token (p 0.008), tied on number tokens; eq_err90 tied with decomp for every head; vntrust best on noisy features but p 0.075 |
+| 65704399 | `run_vt15.sh olmo` | `vt15_65704399.out`, `vt15_olmo_lt.txt`, `vt15_olmo_num.txt`, `dumps/vt15_olmo_*` | COMPLETED, logged above (wave 4e): 98-99% of bin flips come from pairs with deviation < 45 deg (placement, not consistency); vntrust +0.62 over decomp at 15 seeds (p 0.018) but bootstrap-reliable on only 6/15 seeds and nothing on clean features: future work, not a claim |
+
+Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
+models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
+
+Zero-shot rule run 65599285 done and logged above. Third model family
+(Llama-3.1-8B if HF token present on the cluster, else OLMo-2-7B-Instruct)
+not started; 5-seed final table waits for the number-token results.
+
+## 9. Related work found 2026-11-04 (to read and add to references.bib)
+
+No prior work found that (a) states FoR orientation as a continuous angle
+in text or (b) trains an equivariant head on frozen LLM features.
+Closest:
+- Visuospatial perspective taking in multimodal LMs (arXiv 2603.23510):
+  rotates the viewer continuously around a figure, finds "M-shaped"
+  accuracy (good at shared/opposite viewpoints, collapse in between).
+  Vision-only; predicts what our extrapolation split should show. Cite.
+- SiT-Bench, "Can LLMs See Without Pixels?" (ACL Findings 2026,
+  https://aclanthology.org/2026.findings-acl.90/): text-only, coordinate-aware
+  descriptions, no FoR isolation. Cite as text-only spatial benchmark.
+- MentalMap, "Do LLMs Build World Models From Text?" (arXiv 2605.28277):
+  text-only viewpoint reasoning, multilingual, no continuous angle. Cite.
+- QSTRBench (arXiv 2605.18380): qualitative spatial/temporal calculi. Optional.
+- FoR-SALE (arXiv 2509.23452): FoR correction for text-to-image. Optional.
+Already in references.bib: FoREST, COMFORT, SAGE, Uscidda et al., Yang et al.
+viewpoint rotation, Vector Neurons, Lie Neurons.
+
+### Equivariance error, zero-shot (2026-11-06, `equivariance.py` on `forest_c_orbit.jsonl` + `qwen_orbit.jsonl`)
+
+Pairs from the same scene whose relatum turn is a multiple of 90 degrees
+(5,850 pairs). Error = fraction where pred(y) != rotate(pred(x)).
+
+| predictor | equivariance error |
+|---|---|
+| gold labels (self-check) | 0.000 |
+| ignore-orientation baseline (camera answer) | 1.000 |
+| Qwen2.5-7B zero-shot | 0.823 |
+| expected for a left/right coin flip | 0.833 |
+
+The coin-flip reference: of the 12 valid pairs per full orbit, 8 have a
+90/270 turn (rotated bin is front/back, which the model never says, so
+always inconsistent) and 4 have a 180 turn (consistent half the time).
+Qwen matches that reference, i.e. its answers carry no rotation structure.
+
+### Why left/right only? (2026-11-06, `analyze_preds.py` on the 2000-item zero-shot run)
+
+P(answer = left) in 30-degree slices: by beta ranges 0.06-0.72, by theta
+0.05-0.83, by beta_rel only 0.29-0.62 (nearly flat). The model reads both
+numbers (roughly "left" when a number is in ~120-270, "right" near 0/360,
+effects additive) but is almost insensitive to their difference, which is
+the only quantity that determines the answer. Reads the digits, cannot
+subtract, and never uses front/back. Report as a 3-curve figure.
+Implication for A4: both angles are encoded in the hidden state, so a
+trained readout has the information it needs.
+
+### Head training, round 1 (2026-11-06, `train_head.py`, `head_65571217.out`)
+
+Frozen Qwen2.5-7B last-token features (2000 x 3584), standardised with
+train stats, cosine loss on the unit arrow, 2000 steps, Adam 1e-3, batch 128,
+width 64 for both heads, 3 seeds. Mean over seeds; MAE in degrees.
+
+| split | MLP MAE | MLP bin acc | VN MAE | VN bin acc | n test |
+|---|---|---|---|---|---|
+| random (80/20) | 12.8 | 87.7 | 18.3 | 81.7 | 400 |
+| extrap (theta >= 270 held out) | ~58 | ~51 | 55.4 | 52.4 | 518 |
+| objects (horse, bicycle held out) | 16.4 | 81.0 | 22.8 | 74.5 | 459 |
+
+Reading: both heads far above the zero-shot LLM (21.5) -> the answer is
+linearly-ish recoverable from hidden states the model cannot verbalise.
+VN head is 5-6 points behind the MLP on random/objects and equal on
+extrap: the equivariant trunk's symmetry does not transfer because the
+text->vector projection is unconstrained. Next: equivariance loss on the
+projected features using orbit pairs (`qwen_orbit_feats.npy`), then rerun.
+
+### Head training, round 2: orbit augmentation + consistency losses (2026-11-06, `head_65581926.out`)
+
+Train on the orbit set (500 scenes x 8 turns, 3900 items), test on the
+base seed-0 set (no scene overlap). eq=out: cosine consistency between the
+output arrow of y and the rotated arrow of x for same-scene pairs; eq=feat:
+MSE between VN projected vectors of y and rotated vectors of x (VN only).
+eq_weight 1.0, 2000 steps, 3 seeds, means:
+
+| split | mlp:none | mlp:out | vn:none | vn:out | vn:feat |
+|---|---|---|---|---|---|
+| random acc / MAE | 90.4 / 9.8 | 91.6 / 8.9 | 85.3 / 14.2 | 88.3 / 12.2 | 84.2 / 15.4 |
+| extrap acc / MAE | 57.3 / 52.1 | 55.7 / 54.1 | 52.2 / 52.8 | 51.9 / 56.2 | 58.9 / 41.4 |
+| objects acc / MAE | 86.2 / 13.8 | 87.4 / 12.8 | 81.0 / 17.3 | 83.7 / 16.1 | 78.6 / 21.3 |
+
+Findings: (1) orbit augmentation alone lifts every head (MLP random
+87.7 -> 90.4, extrap 51 -> 57 vs round 1). (2) Only vn:feat moves
+extrapolation MAE: 41.4 vs 52-56, seeds 40.1-42.6 vs 48-59 for the rest.
+Output-level consistency (A3 analogue) does nothing for extrapolation.
+(3) Partial: extrap bin accuracy within seed noise; vn:feat is worst on
+random/objects (capacity cost). Next: eq_weight sweep {0.1, 1, 10}, 5 seeds
+on extrap, 5000 steps for VN configs.
+
+### Head training, round 3: weight sweep, 5 seeds, longer training (2026-11-06, `head3_65582876.out`)
+
+Extrapolation split (train theta < 270 on orbit set, test theta >= 270 on base set), means:
+
+| config | seeds | MAE | bin acc | per-seed MAE range |
+|---|---|---|---|---|
+| mlp:none | 5 | 51.0 | 57.7 | 45.9 - 58.6 |
+| vn:feat, w=0.1 | 5 | 48.4 | 54.8 | 45.8 - 53.8 |
+| vn:feat, w=1 (round 2) | 3 | 41.4 | 58.9 | 40.1 - 42.6 |
+| vn:feat, w=10 | 5 | 42.9 | 57.7 | 38.6 - 46.3 |
+| vn:none, 5000 steps | 3 | 51.2 | 54.2 | 47.7 - 56.2 |
+| vn:feat, w=1, 5000 steps | 3 | 43.1 | 58.0 | 40.6 - 45.5 |
+
+Random split, 5000 steps: vn:none 10.8 / 89.2 (MLP 2000 steps: 9.8 / 90.4),
+vn:feat 13.7 / 86.2.
+
+Findings: (1) dose-response: w=0.1 barely helps, w=1 and w=10 both give
+~8-10 degrees lower extrapolation MAE than the MLP; effect saturates.
+(2) Robust across 5 seeds (rough t ~ 3 for w=10 vs MLP). (3) Bin accuracy
+does not move: the loss shrinks the size of errors, not their count.
+Diagnose with an error histogram (fraction of errors > 90 deg). (4) The VN
+head's gap to the MLP on the random split was under-training: at 5000
+steps vn:none matches the MLP.
+
+### Head training, round 4: spanning consistency pairs (2026-11-06, `head4_65585230.out`)
+
+`--span`: consistency pairs drawn from the whole orbit file (features only,
+labels never used); the label loss still sees only theta < 270. Adds 5,775
+pairs that cross the 270 boundary to the 7,200 within-train pairs.
+Extrapolation split, 5 seeds, means:
+
+| config | MAE | bin acc | per-seed acc |
+|---|---|---|---|
+| mlp:none (round 3) | 51.0 | 57.7 | 53-61 |
+| vn:feat (round 3) | 42.9 | 57.7 | 54-64 |
+| vn:feat+span, w=1 | 19.9 | 80.6 | 79-83 |
+| vn:out+span, w=1 | 14.8 | 85.0 | 78-88 |
+| mlp:out+span, w=1 | 9.4 | 91.4 | 90-93 |
+| vn:feat+span, w=10 | 25.9 | 73.2 | 54-81 (one seed diverged) |
+
+Findings: (1) unlabeled rotated copies spanning the unseen range + a
+consistency loss restore in-distribution accuracy (91.4 vs 90.4 random
+split). (2) Architecture does not matter here: plain MLP + output-level
+consistency is best; the equivariant head and feature-level loss are
+slightly worse and less stable. (3) Semi-supervised caveat: test-range
+features (not labels, not test items) are seen in training. Strict setting
+numbers (round 3) stay in the table. (4) Implication for A3: consistency
+on outputs over orbit pairs is the right lever; architecture-level
+equivariance only helps when no unlabeled data exists (round 3, ~10 deg).
+
+### Qwen3-8B, first attempts (2026-11-06, `qwen3_65583890.out`, `qwen3_65584900.out`)
+
+- One-word prompt, 8 tokens, thinking off: 97.5% unparsed. Qwen3 ignores
+  the one-word instruction and starts a prose explanation ("To determine
+  whether the ball is to the ..."). Not a valid accuracy number.
+- Free-form, 256 tokens, last-word parse: 27.4 (base) / 27.1 (orbit), but
+  every inspected answer is truncated mid-reasoning, so the parsed word is
+  not a conclusion. NOT a valid number; do not report.
+- Raw texts show Qwen3 reasoning correctly in places (item 1: computes
+  355-25=330, states the bin map correctly, heading to "right" = gold) and
+  making the FoR error in others (item 2: treats the camera-frame bearing
+  as if already in the horse's frame). Quotable examples for the report.
+- Features from both runs are valid (last prompt token, before generation):
+  `qwen3_relatum_2000_feats.npy` (2000 x 4096), `qwen3_orbit_feats.npy`.
+- Next: `--cot --parse tag --max-new-tokens 1024` on the base set; answers
+  without a final "Answer: <word>" line count as unparsed.
+
+### Replication on Qwen3-8B features (2026-11-06, `headq3_65592790.out`; features 2000/3900 x 4096)
+
+Same protocol as rounds 2 and 4, 2000 steps. Means (bin acc / MAE):
+
+| split | mlp:none | vn:none | vn:feat | mlp:out+span | vn:out+span | vn:feat+span |
+|---|---|---|---|---|---|---|
+| random | 85.7 / 13.4 | 75.1 / 22.9 | 71.2 / 27.6 | - | - | - |
+| extrap | 48.4 / 61.2 | 45.0 / 58.1 | 44.9 / 56.8 | 83.0 / 14.6 | 71.6 / 24.6 | 61.1 / 39.2 |
+| objects | 80.7 / 18.6 | 67.1 / 31.4 | 56.9 / 44.1 | - | - | - |
+
+Replicates on a second model: (1) heads far above zero-shot; (2) strict
+extrapolation near chance for all heads; (3) unlabeled spanning pairs +
+output consistency restore most of in-distribution accuracy (83.0 vs 85.7);
+(4) the MLP beats both VN variants everywhere. The small strict-setting MAE
+edge of vn:feat seen on Qwen2.5 (10 deg) shrinks to ~4 deg here and bin
+accuracy is unchanged. Conclusion to write: symmetry is best injected via
+orbit data + a consistency loss, not via an equivariant architecture; the
+feature-level equivariance loss is a negative result. (VN rows are at
+2000 steps; Qwen2.5 round 3 showed VN needs ~5000 steps to match the MLP in
+distribution. Rerun VN at 5000 steps before finalising the table.)
+
+### Qwen3-8B chain-of-thought (2026-11-06)
+
+46.8 overall, every answer carries the tag. Confusion is asymmetric: gold
+left 456/491 correct, right 308/513, back 162/507, front 10/489. "front"
+is almost never produced; front and back items go to "left" (284, 277).
+Item 0 raw text: computes 126-305 = -179 -> 181 correctly, then writes
+"181 is slightly to the left of directly behind" and answers left instead
+of back. The arithmetic is right; the mapping from angle to bin is wrong,
+and the prompt never states the bin ranges. The `bins` prompt variant
+(explicit ranges) is therefore the next baseline, and a regex check of
+whether the correct beta_rel appears in the raw text separates arithmetic
+accuracy from mapping accuracy (A2-style decomposition on A4 data).
+
+### Qwen3 chain-of-thought: arithmetic vs mapping (2026-11-06, `analyze_cot.py` on `qwen3_cot_relatum_2000.jsonl`)
+
+"Arithmetic ok" = the correct beta_rel (or beta_rel - 360) appears as a
+number in the raw reasoning.
+
+| | answer ok | answer wrong |
+|---|---|---|
+| arithmetic ok | 880 (44.0%) | 835 (41.8%) |
+| arithmetic wrong | 56 (2.8%) | 229 (11.4%) |
+
+85.8% of answers contain the correct relative bearing; only 46.8% end in
+the correct word. The dominant failure (41.8% of all items) is mapping a
+correct angle to the wrong bin, consistent with the asymmetric confusion
+(front/back -> "left"). The perspective conversion itself succeeds far
+more often than FoREST's discrete results would suggest for an 8B model;
+the bin vocabulary is the weak link. Confirmed by the `--bins` run below.
+
+### Qwen3 chain-of-thought + explicit bin ranges (2026-11-06, `qwen3cotbins_65596609.out`)
+
+Same prompt plus one sentence stating the four ranges (front 315-45,
+left 45-135, back 135-225, right 225-315). Overall 72.2 (from 46.8);
+shift 68.5, no-shift 84.5; unparsed 0.2% (5 items).
+
+| gold \ pred | left | right | front | back | none |
+|---|---|---|---|---|---|
+| left | 386 | 28 | 52 | 25 | 0 |
+| right | 46 | 360 | 32 | 72 | 3 |
+| front | 99 | 32 | 312 | 45 | 1 |
+| back | 57 | 39 | 23 | 387 | 1 |
+
+"front" is now produced (312/489 correct, from 10/489): the missing bin
+word was a vocabulary/mapping problem, not a reasoning one. The remaining
+gap to the 85.8% arithmetic ceiling (13.6 points) is mostly front -> left
+(99) and right -> back (72), i.e. boundary and sign errors in the mapping
+step that the ranges alone do not fix. The no-shift/shift gap (84.5 vs
+68.5) reappears here: with the mapping mostly repaired, the perspective
+shift becomes the visible error source again, as in FoREST.
+
+### Qwen3 numeric answer, binned in code (2026-11-06, `qwen3num_65599284.out`)
+
+Question reworded to "at what bearing in degrees is the box from the
+truck?", answer tag `Answer: <number>`, bin assigned by the generator's
+rule in code, so no word-mapping step. Accuracy 67.5 (shift 60.8,
+no-shift 89.7), below the 72.2 of CoT + ranges. Angular error of the
+model's own number: mean 39.5, median 0.0, 61.3% within 10 deg. Median 0
+means the subtraction, when done, is exact; the mean is carried by a
+minority of large, whole-frame errors (candidates: answering beta in the
+camera frame, sign flip theta - beta, wrap error). The 85.8% "arithmetic
+ok" from `analyze_cot.py` was therefore an overestimate: the correct
+number appearing somewhere in the trace is not the number the model
+commits to.
+
+Error classes from `analyze_numeric.py` (tolerance 10 deg; first match
+wins; the first version of the script had no `add` class, so its 9.1%
+"other" is mostly `add`, see item 0: 305 + 126 = 431 -> 71):
+
+| class | all | shift | no-shift | what the model did |
+|---|---|---|---|---|
+| exact | 61.2 | 58.7 | 69.5 | subtracted correctly |
+| camera | 25.8 | 28.4 | 17.4 | reported beta unchanged (ignored the facing) |
+| other (mostly add) | 9.1 | 9.1 | 9.0 | added theta + beta |
+| neg/off180 | 1.9 | 2.1 | 1.5 | 180-degree camera-position confusion |
+| sign | 1.3 | 1.2 | 1.7 | theta - beta |
+| theta | 0.6 | 0.5 | 0.6 | reported the facing |
+
+Reading: the arithmetic is exact when performed; the failure is the
+choice of operation. One item in four never applies the facing (item 5
+even computes 563 mod 360 = 203, discards it, and answers the raw 263);
+one in eleven adds. The model knows the arithmetic and not the geometry
+of "from X's own point of view". This is FoREST's FoR failure measured
+as an operation choice on continuous angles. The `--rule` run (one
+sentence stating the operation) tests whether it is a missing fact or a
+missing ability: see next section.
+
+### Qwen3 numeric + operation hint (2026-11-07, `qwen3numrule_65599285.out`)
+
+Context gains one sentence: "in the first object's own frame, the bearing
+is its camera-frame bearing minus the direction it faces; if negative add
+360, if 360 or more subtract 360." Accuracy 87.7 (shift 84.5, no-shift
+98.1), unparsed 0. Angular error mean 14.7, median 0.0, 85.0% within
+10 deg. Error classes (`analyze_numeric.py`, with the `add` class):
+
+| class | all | shift | no-shift |
+|---|---|---|---|
+| exact | 85.0 | 84.0 | 88.4 |
+| camera | 11.4 | 12.4 | 8.4 |
+| add | 3.4 | 3.5 | 3.2 |
+| sign / other | 0.2 | | |
+
+Reading: the operation choice was mostly a missing fact; stated once, the
+model applies it on 85% of items. The residual 11.4% is a genuine
+frame-identification failure: item 17 says the stated bearing "is already
+given in the car's own frame of reference" and skips the subtraction,
+with the rule in the context. `add` (3.4%) persists too. This is the
+cleanest statement of the FoR failure in the project: not arithmetic,
+not vocabulary, but deciding which frame a stated bearing lives in.
+
+Consequence for the probe story: a well-prompted Qwen3 (87.7) is now level
+with the frozen-feature heads in distribution (86-92), and unlike the
+heads it extrapolates trivially (it computes). The heads' distinct claims
+are therefore (a) the one-word model's hidden state already carries the
+answer the model does not say (21.5 -> 90), (b) a readout does not
+generalise across an unseen facing range while a symbolic step does, and
+(c) unlabeled orbit consistency repairs the readout. Write it that way.
+
+Final zero-shot ladder (same 2000 items, relatum question): Qwen2.5-7B
+one-word 21.5 -> Qwen3-8B CoT 46.8 -> + ranges 72.2 -> degrees in code
+67.5 -> + operation hint 87.7; probe 86-92.
+
+Zero-shot ladder for the report (same 2000 items, relatum question):
+Qwen2.5-7B one-word 21.5 -> Qwen3-8B CoT 46.8 -> Qwen3-8B CoT + ranges
+72.2 -> frozen-feature probe 86-92 (random split). The prompt cannot
+close the last 15-20 points; the probe reads them from the hidden state.
+
+### Data efficiency of spanning pairs (2026-11-06, `headfrac_65595510.out`)
+
+Extrapolation split, mlp:out, 3 seeds, bin accuracy (MAE). span-frac =
+fraction of pairs touching an unlabeled (theta >= 270) item that are kept;
+1.0 = ~6,250 such pairs, 0.03 = ~190.
+
+| span-frac | Qwen2.5-7B | Qwen3-8B |
+|---|---|---|
+| 0 (no unlabeled; mlp:none, round 3 / Qwen3 run) | 57.7 (51) | 48.4 (61) |
+| 0.03 | 82.6 (17.8) | 68.7 (29.6) |
+| 0.1 | 87.9 (12.6) | 76.4 (20.7) |
+| 0.3 | 90.3 (10.3) | 81.8 (16.4) |
+| 1.0 (round 4 / Qwen3 run) | 91.4 (9.4) | 83.0 (14.6) |
+| in-distribution reference (random split, mlp:none) | 90.4 | 85.7 |
+
+About 190 unlabeled consistency pairs recover ~75% of the extrapolation
+gap on Qwen2.5 and ~60% on Qwen3; 0.3 is within 1-4 points of the
+in-distribution ceiling on both. Steep, saturating curve: figure for the
+report (x = number of crossing pairs, log scale; y = bin acc; two models).
+
+VN head at 5000 steps on Qwen3 features: random 78.0 / 20.4, objects
+71.1 / 28.0. Still 8-10 points below the MLP, so unlike Qwen2.5 the gap
+is not closed by longer training. Final table uses these 5000-step VN rows
+for Qwen3.
+
+### Decomposed head: two readouts + exact subtraction (2026-11-06, `headdecomp_65596782.out`)
+
+`decomp`: plain MLP readouts for theta and beta (each a unit arrow,
+supervised with the stated angles), answer = exact angle difference
+(complex product). Equivariance by construction at the point where the
+group acts. 2000 steps, 3 seeds, bin acc / MAE:
+
+| split | Qwen2.5 decomp | Qwen2.5 MLP (ref) | Qwen3 decomp | Qwen3 MLP (ref) |
+|---|---|---|---|---|
+| random | 92.0 / 8.3 | 90.4 / 9.8 | 86.8 / 13.2 | 85.7 / 13.4 |
+| objects | 89.0 / 12.0 | 86.2 / 13.8 | 84.3 / 17.1 | 80.7 / 18.6 |
+| extrap, strict | 49.6 / 59.3 | 57.7 / 51.0 | 44.2 / 59.2 | 48.4 / 61.2 |
+| extrap + span (out) | 91.3 / 10.3 | 91.4 / 9.4 | 85.1 / 14.1 | 83.0 / 14.6 |
+
+Findings: (1) exact subtraction is the best head in distribution and on
+held-out objects on both models (+1.6 to +3.6 points over the MLP): the
+right-place architecture does help where the readouts are in range.
+(2) It does NOT extrapolate: strict extrap is at the MLP level or below.
+Since beta is always in range on this split, the failure must be the theta
+readout on unseen theta >= 270, i.e. the LLM's representation of an angle
+it has not seen in this role is not on the 360-degree circle. Consistent
+with number features being periodic at 10/100, not 360 (Kantamneni &
+Tegmark 2025, "Language models use trigonometry to do addition"; verify
+and cite). (3) With spanning pairs it matches the MLP's recovery.
+To isolate (2): report the theta and beta readout MAEs separately on the
+extrap test set (beta should be ~10 deg, theta ~60).
+
+### Decomp readouts separately (2026-11-06, `headdecomp2_65596989.out`)
+
+MAE of the theta and beta readouts on the test set, 3-seed means:
+
+| split | Qwen2.5 theta / beta | Qwen3 theta / beta |
+|---|---|---|
+| random | 5.1 / 6.9 | 8.0 / 10.6 |
+| extrap (test theta >= 270) | 45.9 / 48.7 | 59.4 / 30.3 |
+
+Prediction was theta fails, beta stays ~10. Wrong: on Qwen2.5 BOTH
+readouts fail equally, although beta is fully in range. So the last-token
+hidden state does not factorise into separate theta and beta subspaces: it
+is a joint representation, and an unseen theta range moves the whole state
+out of the region the readouts were fit on. On Qwen3 the beta readout
+degrades less (30 vs 10) and theta more (59 vs 8), i.e. partial
+factorisation. This explains why unlabeled spanning pairs work: they show
+the readouts the geometry of that region relative to known ones.
+The number-period hypothesis is therefore not tested by this run; testing
+it needs features taken at the theta number token's position rather than
+the last token (one-line change in forest_c_llm.py; optional follow-up).

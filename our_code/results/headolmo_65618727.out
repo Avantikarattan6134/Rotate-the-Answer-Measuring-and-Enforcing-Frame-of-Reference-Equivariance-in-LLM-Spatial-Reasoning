@@ -1,0 +1,77 @@
+=== last-token features, strict ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   mlp  none         0    11.3     88.5  3900  2000
+random   mlp  none         1    11.7     88.3  3900  2000
+random   mlp  none         2    11.2     88.8  3900  2000
+random   decomp none         0    11.5     89.5  3900  2000   theta_mae=7.5 beta_mae=8.8
+random   decomp none         1    11.1     88.8  3900  2000   theta_mae=7.5 beta_mae=8.0
+random   decomp none         2    11.1     88.4  3900  2000   theta_mae=6.9 beta_mae=8.9
+random   vn   none         0    15.8     83.4  3900  2000
+random   vn   none         1    15.1     83.9  3900  2000
+random   vn   none         2    13.7     85.7  3900  2000
+extrap   mlp  none         0    43.2     53.7  2925   518
+extrap   mlp  none         1    43.4     51.7  2925   518
+extrap   mlp  none         2    38.5     57.3  2925   518
+extrap   decomp none         0    65.4     36.3  2925   518   theta_mae=66.8 beta_mae=23.3
+extrap   decomp none         1    65.2     36.1  2925   518   theta_mae=66.7 beta_mae=24.6
+extrap   decomp none         2    65.8     35.1  2925   518   theta_mae=65.5 beta_mae=25.8
+extrap   vn   none         0    45.3     51.4  2925   518
+extrap   vn   none         1    46.5     51.4  2925   518
+extrap   vn   none         2    39.1     58.1  2925   518
+objects  mlp  none         0    20.2     78.2  2872   459
+objects  mlp  none         1    18.9     79.7  2872   459
+objects  mlp  none         2    21.8     74.9  2872   459
+objects  decomp none         0    18.3     79.1  2872   459   theta_mae=14.7 beta_mae=11.4
+objects  decomp none         1    18.8     80.6  2872   459   theta_mae=14.9 beta_mae=12.5
+objects  decomp none         2    19.4     76.7  2872   459   theta_mae=14.5 beta_mae=13.2
+objects  vn   none         0    45.0     56.0  2872   459
+objects  vn   none         1    39.1     61.2  2872   459
+objects  vn   none         2    31.7     69.3  2872   459
+=== last-token features, extrap + span ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+extrap   mlp  out+span1    0    12.8     83.6  2925   518
+extrap   mlp  out+span1    1    13.5     84.7  2925   518
+extrap   mlp  out+span1    2    12.0     86.3  2925   518
+extrap   decomp out+span1    0    13.2     87.5  2925   518   theta_mae=24.4 beta_mae=26.6
+extrap   decomp out+span1    1    13.7     84.9  2925   518   theta_mae=22.7 beta_mae=25.7
+extrap   decomp out+span1    2    13.0     85.7  2925   518   theta_mae=21.2 beta_mae=23.0
+=== number-token features ===
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   decomp none         0     2.2     99.4  3900  2000   theta_mae=0.6 beta_mae=2.1
+random   decomp none         1     2.2     99.2  3900  2000   theta_mae=0.4 beta_mae=2.1
+random   decomp none         2     2.5     99.0  3900  2000   theta_mae=0.5 beta_mae=2.4
+random   mlp  none         0     4.8     96.9  3900  2000
+random   mlp  none         1     4.5     96.7  3900  2000
+random   mlp  none         2     4.9     96.9  3900  2000
+extrap   decomp none         0    70.6     29.5  2925   518   theta_mae=72.4 beta_mae=2.8
+extrap   decomp none         1    71.4     27.8  2925   518   theta_mae=72.9 beta_mae=2.7
+extrap   decomp none         2    74.9     25.9  2925   518   theta_mae=76.2 beta_mae=2.8
+extrap   mlp  none         0    64.2     36.9  2925   518
+extrap   mlp  none         1    62.9     36.9  2925   518
+extrap   mlp  none         2    62.5     40.0  2925   518
+objects  decomp none         0     2.5     98.5  2872   459   theta_mae=0.8 beta_mae=2.4
+objects  decomp none         1     2.6     99.1  2872   459   theta_mae=1.0 beta_mae=2.5
+objects  decomp none         2     2.8     98.7  2872   459   theta_mae=0.9 beta_mae=2.7
+objects  mlp  none         0     6.1     95.4  2872   459
+objects  mlp  none         1     5.0     96.5  2872   459
+objects  mlp  none         2     5.8     96.9  2872   459
+=== rich features: readout heads (one token per number in OLMo's tokenizer, so no digit lift) ===
+layers [16, 24, 32] feats (3900, 2, 3, 3, 4096)
+random   decomp1   0  MAE    2.2  acc  99.4  ntr 3900 nte 2000  theta_mae=0.6  beta_mae=2.1
+random   decomp1   1  MAE    2.2  acc  99.0  ntr 3900 nte 2000  theta_mae=0.4  beta_mae=2.1
+random   decomp1   2  MAE    2.5  acc  99.0  ntr 3900 nte 2000  theta_mae=0.5  beta_mae=2.4
+random   vnprod    0  MAE    1.8  acc  99.7  ntr 3900 nte 2000  theta_mae=0.8  beta_mae=2.4
+random   vnprod    1  MAE    1.6  acc  99.7  ntr 3900 nte 2000  theta_mae=0.6  beta_mae=1.5
+random   vnprod    2  MAE    1.9  acc  99.4  ntr 3900 nte 2000  theta_mae=0.5  beta_mae=2.4
+extrap   decomp1   0  MAE   70.3  acc  29.3  ntr 2925 nte  518  theta_mae=72.1  beta_mae=2.8
+extrap   decomp1   1  MAE   71.4  acc  27.8  ntr 2925 nte  518  theta_mae=72.9  beta_mae=2.7
+extrap   decomp1   2  MAE   75.3  acc  25.9  ntr 2925 nte  518  theta_mae=76.4  beta_mae=2.7
+extrap   vnprod    0  MAE   69.6  acc  30.7  ntr 2925 nte  518  theta_mae=75.0  beta_mae=3.6
+extrap   vnprod    1  MAE   70.8  acc  28.0  ntr 2925 nte  518  theta_mae=75.0  beta_mae=2.0
+extrap   vnprod    2  MAE   85.9  acc  19.7  ntr 2925 nte  518  theta_mae=77.7  beta_mae=2.8
+objects  decomp1   0  MAE    2.5  acc  98.9  ntr 2872 nte  459  theta_mae=0.8  beta_mae=2.3
+objects  decomp1   1  MAE    2.6  acc  99.1  ntr 2872 nte  459  theta_mae=1.0  beta_mae=2.5
+objects  decomp1   2  MAE    2.9  acc  98.9  ntr 2872 nte  459  theta_mae=0.8  beta_mae=2.8
+objects  vnprod    0  MAE    2.6  acc  98.7  ntr 2872 nte  459  theta_mae=0.9  beta_mae=3.5
+objects  vnprod    1  MAE    2.2  acc  99.1  ntr 2872 nte  459  theta_mae=1.3  beta_mae=2.0
+objects  vnprod    2  MAE    2.4  acc  99.3  ntr 2872 nte  459  theta_mae=0.8  beta_mae=3.1

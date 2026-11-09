@@ -1,0 +1,169 @@
+% CSE 595 Fall 2026 -- Project Proposal (blind, ACL review format, 2 pages)
+% Compile on Overleaf with acl.sty and acl_natbib.bst in the same folder.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}   % anonymous review version, line numbers on
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{inconsolata}
+
+\title{Rotate the Answer: Measuring and Enforcing Frame-of-Reference\\Equivariance in LLM Spatial Reasoning}
+
+% Blind submission: no author names. Team ID goes in the OpenReview form.
+\author{Anonymous CSE 595 Team \\ Team ID: \texttt{TODO}}
+
+\begin{document}
+\maketitle
+
+\section{Problem}
+
+Spatial expressions such as \emph{the cat is to the left of the car} are
+ambiguous until a \emph{frame of reference} (FoR) is fixed: \emph{left}
+from the camera's viewpoint (relative FoR) or from the car's own
+viewpoint (intrinsic FoR) \citep{levinson2003space,tenbrink2011reference}.
+The FoREST benchmark \citep{premsri2025forest} shows that LLMs handle a
+relation well when the question shares the context's perspective but fail
+when they must \emph{convert} between perspectives: GPT-4o with the
+authors' best prompting reaches 48.9\% on external-relative and 36.1\% on
+internal-relative items asked from the relatum's perspective, and
+systematically swaps \emph{left} and \emph{right} (21\% of errors in our
+reproduction of their released outputs). Their Spatial-Guided (SG)
+prompting helps when no conversion is needed and barely helps when it is.
+
+A perspective shift is a \emph{group action}. With the relatum facing one
+of four directions, the answers \{left, right, front, back\} are the
+orientations of a square and a shift is an element of the cyclic group
+$C_4$: ``facing the camera'' is a $180^\circ$ rotation mapping left to
+right. A correct reasoner is \emph{equivariant}: rotating the scene must
+rotate the answer. FoREST's failures are violations of this symmetry. We
+ask: (RQ1) how far are LLMs from FoR equivariance, measured directly;
+(RQ2) is the failure in \emph{reading} the scene or in \emph{rotating} it;
+(RQ3) can equivariance be enforced by training on the discrete group and
+does it generalize to unseen objects and templates; and (RQ4) when the
+orientation is \emph{continuous}, so the group becomes $SO(2)$ and, with
+tilt, $SO(3)$, can an equivariant head built on LLM features succeed where
+prompting fails?
+
+\section{Proposed Approaches}
+
+All approaches share one scorer and one results table. Each is owned by
+one member (Section~\ref{sec:team}).
+
+\paragraph{A1. Equivariance error and probing.}
+FoREST is template-generated, so every scene has a full \emph{orbit}: the
+same objects under all four orientations and both question perspectives.
+We define \emph{equivariance error} as the fraction of orbit pairs
+$(x,\,g\!\cdot\!x)$ with $f(g\!\cdot\!x)\neq g\!\cdot\!f(x)$, independent
+of correctness, following the symmetry checks of \citet{zhang2025comfort}
+but on text-only FoR classes. We report which subgroup of the dihedral
+group $D_4$ (rotation vs.\ mirror convention) each model has learned, and
+probe hidden states of an open model \citep{alain2017probes} to test
+whether direction representations move as the group action predicts
+\citep{yang2026viewpoint}.
+
+\paragraph{A2. Decomposition and baselines.}
+We split the task into \emph{extraction} (locatum, relatum, relation,
+orientation, target frame) by the LLM and \emph{rotation} by a
+deterministic module that is equivariant by definition. End-to-end versus
+extraction accuracy answers RQ2 and upper-bounds what a perfect rotator
+adds. A2 also runs the zero-shot, few-shot, CoT \citep{wei2022cot} and SG
+baselines for all approaches on Llama-3.1-8B, Qwen2.5-7B, Gemma-3-12B,
+Qwen3-8B (thinking on/off) and Gemini Flash/Pro (thinking budget on/off),
+extending FoREST's observation that reasoning modes help relatum-perspective
+questions but hurt camera-perspective ones.
+
+\paragraph{A3. Equivariance-regularized fine-tuning on $C_4$.}
+We fine-tune 7--8B open models with LoRA \citep{hu2022lora} using the
+answer loss plus a consistency term penalizing orbit pairs whose predicted
+distributions are not rotation-related: soft equivariance through
+augmentation, the text analogue of consistency rewards for VLMs
+\citep{liu2026sage,uscidda2026interrogation}. We hold out entire objects
+and templates to separate learned symmetry from template memorization.
+
+\paragraph{A4. FoREST-C: continuous orientation and an equivariant head.}
+We extend FoREST's generator to a \emph{continuous} relatum orientation
+$\theta\in[0,360)$ and locatum bearing $\beta$, both stated in text, with
+the relatum-frame answer $\beta'=\beta-\theta \pmod{360}$ reported as a
+4-way bin (comparable to FoREST) and as degrees. Stage 1 is planar,
+group $SO(2)$; Stage 2 adds pitch, group $SO(3)$, with answers extended by
+\{above, below\}. On this data we train a head on frozen LLM features: a
+learned projection into vector features on which the rotation acts
+explicitly, followed by Vector-Neuron layers \citep{deng2021vn} for
+$SO(2)$ and Lie-Neuron layers with the Lie-bracket nonlinearity
+\citep{lin2024lieneurons} for $SO(3)$, where the algebra is non-abelian
+and the bracket is informative. We compare against an unconstrained MLP
+head, the exact rotator of A2, and the A3 regularizer, on unseen angles
+(interpolation), held-out angle ranges (extrapolation) and held-out
+objects. Whether current LLMs can even parse continuous orientation in
+text is itself a result.
+
+\section{Dataset}
+
+FoREST \citep{premsri2025forest}, MIT-licensed: 4{,}288 A-split
+camera-perspective questions over four relatum cases, and 9{,}112
+camera- plus 8{,}384 relatum-perspective C-split questions over four FoR
+classes; answers in \{left, right, front, back\}. We have cloned the
+repository, re-implemented the scorer, and reproduced the released GPT-4o
+SG+CoT numbers exactly (A-split avg.\ 81.4; C-split relatum avg.\ 71.8).
+The data is skewed (Cow is 74\% of the A-split), so we report per-case
+results throughout. FoREST-C (A4) is generated with the same object
+lists and template style; a first version of the generator with the
+$\beta'=\beta-\theta$ labelling is already running.
+
+\section{Related Work}
+
+FoR was formalized by \citet{levinson2003space} and extended by
+\citet{tenbrink2011reference}. FoREST \citep{premsri2025forest} is the
+first text benchmark isolating FoR classes; COMFORT
+\citep{zhang2025comfort} evaluates FoR ambiguity in VLMs with consistency
+metrics. \citet{yang2026viewpoint} probe text-only viewpoint rotation and
+fine-tune causally important heads. Equivariant networks build symmetry
+into architecture, from group convolutions \citep{cohen2016group} to
+Vector Neurons \citep{deng2021vn} and Lie Neurons
+\citep{lin2024lieneurons}; recent VLM work enforces it instead through
+consistency rewards in RL \citep{liu2026sage,uscidda2026interrogation}.
+Perspective-taking prompts such as SimToM \citep{wilf2024simtom} filter
+context by viewpoint. To our knowledge no work measures or trains FoR
+equivariance in text-only LLMs, and no FoR benchmark uses continuous
+orientation, which is the gap we target.
+
+\section{Plan and Milestones}
+
+\begin{small}
+\begin{tabular}{@{}lp{5.6cm}@{}}
+\toprule
+Nov 2 & Proposal; repo cloned, scorer reproduced, FoREST-C generator v0 (done). \\
+Nov 9 & Orbit metric (A1); extraction prompt v1 (A2); LoRA pipeline (A3); FoREST-C Stage 1 data validated (A4). \\
+Nov 16 & Peer reviews. Open-model and Gemini baselines on FoREST and FoREST-C (A2); first regularizer results (A3). \\
+Nov 23 & Probing (A1); decomposition results (A2); VN head on Stage 1 (A4). \\
+Nov 30 & Ablations and held-out generalization (A3, A4); FoREST-C Stage 2 with Lie-Neuron head if Stage 1 succeeds, else deeper Stage 1 analysis. \\
+Dec 7/9 & Presentation. \\
+Dec 16 & Final report, code release. \\
+\bottomrule
+\end{tabular}
+\end{small}
+
+\noindent Compute: Great Lakes GPU partition for 7--12B inference, LoRA
+and head training; Gemini via the AI Studio free tier; GPT-4o from
+FoREST's released outputs. Risks: if the Gemini quota is insufficient, A2
+uses a stratified 1{,}000-item subset per setting; if Stage 2 of A4 slips,
+the $SO(3)$ extension is reported as future work and A4 delivers the
+planar benchmark and VN results.
+
+\section{Team and Work Division}
+\label{sec:team}
+
+Four members, one approach each. Member 1: A1 metric, orbit construction,
+probing; owns the shared scorer. Member 2: A2 extraction prompts and
+rotation module, all prompting baselines including Gemini; owns the prompt
+library and results table. Member 3: A3 LoRA training, held-out splits,
+ablations; owns the Great Lakes job scripts. Member 4: A4 FoREST-C
+generator, Vector-Neuron and Lie-Neuron heads, generalization study; owns
+the extended dataset. Each member writes the section for their approach;
+introduction, related work and discussion are written jointly.
+
+\bibliography{references}
+
+\end{document}
