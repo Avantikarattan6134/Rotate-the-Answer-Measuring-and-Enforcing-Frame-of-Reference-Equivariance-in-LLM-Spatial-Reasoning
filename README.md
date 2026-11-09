@@ -1,4 +1,4 @@
-# FoREST-C: continuous orientation and an equivariant head for frame-of-reference reasoning
+# Rotate the Answer: Measuring and Enforcing Frame-of-Reference Equivariance in LLM Spatial Reasoning
 
 CSE 595 (NLP, Fall 2026) final project, Topic 5: spatial reasoning. This repository holds
 component A4, **FoREST-C**, an extension of the FoREST benchmark
