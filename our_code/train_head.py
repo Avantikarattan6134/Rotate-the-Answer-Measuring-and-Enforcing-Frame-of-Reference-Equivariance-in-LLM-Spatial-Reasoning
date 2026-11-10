@@ -99,7 +99,10 @@ def make_k_head(kind, d_model, K, split=True, width=256):
              rotation), softmax-weighted average (equivariant). Trust starts uniform (zero-initialised logits).
     vnmix:   the mixing only (plain average);  vntrust: the trust weights only (no mixing). Ablation of vnk.
     vnlin:   VNLinear mixing without the VNReLU, + trust;  vnkn: vnk with every mixed arrow renormalised to unit
-             length before pooling. Candidate fixes for the beta-bank collapse seen on noisy (last-token) features."""
+             length before pooling. Candidate fixes for the beta-bank collapse seen on noisy (last-token) features.
+    vnhyb:   wave 5 hybrid: VN mixing + trust on the theta bank only, trust only (no mixing) on the beta bank, i.e.
+             vnk's theta side with vntrust's beta side.  vnhybb: the mirror control (beta mixed, theta trust only).
+             Both banks keep their own trust net on their own Gram matrix, as every trust head here always has."""
 
     class KHead(nn.Module):
         def __init__(self):
@@ -107,19 +110,21 @@ def make_k_head(kind, d_model, K, split=True, width=256):
             d_in = d_model // 2 if split else d_model
             self.lift_t, self.lift_b = Lift(d_in, K, width), Lift(d_in, K, width)
             self.split = split
-            self.vn = kind in ("vnk", "vnmix", "vnlin", "vnkn")          # VN mixing within each bank
-            self.use_trust = kind in ("vnk", "vntrust", "vnlin", "vnkn")  # Gram-matrix trust weights in the pooling
+            self.mix_theta = kind in ("vnk", "vnmix", "vnlin", "vnkn", "vnhyb")           # VN mixing within the theta bank
+            self.mix_beta = kind in ("vnk", "vnmix", "vnlin", "vnkn", "vnhybb")           # VN mixing within the beta bank
+            self.use_trust = kind in ("vnk", "vntrust", "vnlin", "vnkn", "vnhyb", "vnhybb")  # Gram-matrix trust weights
             self.renorm = kind == "vnkn"                                 # unit-normalise every mixed arrow
-            if self.vn:
-                layers = [VNLinear(K, K)] + ([] if kind == "vnlin" else [VNReLU(K)])
-                self.mix_t = nn.Sequential(*layers)
-                layers = [VNLinear(K, K)] + ([] if kind == "vnlin" else [VNReLU(K)])
-                self.mix_b = nn.Sequential(*layers)
-                with torch.no_grad():
-                    for mod in (self.mix_t, self.mix_b):
-                        mod[0].w.weight.copy_(torch.eye(K))
-                        if len(mod) > 1:
-                            mod[1].dir.w.weight.copy_(torch.eye(K))
+            def mixer():
+                mod = nn.Sequential(*([VNLinear(K, K)] + ([] if kind == "vnlin" else [VNReLU(K)])))
+                with torch.no_grad():                                    # identity init: starts exactly as decompk
+                    mod[0].w.weight.copy_(torch.eye(K))
+                    if len(mod) > 1:
+                        mod[1].dir.w.weight.copy_(torch.eye(K))
+                return mod
+            if self.mix_theta:
+                self.mix_t = mixer()
+            if self.mix_beta:
+                self.mix_b = mixer()
             if self.use_trust:
                 self.trust_t = nn.Sequential(nn.Linear(K * K, 64), nn.ReLU(), nn.Linear(64, K))
                 self.trust_b = nn.Sequential(nn.Linear(K * K, 64), nn.ReLU(), nn.Linear(64, K))
@@ -135,10 +140,12 @@ def make_k_head(kind, d_model, K, split=True, width=256):
         def lifts(self, h):                          # (B, K, 2) theta arrows, (B, K, 2) beta arrows
             ht, hb = self.halves(h)
             T, Bv = self.lift_t(ht), self.lift_b(hb)
-            if self.vn:
-                T, Bv = self.mix_t(T), self.mix_b(Bv)
-                if self.renorm:
-                    T, Bv = F.normalize(T, dim=-1), F.normalize(Bv, dim=-1)
+            if self.mix_theta:
+                T = self.mix_t(T)
+            if self.mix_beta:
+                Bv = self.mix_b(Bv)
+            if self.renorm:
+                T, Bv = F.normalize(T, dim=-1), F.normalize(Bv, dim=-1)
             return T, Bv
 
         @staticmethod
@@ -164,7 +171,16 @@ def make_k_head(kind, d_model, K, split=True, width=256):
     return KHead()
 
 
-READOUT_HEADS = ("decomp", "decompk", "vnk", "vnmix", "vntrust", "vnlin", "vnkn")
+READOUT_HEADS = ("decomp", "decompk", "vnk", "vnmix", "vntrust", "vnlin", "vnkn", "vnhyb", "vnhybb")
+
+# Bin centres front / left / back / right as unit arrows (same convention as arrow_to_deg: CCW from +x).
+# Logits kappa * <u, c> shift by exactly one bin when u turns 90 degrees, so the bin loss is equivariant for 90-deg turns.
+BIN_CENTERS = torch.tensor([[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0]])
+
+
+def bin_index(deg):
+    """Gold bin index 0..3 (front, left, back, right) from a heading in degrees; mirrors forest_c_generator.bin_of."""
+    return ((np.asarray(deg, dtype=np.float64) + 45) // 90).astype(np.int64) % 4
 
 
 HELD_OUT = ["horse", "bicycle"]
@@ -247,7 +263,7 @@ def head_equivariance(items, pred_deg):
 
 def train_and_eval(tr_feats, tr_items, te_feats, te_items, head_kind, eq="none", eq_weight=1.0, seed=0, steps=2000, lr=1e-3, k=32,
                    pair_items=None, pair_feats=None, span_frac=1.0, split_feats=False, canon=None,
-                   max_turn=None, n_pairs=None, K=8):
+                   max_turn=None, n_pairs=None, K=8, lam_bin=0.0, kappa=4.0):
     """eq: 'none' | 'out' (consistency on the output arrow, any head)
     | 'feat' (consistency on projected vectors, VN head only)
     | 'readout' (decomp only: theta readout rotates by dth, beta readout by dbe, over pairs).
@@ -255,13 +271,16 @@ def train_and_eval(tr_feats, tr_items, te_feats, te_items, head_kind, eq="none",
     canon: optional (sibling_feats, shift_deg) aligned with te_items: predict on the sibling
     (theta in [180, 270)) and subtract shift (test-time canonicalisation, the group action in the wrapper).
     pair_items/pair_feats: optional separate set to draw consistency pairs from
-    (features only, labels never used). Default: the training set itself."""
+    (features only, labels never used). Default: the training set itself.
+    lam_bin > 0: add lam_bin * cross-entropy over the four bins, logits = kappa * <answer arrow, bin centre>; rewards
+    predictions that sit well inside the correct bin (wave 5, fix 3), on top of the cosine loss."""
     torch.manual_seed(seed)
     mu, sd = tr_feats.mean(0), tr_feats.std(0) + 1e-6
     Xtr = torch.tensor((tr_feats - mu) / sd, dtype=torch.float32)
     Xte = torch.tensor((te_feats - mu) / sd, dtype=torch.float32)
     Ytr = torch.tensor(labels(tr_items))
     Yte = torch.tensor(labels(te_items))
+    Btr = torch.tensor(bin_index(labels(tr_items)))
     d_model = Xtr.shape[1]
     if head_kind == "vn":
         m = VNHead(d_model, k=k)
@@ -290,7 +309,10 @@ def train_and_eval(tr_feats, tr_items, te_feats, te_items, head_kind, eq="none",
     opt = torch.optim.Adam(m.parameters(), lr=lr, weight_decay=1e-4)
     for step in range(steps):
         idx = torch.randint(len(Xtr), (128,))
-        loss = cosine_loss(unit(m(Xtr[idx])), Ytr[idx])
+        u = unit(m(Xtr[idx]))
+        loss = cosine_loss(u, Ytr[idx])
+        if lam_bin > 0:                           # bin-level loss: how far inside the right bin the answer arrow sits
+            loss = loss + lam_bin * F.cross_entropy(kappa * (u @ BIN_CENTERS.T), Btr[idx])
         if head_kind in READOUT_HEADS:            # the text states theta and beta, so supervise both (pooled) readouts
             loss = loss + cosine_loss(m.theta(Xtr[idx]), Yth[idx]) + cosine_loss(m.beta(Xtr[idx]), Ybe[idx])
         if eq != "none" and len(pairs_t):
@@ -384,9 +406,10 @@ if __name__ == "__main__":
     p.add_argument("--max-turn", type=float, default=None, help="consistency pairs may differ by at most this many degrees")
     p.add_argument("--label-frac", type=float, default=1.0, help="use this fraction of the labelled training items (per seed)")
     p.add_argument("--n-pairs", type=int, default=None, help="subsample the consistency pairs to this many (0 = none)")
+    p.add_argument("--kappa", type=float, default=4.0, help="sharpness of the bin logits for a +bin<lambda> config (wave 5)")
     args = p.parse_args()
     CUT_VAR, CUT = args.cut_var, args.cut
-    print(f"# cut-var={CUT_VAR} cut={CUT:g} max-turn={args.max_turn} label-frac={args.label_frac:g} n-pairs={args.n_pairs} K={args.K} layers={args.layers}")
+    print(f"# cut-var={CUT_VAR} cut={CUT:g} max-turn={args.max_turn} label-frac={args.label_frac:g} n-pairs={args.n_pairs} K={args.K} layers={args.layers} kappa={args.kappa:g}")
 
     tr_items, tr_feats = load(args.train, args.train_feats, args.layers)
     te_items, te_feats = load(args.test, args.test_feats, args.layers)
@@ -406,6 +429,11 @@ if __name__ == "__main__":
         b_q = (labels_of(b_items, "beta" if CUT_VAR == "beta" else "theta") // 90).astype(int) % 4
         for cfg in args.configs:
             head, eq = cfg.split(":")
+            eq, *opts = eq.split("+")                  # e.g. decomp:readout+bin1 -> eq 'readout', bin loss weight 1
+            lam_bin = 0.0
+            for o in opts:
+                assert o.startswith("bin"), f"unknown config option {o!r} in {cfg}"
+                lam_bin = float(o[3:])
             for seed in range(args.seeds):
                 l_items, l_feats = a_items, a_feats
                 if args.label_frac < 1.0:                   # fewer labels, same test set and same pairs
@@ -417,8 +445,10 @@ if __name__ == "__main__":
                     pi, pf = [it for it, k in zip(tr_items, keep) if k], tr_feats[keep]
                 r = train_and_eval(l_feats, l_items, b_feats, b_items, head, eq, args.eq_weight, seed, steps=args.steps, k=args.k,
                                    pair_items=pi, pair_feats=pf, span_frac=args.span_frac, split_feats=args.split_feats,
-                                   canon=canon, max_turn=args.max_turn, n_pairs=args.n_pairs, K=args.K)
-                tag = (eq + (f"+span{args.span_frac:g}" if args.span else "") + ("+canon" if args.canon else "")
+                                   canon=canon, max_turn=args.max_turn, n_pairs=args.n_pairs, K=args.K,
+                                   lam_bin=lam_bin, kappa=args.kappa)
+                tag = (eq + (f"+bin{lam_bin:g}" if lam_bin else "")
+                       + (f"+span{args.span_frac:g}" if args.span else "") + ("+canon" if args.canon else "")
                        + (f"+turn{args.max_turn:g}" if args.max_turn is not None else "")
                        + (f"+lab{args.label_frac:g}" if args.label_frac < 1.0 else "")
                        + (f"+np{args.n_pairs}" if args.n_pairs is not None else ""))

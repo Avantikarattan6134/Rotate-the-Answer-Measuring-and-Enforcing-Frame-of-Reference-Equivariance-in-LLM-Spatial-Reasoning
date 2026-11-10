@@ -1739,6 +1739,293 @@ readout loss, vnk as the more-equivariant variant with the collapse
 story and the consistency-vs-placement explanation, vntrust in future
 work. The report is next.
 
+### Wave 5 (written 2026-11-10): fixes aimed at the wave-4e diagnosis
+
+The user's recipe (pasted 2026-11-10): on noisy features the VN loses to
+decomp because mixing blurs the beta readout (beta_mae 7.1 vs 4.2) and
+that pushes predictions toward bin boundaries, so the lower deviation
+does not turn into fewer bin flips. Four fixes were proposed; two are
+already settled by the existing code and results.
+
+1. Mix theta, leave beta alone. New head `vnhyb` in `train_head.py`:
+   theta bank VN mixing (VNLinear + VNReLU, identity init) + trust, beta
+   bank trust only, i.e. vnk's theta side with vntrust's beta side.
+   Mirror control `vnhybb` (beta mixed, theta trust only) added so the
+   claim "mixing helps theta and hurts beta" is tested from both sides.
+   Implementation: the per-bank flags `mix_theta` / `mix_beta` replace
+   the single `vn` flag in `make_k_head`; every other head is unchanged
+   (vnk/vnmix/vnlin/vnkn mix both, vntrust neither).
+2. Separate beta trust weights from B B^T. Already the case: every trust
+   head has had `trust_b` on the beta bank's own Gram matrix since vnk
+   was written (wave 4, `make_k_head`: `self.trust_t`, `self.trust_b`,
+   pooled separately). Nothing to run; vnk's beta blur is not a
+   missing-quality-control effect, which is consistent with vntrust
+   (trust on both banks, no mixing) having decomp's beta_mae.
+3. Bin-level loss. Config option `+bin<lambda>` on any config, flag
+   `--kappa` (default 4): logits = kappa * <u, c_k> with the four bin
+   centres c_k = (1,0), (0,1), (-1,0), (0,-1) in the arrow convention
+   (CCW from +x, as `arrow_to_deg`), 4-way cross-entropy against the gold
+   bin `bin_index(beta_rel)` (checked equal to `bin_of` on 720 headings),
+   added as lambda * CE to the cosine loss. Turning u by 90 deg shifts
+   the logits by exactly one bin (checked), so the extra loss is
+   equivariant for 90-deg turns. Tag `readout+bin1+span1`. At kappa 4 a
+   prediction at a bin centre has p 0.96 on its bin (CE 0.04) and a
+   prediction on a boundary has p 0.5/0.5, so the gradient pushes
+   predictions off the boundaries, which is exactly the placement term
+   wave 4e found to dominate eq_err90.
+4. Read beta from its own best layer. Deferred. (a) The K arrows are K
+   lifts from one feature vector, not readouts of K layers, so "choose
+   each bank's readouts from its own best layers" has no direct
+   counterpart in the head. (b) The wave-2 layer sweep (item 6a) already
+   measured beta MAE per layer on the last token: theta and beta peak at
+   the same depth, layers 18-22 (theta 18.0, beta 11.0 at layer 18 vs
+   22.5, 13.0 at the final layer), so per-bank layer selection would
+   pick the same layers for both. (c) No all-layer file exists for the
+   joint orbit's last token (the 1.6 GB relatum-orbit file covers 3900
+   items at the theta/beta/last tokens); it would need a GPU extraction
+   job. If anything, the open item is the one already noted in wave 2:
+   re-run the last-token baselines at layer ~20, optional.
+
+Job `run_vn5.sh olmo` (4 h), same fixed protocol as waves 4d/4e (joint
+relatum + locatum orbit, xscenes, pairs from training scenes, seeds 0-4
+shared by every head, paired t-test over seeds + item-level paired
+bootstrap). Block 1, last token, 8 configs x 5 seeds: decomp, vntrust,
+vnk, vnhyb, vnhybb (fix 1 separately), decomp+bin1, vnk+bin1 (fix 3
+separately), vnhyb+bin1 (1 + 3 combined). Paired tests: every head vs
+decomp (the bar); the +bin heads vs decomp+bin1 (does the VN keep an
+edge once decomp also gets the bin loss?); bin loss within vnk and within
+vnhyb; vnhyb / vnhybb vs vntrust and vs vnk (the two-sided attribution
+of the mixing effect); deviation percentiles and the bin-flip split for
+all 8. Block 2, number-token control, 5 configs x 5 seeds (decomp, vnk,
+vnhyb, decomp+bin1, vnhyb+bin1), placed last so a time-out costs only
+the control.
+
+Decision rule, fixed in advance (as in wave 4e): a head is claimed better
+than decomp on a metric if the 5-seed paired p is below 0.05 and the
+item-bootstrap win rate is at or above 0.95 on a clear majority of seeds.
+
+Predictions, written before the run. Fix 1: vnhyb's beta_mae returns to
+vntrust's level (about 4-5 deg, from vnk's 7.1), its eq_dev lands between
+vnk (6.8) and vntrust (8.6), and its accuracy is at or above vntrust's
+(94.9) rather than vnk's (92.2). vnhybb (beta mixed) shows vnk's beta
+blur (about 7 deg) and vnk's accuracy loss. If both hold, the mixing
+effect is attributed: it helps the theta bank and hurts the beta bank.
+If vnhyb instead inherits vnk's accuracy loss, the loss is in the theta
+mixing or in the product, not in beta. Fix 3: the bin loss lowers
+eq_err90 for every head it is added to (vnk+bin1 below vnk's 0.097,
+toward or below decomp's 0.089) and raises accuracy by a few tenths; it
+should help decomp too, so the honest comparison for a VN claim is
+vnhyb+bin1 vs decomp+bin1, not vs decomp. On the number token everything
+stays at the floor (99.8-99.9) and no fix can show anything.
+
+Local checks 2026-11-10 (torch is blocked on the laptop, so no training
+smoke test here; the job starts with a 20-step smoke test of
+vnhyb:readout+bin1 and vnhybb:readout plus a paired_compare run, under
+set -e): `py_compile` ok; bin_index == bin_of on 720 headings; argmax of
+<u, centre> equals the gold bin off the boundaries; the 90-deg turn is a
+one-bin cyclic shift of the logits; config parsing gives the intended
+head / eq / lambda / tag; run_vn5.sh passes `bash -n`, LF endings.
+Backup of the pre-patch file: scratchpad `train_head.vn5.bak.py`.
+
+To upload: `train_head.py`, `run_vn5.sh`. Then `sbatch run_vn5.sh olmo`.
+
+### Wave 5 results (2026-11-10, job 65854556 `run_vn5.sh olmo`, 53 min; local copy `results/vn5_65854556_olmo.out`)
+
+Same protocol and seeds as wave 4d; the decomp rows reproduce wave 4d
+exactly (94.26 +- 0.40, acc_out 93.93 +- 1.19), so training is
+deterministic per seed and the wave-4d mlp dumps are valid pairs for
+these heads. All differences below are paired over the 5 shared seeds.
+
+OLMo last token (noisy features), joint pairs, 5 seeds:
+
+| head | acc | acc_out | theta_mae | beta_mae | eq_dev | eq_err90 | d acc vs decomp (p) | bootstrap >= 0.95 | d eq_dev (p) | d eq_err90 (p) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| decomp | 94.26 +- 0.40 | 93.93 +- 1.19 | 6.0 | 4.1 | 9.50 +- 0.45 | 0.089 +- 0.006 | | | | |
+| vntrust | 94.93 +- 0.53 | 94.16 +- 0.61 | 5.6 | 3.7 | 8.56 +- 0.47 | 0.079 +- 0.009 | +0.67 (0.075) | 3/5 | -0.94 (0.028) | -0.011 (0.086) |
+| vnk | 92.07 +- 0.74 | 92.56 +- 1.46 | 6.6 | 7.1 | 6.78 +- 0.42 | 0.097 +- 0.003 | -2.19 (0.008) | 0/5 | -2.72 (0.002) | +0.007 (0.080) |
+| **vnhyb** (theta mixed, beta trust only) | 94.13 +- 0.28 | 93.98 +- 0.59 | 6.4 | 4.1 | 7.82 +- 0.26 | **0.072 +- 0.006** | -0.12 (0.649) | 0/5 (tie) | -1.68 (<0.001) | **-0.017 (0.026)** |
+| vnhybb (beta mixed, theta trust only) | 93.90 +- 0.87 | 93.51 +- 1.14 | 5.9 | 6.5 | 7.88 +- 0.13 | 0.088 +- 0.007 | -0.36 (0.522) | 1/5 | -1.62 (0.003) | -0.001 (0.812) |
+| decomp + bin1 | 91.21 +- 1.04 | 88.94 +- 2.04 | 8.0 | 5.9 | 12.58 +- 0.54 | 0.127 +- 0.007 | -3.04 (0.003) | 0/5 | +3.08 (<0.001) | +0.038 (<0.001) |
+| vnk + bin1 | 94.06 +- 1.29 | 94.92 +- 1.65 | 6.2 | 5.4 | 7.30 +- 0.37 | 0.084 +- 0.011 | -0.19 (0.761) | 1/5 | -2.20 (<0.001) | -0.005 (0.317) |
+| vnhyb + bin1 | 92.42 +- 1.14 | 91.53 +- 1.96 | 6.7 | 7.7 | 10.94 +- 1.12 | 0.107 +- 0.019 | -1.83 (0.026) | 0/5 | +1.44 (0.041) | +0.018 (0.116) |
+
+Other paired tests from the same run. vnhyb vs vnk: +2.07 acc (p 0.005,
+bootstrap >= 0.998 on 4/5 seeds), eq_dev +1.04 (p 0.018), eq_err90
+-0.024 (p 0.003). vnhyb vs vntrust: -0.80 acc (p 0.027), acc_out -0.19
+(0.73), eq_dev -0.74 (0.043), eq_err90 -0.006 (0.24). vnhybb vs vnk:
++1.83 acc (0.014). Bin loss within a head: vnk +2.00 (p 0.084, bootstrap
+1.000 on 4/5 seeds and 0.014 on one), eq_err90 -0.013 (0.095); vnhyb
+-1.71 (0.027), eq_dev +3.12 (0.004). vnk+bin1 vs decomp+bin1: +2.85
+(<0.001, bootstrap >= 0.998 every seed), eq_dev -5.28, eq_err90 -0.043
+(<0.001).
+
+Deviation percentiles, 5 seeds pooled, last token (median / p90 / p99;
+flip rate on 90-pairs): decomp 7.6 / 19.9 / 35.7, 0.089; vntrust 6.9 /
+17.9 / 32.8, 0.078; vnk 5.3 / 14.4 / 28.5, 0.097; vnhyb 6.2 / 16.5 /
+30.1, 0.072; vnhybb 6.2 / 16.7 / 31.4, 0.089; decomp+bin1 10.1 / 26.4 /
+47.6, 0.127; vnk+bin1 5.7 / 15.4 / 29.5, 0.084; vnhyb+bin1 8.7 / 23.1 /
+40.5, 0.107. Flips still come 96-99% from pairs with deviation <= 45.
+
+Number token (clean), 5 seeds: decomp 99.90 / eq_dev 1.60 / eq_err90
+0.002; vnk 99.94 / 0.92 / 0.001 (eq_dev -0.68, p < 0.001); vnhyb 99.77 /
+1.46 / 0.004 (acc -0.14, p 0.022; eq_dev -0.14, p 0.108); decomp+bin1
+97.78 / 5.42 / 0.034 (-2.12, < 0.001); vnhyb+bin1 97.49 / 6.52 / 0.038.
+No pair above 45 deg for any head.
+
+Predictions checked. (1) vnhyb's beta_mae returns to decomp's level:
+yes, 4.1 (vnk 7.1). eq_dev between vnk and vntrust: yes, 7.82. Accuracy
+at or above vntrust's: no, 94.13 vs 94.93 (p 0.027); at decomp's level:
+yes (-0.12, p 0.65). (2) vnhybb shows the beta blur: yes, 6.5. Inherits
+vnk's accuracy loss: no, -0.36 (p 0.52). So the attribution is sharper
+than the recipe's: VN mixing blurs whichever bank it is applied to (theta
+5.6 -> 6.4, beta 3.7 -> 6.5) and makes that bank more consistent; the
+two one-bank gains in eq_dev (-1.68 and -1.62) add up to vnk's -2.72;
+the 2-point accuracy loss of vnk appears only when BOTH banks are
+blurred (answer MAE 9.2 vs 7.0-7.7 for the hybrids), not from the beta
+blur alone. (3) The bin loss lowers eq_err90 for every head: no, the
+opposite on sharp heads. With lambda 1, kappa 4 it costs decomp 3.0
+points and 5.0 out of range, triples nothing but raises eq_dev from 9.5
+to 12.6 and the flip rate from 0.089 to 0.127, and does the same to
+vnhyb (-1.7, eq_dev +3.1) and to both heads on clean features (-2.1 to
+-2.4). It helps only vnk, the one head with a blurred answer: +2.0
+(p 0.084), beta_mae 7.1 -> 5.4, landing exactly at decomp (94.06 vs
+94.26). Why the sign flips: the cross-entropy never saturates (p 0.965
+at the bin centre still has gradient), so it keeps pulling every
+prediction toward the centre of its bin regardless of the true angle;
+items whose true angle is near a bin edge are warped most, the readouts
+themselves get worse (decomp theta 6.0 -> 8.0, beta 4.1 -> 5.9), and
+since the warp depends on where the true angle sits inside the bin,
+same-scene pairs are warped differently and the deviation rises. A
+sharp head has nothing to gain and everything to lose; for vnk the
+extra gradient acts as a regulariser on the blurred beta bank. If the
+idea is ever revisited it needs a loss that is zero inside a margin
+(hinge on the distance to the nearest boundary) and a much smaller
+weight; at lambda 1 it is a negative result.
+
+Verdict under the pre-registered rule. No head beats decomp on accuracy
+(vntrust +0.67 p 0.075 as in wave 4d). vnhyb ties decomp on accuracy
+(-0.12 +- 0.56, p 0.65, acc_out +0.05) while being reliably more
+equivariant: eq_dev -1.68 deg (p < 0.001, every seed) and eq_err90
+-0.017 (p 0.026), the first head in the project whose consistency gain
+shows up as fewer bin flips than decomp. The reason follows wave 4e: it
+has vnk's tighter theta consistency with decomp's beta placement
+(beta_mae 4.1), so the placement term no longer cancels the consistency
+term. vnhyb vs vnk: +2.1 acc, -0.024 eq_err90, +1.0 eq_dev (vnk stays
+the most consistent head but pays for it). On clean features vnhyb is
+0.14 below decomp (p 0.022) and its eq_dev gain is not significant; vnk
+remains the clean-feature equivariance winner (0.92 vs 1.60 deg).
+
+For the report (A4 head story): recommended head decomp with the
+readout loss (unchanged). The VN variant to present is vnhyb: VN mixing
+only on the theta bank, Gram-matrix trust on both banks; same accuracy
+as decomp on noisy features, lower deviation and fewer bin flips. vnk is
+the ablation that shows why: mixing the beta bank too buys another 1 deg
+of consistency at 2 points of accuracy. The bin loss is a one-sentence
+negative result. Pending before the eq_err90 claim goes in the report:
+the 5-seed p of 0.026 is one test among several in this run, so confirm
+vnhyb vs decomp at 15 seeds (as was done for vntrust in wave 4e) with
+`run_vh15.sh olmo`; the same job adds the paired test against the mlp
+for the vn5 heads using the wave-4d mlp dumps.
+
+### Wave 5b results: the 15-seed confirmation and the VN heads vs the mlp (2026-11-10, job 65867889 `run_vh15.sh olmo`, 62 min, 2.8 GB; local copy `results/vh15_65867889_olmo.out`; text `vh15_olmo_lt.txt`, `vh15_olmo_num.txt`; dumps `dumps/vh15_olmo_*`)
+
+Protocol as pre-registered in wave 5b: decomp, vntrust and vnhyb (all
+`readout+span1`) trained at 15 shared seeds on the joint orbit, xscenes
+split, last token then number token; paired t-test over seeds and
+item-level paired bootstrap against decomp, and against vntrust; deviation
+percentiles pooled over the 15 seeds. Before that, the wave-5 heads were
+paired against the mlp using the wave-4d mlp dumps copied under the vn5
+prefix (training is deterministic per seed, checked: the vn5 decomp rows
+equal the wave-4d rows digit for digit, and the vntrust-vs-decomp 15-seed
+block below reproduces wave 4e exactly).
+
+Reproduction check: seeds 0-4 of every head reproduce the wave-5 rows,
+and the vntrust-vs-decomp 15-seed comparison (+0.62 +- 0.90, p 0.018,
+bootstrap >= 0.95 on 6/15 seeds; eq_dev -0.85 p < 0.001; eq_err90 -0.010
+p 0.012) is identical to wave 4e.
+
+Part 1, the vn5 heads vs the mlp (5 seeds, last token; mlp 90.22 +- 1.02,
+acc_out 89.88):
+
+| head | acc | d vs mlp | p | acc_out | d_out | p | bootstrap (all) |
+|---|---|---|---|---|---|---|---|
+| decomp | 94.26 | +4.04 | <0.001 | 93.93 | +4.05 | 0.005 | 1.000 x 5 |
+| vntrust | 94.93 | +4.71 | <0.001 | 94.16 | +4.28 | <0.001 | 1.000 x 5 |
+| vnk | 92.07 | +1.85 | 0.053 | 92.56 | +2.68 | 0.016 | 0.62 .. 1.00 (3/5 >= 0.95) |
+| vnhyb | 94.13 | +3.91 | <0.001 | 93.98 | +4.09 | <0.001 | 1.000 x 5 |
+| vnhybb | 93.90 | +3.68 | 0.008 | 93.51 | +3.62 | 0.004 | >= 0.98 x 5 |
+| vnk+bin1 | 94.06 | +3.84 | 0.004 | 94.92 | +5.04 | <0.001 | >= 0.998 x 5 |
+
+Number token (mlp 97.45): decomp +2.45, vnk +2.49, vnhyb +2.31, all
+p < 0.001, bootstrap 1.000 on every seed. So on noisy features the
+original vnk does NOT reliably beat the mlp (p 0.053, bootstrap wins on
+3/5 seeds), which is the wave-4d finding restated; vnhyb beats it by 3.9
+points with p < 0.001 and bootstrap 1.000 on every seed, the same margin
+as decomp. This is the "VN head that beats the MLP" for the report:
+vnhyb vs mlp +3.9 (last token) / +2.3 (number token).
+
+Part 2, decomp vs vntrust vs vnhyb at 15 seeds, last token:
+
+| head | acc | d acc vs decomp | p | acc_out | eq_dev | d | p | eq_err90 | d | p |
+|---|---|---|---|---|---|---|---|---|---|---|
+| decomp | 94.01 +- 0.56 | | | 93.90 +- 1.16 | 9.58 +- 0.33 | | | 0.092 +- 0.008 | | |
+| vntrust | 94.63 +- 0.82 | +0.62 +- 0.90 | 0.018 | 94.38 (+0.49, p 0.27) | 8.73 +- 0.52 | -0.85 | <0.001 | 0.082 +- 0.010 | -0.010 | 0.012 |
+| vnhyb | 94.16 +- 0.85 | +0.15 +- 0.83 | 0.505 | 93.85 (-0.05, p 0.90) | 7.99 +- 0.59 | -1.59 | <0.001 | 0.074 +- 0.012 | -0.018 | <0.001 |
+
+vnhyb vs vntrust: acc -0.47 +- 1.15 (p 0.135; the 5-seed p 0.027 of
+wave 5 does not hold at 15 seeds), acc_out -0.53 (p 0.22); eq_dev -0.73
+(p < 0.001); eq_err90 -0.008 (p 0.059).
+
+Deviation percentiles, 15 seeds pooled (median / p90 / p99, flip rate,
+share of flips from pairs with deviation > 45 deg): decomp 7.69 / 20.02 /
+36.26, 0.092, 2.2%; vntrust 7.01 / 18.31 / 33.21, 0.082, 1.7%; vnhyb
+6.32 / 16.90 / 31.08, 0.074, 1.6%. vnhyb's per-seed median is below
+decomp's on 15/15 seeds (5.9-6.5 vs 7.3-8.2, except seed 14 at 7.7, still
+below decomp's seed-14 7.8).
+
+Verdict under the pre-registered rule (written before the run): (a)
+|d acc| = 0.15 <= 0.5 and p 0.505, acc_out -0.05: vnhyb MATCHES decomp on
+accuracy. (b) eq_dev -1.59 deg with p < 0.001 (lower on 15/15 seeds) and
+eq_err90 -0.018 with p < 0.001 (lower on 14/15 seeds): the equivariance
+edge is CONFIRMED and can be claimed. The 5-seed estimate (eq_dev -1.68,
+eq_err90 -0.017) was accurate; only its p for eq_err90 (0.026) was
+fragile, and 15 seeds fixed that.
+
+One honest caveat to carry into the report: vnhyb's seed 14 trained to
+a worse optimum (acc 91.3, theta_mae 8.5, beta_mae 5.3, eq_dev 10.0,
+eq_err90 0.110, the only vnhyb seed worse than decomp on anything); the
+other 14 seeds average 94.36. It is the mild form of the wave-4b/4c
+collapse story (both banks blurred at once) and is included in every
+number above; it is why vnhyb's std (0.85) is larger than decomp's
+(0.56). With the pre-registered rule it changes nothing, but a reader
+should know that the mixing head has a fatter lower tail across seeds.
+
+vntrust at 15 seeds, same as wave 4e: +0.62 at p 0.018 but bootstrap
+>= 0.95 on 6/15 seeds and acc_out p 0.27, so it still fails the
+accuracy rule (seed-level mean gain, not an item-level win); its
+equivariance edge is reliable but smaller than vnhyb's.
+
+Number token, 15 seeds: decomp 99.82 +- 0.11, vntrust 99.85 (+0.03,
+p 0.34), vnhyb 99.77 (-0.05, p 0.30); eq_dev 1.59 / 1.57 / 1.49 (vnhyb
+-0.10, p 0.064); eq_err90 0.003-0.004 for all, floor. The wave-5 5-seed
+"vnhyb -0.14 (p 0.022)" on clean features shrinks to -0.05 (p 0.30) at
+15 seeds: three-way tie at the ceiling, as predicted.
+
+Report story, now final for the A4 head section: (1) recommended head
+decomp with the readout loss (beats mlp by 4.0 / 2.5 points, p < 0.001,
+every seed); (2) the VN variant vnhyb (theta bank mixed + trusted, beta
+bank trust only) matches decomp's accuracy at 15 seeds and is reliably
+more equivariant: eq_dev 8.0 vs 9.6 deg and bin-flip rate 0.074 vs 0.092,
+both p < 0.001; it beats the mlp by the same 3.9 points; (3) vnk is the
+ablation (mixing both banks: -2.2 acc, no eq_err90 gain) and vnhybb the
+mirror control (beta blur without the accuracy loss); (4) vntrust is a
+near-miss on accuracy (+0.6, not item-robust), (5) the bin loss is a
+one-sentence negative result. Caveat (seed 14) stated next to the std.
+Qwen2.5 replication of vnhyb remains optional (the Qwen2.5 weights are
+not on the cluster).
+
+Nothing in flight. Next: the report.
+
 ### Jobs in flight 2026-11-07 (after cancelling duplicate scenes jobs 65603119, 65603168)
 
 | job | script | output | status |
@@ -1773,6 +2060,8 @@ work. The report is next.
 | 65699080 / 65699081 | `run_vnk3.sh olmo`, `run_vnk4.sh olmo` | `vnk3_65699080.out`, `vnk4_65699081.out` | COMPLETED (52 min / 25 min), logged above (wave 4c parts 2 and 3): collapse replicates on OLMo last token (vnk 3/5 seeds); locatum pairs stop the collapse on every head and keep the equivariance gain (vnk 6.8 vs decomp 9.6 deg) at a 2-point accuracy cost on noisy features |
 | 65701326 | `run_paired.sh olmo` | `paired_65701326.out`, `paired_olmo_lt.txt`, `paired_olmo_num.txt`, `dumps/paired_olmo_*` | COMPLETED, logged above (wave 4d): decomp > mlp reliable on both feature sets; vnk more equivariant (eq_dev) but 2.2 points less accurate on the last token (p 0.008), tied on number tokens; eq_err90 tied with decomp for every head; vntrust best on noisy features but p 0.075 |
 | 65704399 | `run_vt15.sh olmo` | `vt15_65704399.out`, `vt15_olmo_lt.txt`, `vt15_olmo_num.txt`, `dumps/vt15_olmo_*` | COMPLETED, logged above (wave 4e): 98-99% of bin flips come from pairs with deviation < 45 deg (placement, not consistency); vntrust +0.62 over decomp at 15 seeds (p 0.018) but bootstrap-reliable on only 6/15 seeds and nothing on clean features: future work, not a claim |
+| 65854556 | `run_vn5.sh olmo` | `vn5_65854556.out`, `vn5_olmo_lt.txt`, `vn5_olmo_num.txt`, `dumps/vn5_olmo_*` | COMPLETED 53 min, logged above (wave 5 results): vnhyb ties decomp on accuracy (94.13 vs 94.26) with eq_dev -1.68 (p < 0.001) and eq_err90 -0.017 (p 0.026); mixing blurs whichever bank it touches, vnk's accuracy loss needs both; bin loss lambda 1 is a negative result (-3.0 on decomp), helps only vnk |
+| 65867889 | `run_vh15.sh olmo` | `vh15_65867889.out`, `vh15_olmo_lt.txt`, `vh15_olmo_num.txt`, `dumps/vh15_olmo_*` | COMPLETED 62 min, logged above (wave 5b results): vnhyb matches decomp at 15 seeds (+0.15, p 0.51) and is reliably more equivariant (eq_dev -1.59, eq_err90 -0.018, both p < 0.001) = claim confirmed; vnhyb beats mlp +3.9 (p < 0.001); vnk vs mlp only p 0.053; one bad vnhyb seed (14) noted |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).

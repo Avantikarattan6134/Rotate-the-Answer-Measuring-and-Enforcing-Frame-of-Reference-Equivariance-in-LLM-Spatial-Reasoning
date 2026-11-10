@@ -1,0 +1,200 @@
+##### VN5 olmo #####
+=== smoke test ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (7216, 4096)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  vnhyb readout+bin1+span1    0    83.7     28.0  4295  1452   theta_mae=93.6 beta_mae=67.1   eq_dev=90.9deg eq_err90=0.801 (pairs 4716)   acc_in=31.7 acc_out=19.1 (n_out 425)   acc_q=30.8/40.9/25.3/19.1
+xscenes  vnhybb readout+span1    0    70.0     35.5  4295  1452   theta_mae=81.6 beta_mae=44.4   eq_dev=78.7deg eq_err90=0.729 (pairs 4716)   acc_in=45.2 acc_out=12.2 (n_out 425)   acc_q=39.7/57.2/39.8/12.2
+/home/arattan/cse595/venv/lib64/python3.11/site-packages/numpy/_core/_methods.py:219: RuntimeWarning: Degrees of freedom <= 0 for slice
+  ret = _var(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/home/arattan/cse595/venv/lib64/python3.11/site-packages/numpy/_core/_methods.py:211: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+# paired comparison on 1452 test items (425 out of range), 1 seeds, baseline vnhybb:readout+span1, bootstrap 100 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+vnhybb:readout+span1         35.54 +-  nan                                     12.24 +-  nan
+vnhyb:readout+bin1+span1     28.03 +-  nan   -7.51 +-  nan    nan     nan     19.06 +-  nan   +6.82 +-  nan     nan   0.000 | 1.000
+=== smoke ok ===
+=== olmo last token, joint pairs, five seeds, paired ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (7216, 4096)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  decomp readout+span1    0     7.2     95.0  4295  1452   theta_mae=6.1 beta_mae=3.8   eq_dev=9.1deg eq_err90=0.086 (pairs 4716)   acc_in=94.9 acc_out=95.1 (n_out 425)   acc_q=95.5/95.9/93.7/95.1
+xscenes  decomp readout+span1    1     8.1     94.1  4295  1452   theta_mae=6.6 beta_mae=4.3   eq_dev=10.1deg eq_err90=0.091 (pairs 4716)   acc_in=94.8 acc_out=92.2 (n_out 425)   acc_q=96.9/95.3/93.0/92.2
+xscenes  decomp readout+span1    2     7.5     94.1  4295  1452   theta_mae=5.9 beta_mae=4.5   eq_dev=9.7deg eq_err90=0.084 (pairs 4716)   acc_in=94.1 acc_out=94.4 (n_out 425)   acc_q=93.5/95.9/93.0/94.4
+xscenes  decomp readout+span1    3     7.0     94.0  4295  1452   theta_mae=5.7 beta_mae=3.7   eq_dev=9.0deg eq_err90=0.098 (pairs 4716)   acc_in=94.4 acc_out=93.2 (n_out 425)   acc_q=95.5/95.0/93.0/93.2
+xscenes  decomp readout+span1    4     7.5     94.1  4295  1452   theta_mae=5.9 beta_mae=4.2   eq_dev=9.6deg eq_err90=0.087 (pairs 4716)   acc_in=93.8 acc_out=94.8 (n_out 425)   acc_q=94.9/94.7/92.3/94.8
+xscenes  vntrust readout+span1    0     6.6     95.0  4295  1452   theta_mae=5.7 beta_mae=3.3   eq_dev=8.4deg eq_err90=0.082 (pairs 4716)   acc_in=95.5 acc_out=93.9 (n_out 425)   acc_q=96.2/96.2/94.5/93.9
+xscenes  vntrust readout+span1    1     6.8     95.0  4295  1452   theta_mae=5.4 beta_mae=4.0   eq_dev=8.6deg eq_err90=0.082 (pairs 4716)   acc_in=95.0 acc_out=95.1 (n_out 425)   acc_q=95.2/95.9/94.2/95.1
+xscenes  vntrust readout+span1    2     6.4     95.2  4295  1452   theta_mae=5.3 beta_mae=3.4   eq_dev=8.0deg eq_err90=0.066 (pairs 4716)   acc_in=95.7 acc_out=94.1 (n_out 425)   acc_q=95.9/96.6/94.9/94.1
+xscenes  vntrust readout+span1    3     6.9     95.3  4295  1452   theta_mae=5.6 beta_mae=3.8   eq_dev=8.5deg eq_err90=0.074 (pairs 4716)   acc_in=95.7 acc_out=94.4 (n_out 425)   acc_q=97.3/96.9/93.7/94.4
+xscenes  vntrust readout+span1    4     7.4     94.0  4295  1452   theta_mae=6.0 beta_mae=3.9   eq_dev=9.3deg eq_err90=0.089 (pairs 4716)   acc_in=94.3 acc_out=93.4 (n_out 425)   acc_q=94.9/94.7/93.5/93.4
+xscenes  vnk  readout+span1    0     9.5     91.4  4295  1452   theta_mae=6.6 beta_mae=7.6   eq_dev=7.0deg eq_err90=0.100 (pairs 4716)   acc_in=91.1 acc_out=92.0 (n_out 425)   acc_q=91.4/92.2/90.1/92.0
+xscenes  vnk  readout+span1    1     8.4     93.3  4295  1452   theta_mae=6.2 beta_mae=6.6   eq_dev=6.4deg eq_err90=0.092 (pairs 4716)   acc_in=93.0 acc_out=94.1 (n_out 425)   acc_q=93.5/94.7/91.3/94.1
+xscenes  vnk  readout+span1    2     9.5     91.8  4295  1452   theta_mae=6.6 beta_mae=7.2   eq_dev=6.9deg eq_err90=0.098 (pairs 4716)   acc_in=90.9 acc_out=93.9 (n_out 425)   acc_q=92.8/93.1/88.0/93.9
+xscenes  vnk  readout+span1    3     9.1     92.0  4295  1452   theta_mae=7.1 beta_mae=6.4   eq_dev=7.3deg eq_err90=0.097 (pairs 4716)   acc_in=91.9 acc_out=92.2 (n_out 425)   acc_q=93.8/92.8/89.9/92.2
+xscenes  vnk  readout+span1    4     9.7     91.8  4295  1452   theta_mae=6.5 beta_mae=7.6   eq_dev=6.3deg eq_err90=0.096 (pairs 4716)   acc_in=92.3 acc_out=90.6 (n_out 425)   acc_q=93.5/93.1/90.8/90.6
+xscenes  vnhyb readout+span1    0     7.1     94.0  4295  1452   theta_mae=6.5 beta_mae=4.1   eq_dev=7.9deg eq_err90=0.072 (pairs 4716)   acc_in=94.0 acc_out=94.1 (n_out 425)   acc_q=93.2/96.6/92.5/94.1
+xscenes  vnhyb readout+span1    1     7.2     93.9  4295  1452   theta_mae=6.4 beta_mae=4.2   eq_dev=8.2deg eq_err90=0.079 (pairs 4716)   acc_in=94.4 acc_out=92.9 (n_out 425)   acc_q=93.2/96.6/93.5/92.9
+xscenes  vnhyb readout+span1    2     7.0     94.0  4295  1452   theta_mae=6.4 beta_mae=3.8   eq_dev=7.8deg eq_err90=0.076 (pairs 4716)   acc_in=94.0 acc_out=94.1 (n_out 425)   acc_q=94.2/95.9/92.3/94.1
+xscenes  vnhyb readout+span1    3     6.8     94.6  4295  1452   theta_mae=6.1 beta_mae=4.0   eq_dev=7.5deg eq_err90=0.062 (pairs 4716)   acc_in=94.7 acc_out=94.4 (n_out 425)   acc_q=94.2/97.2/93.3/94.4
+xscenes  vnhyb readout+span1    4     6.9     94.1  4295  1452   theta_mae=6.4 beta_mae=4.2   eq_dev=7.7deg eq_err90=0.072 (pairs 4716)   acc_in=94.0 acc_out=94.4 (n_out 425)   acc_q=93.8/95.3/93.0/94.4
+xscenes  vnhybb readout+span1    0     8.4     92.9  4295  1452   theta_mae=6.2 beta_mae=6.8   eq_dev=8.0deg eq_err90=0.090 (pairs 4716)   acc_in=92.8 acc_out=93.2 (n_out 425)   acc_q=92.8/94.1/91.8/93.2
+xscenes  vnhybb readout+span1    1     7.4     94.1  4295  1452   theta_mae=5.7 beta_mae=6.1   eq_dev=7.8deg eq_err90=0.083 (pairs 4716)   acc_in=94.5 acc_out=92.9 (n_out 425)   acc_q=95.9/95.6/92.8/92.9
+xscenes  vnhybb readout+span1    2     7.2     95.2  4295  1452   theta_mae=5.5 beta_mae=6.0   eq_dev=7.7deg eq_err90=0.080 (pairs 4716)   acc_in=95.1 acc_out=95.5 (n_out 425)   acc_q=96.6/95.9/93.5/95.5
+xscenes  vnhybb readout+span1    3     7.8     93.7  4295  1452   theta_mae=6.0 beta_mae=6.7   eq_dev=8.0deg eq_err90=0.093 (pairs 4716)   acc_in=94.1 acc_out=92.9 (n_out 425)   acc_q=94.9/95.3/92.5/92.9
+xscenes  vnhybb readout+span1    4     7.9     93.5  4295  1452   theta_mae=6.1 beta_mae=6.8   eq_dev=7.9deg eq_err90=0.096 (pairs 4716)   acc_in=93.8 acc_out=92.9 (n_out 425)   acc_q=94.9/95.3/91.8/92.9
+xscenes  decomp readout+bin1+span1    0    10.1     91.7  4295  1452   theta_mae=7.8 beta_mae=5.7   eq_dev=12.3deg eq_err90=0.131 (pairs 4716)   acc_in=91.9 acc_out=91.1 (n_out 425)   acc_q=93.2/92.2/90.8/91.1
+xscenes  decomp readout+bin1+span1    1    11.7     89.5  4295  1452   theta_mae=8.6 beta_mae=6.6   eq_dev=13.5deg eq_err90=0.135 (pairs 4716)   acc_in=90.7 acc_out=86.4 (n_out 425)   acc_q=92.8/91.6/88.7/86.4
+xscenes  decomp readout+bin1+span1    2     9.7     92.2  4295  1452   theta_mae=7.8 beta_mae=5.8   eq_dev=12.4deg eq_err90=0.119 (pairs 4716)   acc_in=92.8 acc_out=90.8 (n_out 425)   acc_q=95.5/94.4/89.6/90.8
+xscenes  decomp readout+bin1+span1    3    10.1     91.5  4295  1452   theta_mae=7.9 beta_mae=5.5   eq_dev=12.1deg eq_err90=0.122 (pairs 4716)   acc_in=93.1 acc_out=87.5 (n_out 425)   acc_q=95.9/93.8/90.6/87.5
+xscenes  decomp readout+bin1+span1    4     9.9     91.3  4295  1452   theta_mae=7.8 beta_mae=5.7   eq_dev=12.6deg eq_err90=0.130 (pairs 4716)   acc_in=92.2 acc_out=88.9 (n_out 425)   acc_q=93.5/93.8/90.1/88.9
+xscenes  vnk  readout+bin1+span1    0     8.2     94.1  4295  1452   theta_mae=6.6 beta_mae=5.2   eq_dev=7.2deg eq_err90=0.085 (pairs 4716)   acc_in=94.2 acc_out=94.1 (n_out 425)   acc_q=93.5/95.0/94.0/94.1
+xscenes  vnk  readout+bin1+span1    1     8.7     91.9  4295  1452   theta_mae=6.5 beta_mae=5.8   eq_dev=7.8deg eq_err90=0.101 (pairs 4716)   acc_in=91.3 acc_out=93.4 (n_out 425)   acc_q=94.2/92.5/88.4/93.4
+xscenes  vnk  readout+bin1+span1    2     7.5     95.5  4295  1452   theta_mae=5.6 beta_mae=5.5   eq_dev=6.8deg eq_err90=0.072 (pairs 4716)   acc_in=94.9 acc_out=96.7 (n_out 425)   acc_q=96.2/95.9/93.3/96.7
+xscenes  vnk  readout+bin1+span1    3     8.1     94.4  4295  1452   theta_mae=6.2 beta_mae=5.6   eq_dev=7.5deg eq_err90=0.082 (pairs 4716)   acc_in=93.5 acc_out=96.7 (n_out 425)   acc_q=95.5/95.6/90.4/96.7
+xscenes  vnk  readout+bin1+span1    4     7.6     94.4  4295  1452   theta_mae=6.2 beta_mae=5.1   eq_dev=7.2deg eq_err90=0.080 (pairs 4716)   acc_in=94.6 acc_out=93.6 (n_out 425)   acc_q=94.9/95.3/94.0/93.6
+xscenes  vnhyb readout+bin1+span1    0     8.8     92.6  4295  1452   theta_mae=6.0 beta_mae=7.4   eq_dev=10.1deg eq_err90=0.098 (pairs 4716)   acc_in=92.9 acc_out=91.8 (n_out 425)   acc_q=91.8/94.4/92.5/91.8
+xscenes  vnhyb readout+bin1+span1    1     9.2     93.0  4295  1452   theta_mae=6.5 beta_mae=7.8   eq_dev=10.7deg eq_err90=0.098 (pairs 4716)   acc_in=93.5 acc_out=91.8 (n_out 425)   acc_q=91.1/96.9/92.5/91.8
+xscenes  vnhyb readout+bin1+span1    2     9.1     93.0  4295  1452   theta_mae=6.2 beta_mae=7.5   eq_dev=10.6deg eq_err90=0.096 (pairs 4716)   acc_in=93.3 acc_out=92.5 (n_out 425)   acc_q=92.5/94.7/92.8/92.5
+xscenes  vnhyb readout+bin1+span1    3     8.8     93.1  4295  1452   theta_mae=6.1 beta_mae=7.3   eq_dev=10.4deg eq_err90=0.103 (pairs 4716)   acc_in=93.0 acc_out=93.4 (n_out 425)   acc_q=91.4/96.9/91.1/93.4
+xscenes  vnhyb readout+bin1+span1    4    10.9     90.4  4295  1452   theta_mae=8.6 beta_mae=8.5   eq_dev=12.9deg eq_err90=0.140 (pairs 4716)   acc_in=91.3 acc_out=88.2 (n_out 425)   acc_q=91.8/95.0/88.2/88.2
+--- paired, baseline decomp:readout (the bar) ---
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline decomp:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+decomp:readout+span1         94.26 +- 0.40                                     93.93 +- 1.19
+vntrust:readout+span1        94.93 +- 0.53   +0.67 +- 0.63   2.40   0.075     94.16 +- 0.61   +0.24 +- 1.77   0.781   0.557 0.940 0.978 0.988 0.447 | 0.126 0.983 0.405 0.843 0.091
+vnk:readout+span1            92.07 +- 0.74   -2.19 +- 1.01  -4.86   0.008     92.56 +- 1.46   -1.36 +- 2.38   0.269   0.000 0.148 0.002 0.004 0.002 | 0.007 0.926 0.365 0.252 0.003
+vnhyb:readout+span1          94.13 +- 0.28   -0.12 +- 0.56  -0.49   0.649     93.98 +- 0.59   +0.05 +- 0.87   0.910   0.067 0.427 0.410 0.848 0.492 | 0.181 0.700 0.409 0.816 0.325
+vnhybb:readout+span1         93.90 +- 0.87   -0.36 +- 1.14  -0.70   0.522     93.51 +- 1.14   -0.42 +- 1.43   0.543   0.002 0.505 0.958 0.337 0.196 | 0.073 0.691 0.821 0.428 0.087
+decomp:readout+bin1+span1    91.21 +- 1.04   -3.04 +- 1.01  -6.75   0.003     88.94 +- 2.04   -4.99 +- 1.13  <0.001   0.000 0.000 0.004 0.000 0.000 | 0.002 0.000 0.006 0.000 0.000
+vnk:readout+bin1+span1       94.06 +- 1.29   -0.19 +- 1.32  -0.33   0.761     94.92 +- 1.65   +0.99 +- 2.05   0.341   0.098 0.003 0.976 0.723 0.656 | 0.234 0.797 0.980 0.997 0.182
+vnhyb:readout+bin1+span1     92.42 +- 1.14   -1.83 +- 1.18  -3.47   0.026     91.53 +- 1.96   -2.40 +- 2.71   0.118   0.000 0.068 0.070 0.115 0.000 | 0.005 0.376 0.086 0.573 0.000
+
+# seed-level paired test on the equivariance columns of vn5_olmo_lt.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+decomp:readout+span1          9.50 +- 0.45                               0.089 +- 0.006
+vntrust:readout+span1         8.56 +- 0.47   -0.94 +- 0.62   0.028      0.079 +- 0.009   -0.011 +- 0.010   0.086
+vnk:readout+span1             6.78 +- 0.42   -2.72 +- 0.83   0.002      0.097 +- 0.003   +0.007 +- 0.007   0.080
+vnhyb:readout+span1           7.82 +- 0.26   -1.68 +- 0.32  <0.001      0.072 +- 0.006   -0.017 +- 0.011   0.026
+vnhybb:readout+span1          7.88 +- 0.13   -1.62 +- 0.56   0.003      0.088 +- 0.007   -0.001 +- 0.007   0.812
+decomp:readout+bin1+span1    12.58 +- 0.54   +3.08 +- 0.26  <0.001      0.127 +- 0.007   +0.038 +- 0.009  <0.001
+vnk:readout+bin1+span1        7.30 +- 0.37   -2.20 +- 0.53  <0.001      0.084 +- 0.011   -0.005 +- 0.010   0.317
+vnhyb:readout+bin1+span1     10.94 +- 1.12   +1.44 +- 1.08   0.041      0.107 +- 0.019   +0.018 +- 0.020   0.116
+--- paired, baseline decomp:readout+bin1 (does the VN keep an edge once decomp also gets the bin loss?) ---
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline decomp:readout+bin1+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+decomp:readout+bin1+span1    91.21 +- 1.04                                     88.94 +- 2.04
+vnk:readout+bin1+span1       94.06 +- 1.29   +2.85 +- 0.35  18.05  <0.001     94.92 +- 1.65   +5.98 +- 2.32   0.005   0.999 0.998 1.000 1.000 1.000 | 0.982 1.000 1.000 1.000 0.996
+vnhyb:readout+bin1+span1     92.42 +- 1.14   +1.21 +- 1.57   1.72   0.160     91.53 +- 1.96   +2.59 +- 2.92   0.119   0.873 1.000 0.878 0.986 0.157 | 0.677 1.000 0.867 1.000 0.339
+
+# seed-level paired test on the equivariance columns of vn5_olmo_lt.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+decomp:readout+bin1+span1    12.58 +- 0.54                               0.127 +- 0.007
+vnk:readout+bin1+span1        7.30 +- 0.37   -5.28 +- 0.44  <0.001      0.084 +- 0.011   -0.043 +- 0.006  <0.001
+vnhyb:readout+bin1+span1     10.94 +- 1.12   -1.64 +- 1.17   0.035      0.107 +- 0.019   -0.020 +- 0.018   0.069
+--- paired, bin loss within a head ---
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline vnk:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+vnk:readout+span1            92.07 +- 0.74                                     92.56 +- 1.46
+vnk:readout+bin1+span1       94.06 +- 1.29   +2.00 +- 1.95   2.29   0.084     94.92 +- 1.65   +2.35 +- 1.91   0.051   1.000 0.014 1.000 1.000 1.000 | 0.956 0.259 0.998 1.000 0.992
+
+# seed-level paired test on the equivariance columns of vn5_olmo_lt.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+vnk:readout+span1             6.78 +- 0.42                               0.097 +- 0.003
+vnk:readout+bin1+span1        7.30 +- 0.37   +0.52 +- 0.61   0.131      0.084 +- 0.011   -0.013 +- 0.013   0.095
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline vnhyb:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+vnhyb:readout+span1          94.13 +- 0.28                                     93.98 +- 0.59
+vnhyb:readout+bin1+span1     92.42 +- 1.14   -1.71 +- 1.12  -3.42   0.027     91.53 +- 1.96   -2.45 +- 2.12   0.061   0.018 0.065 0.084 0.012 0.000 | 0.034 0.157 0.074 0.194 0.000
+
+# seed-level paired test on the equivariance columns of vn5_olmo_lt.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+vnhyb:readout+span1           7.82 +- 0.26                               0.072 +- 0.006
+vnhyb:readout+bin1+span1     10.94 +- 1.12   +3.12 +- 1.19   0.004      0.107 +- 0.019   +0.035 +- 0.021   0.019
+--- paired, hybrid vs its parents ---
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline vntrust:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+vntrust:readout+span1        94.93 +- 0.53                                     94.16 +- 0.61
+vnhyb:readout+span1          94.13 +- 0.28   -0.80 +- 0.53  -3.40   0.027     93.98 +- 0.59   -0.19 +- 1.15   0.732   0.045 0.047 0.011 0.098 0.547 | 0.578 0.054 0.497 0.491 0.825
+vnhybb:readout+span1         93.90 +- 0.87   -1.03 +- 0.85  -2.72   0.053     93.51 +- 1.14   -0.66 +- 1.32   0.328   0.001 0.061 0.502 0.004 0.250 | 0.299 0.039 0.905 0.111 0.359
+
+# seed-level paired test on the equivariance columns of vn5_olmo_lt.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+vntrust:readout+span1         8.56 +- 0.47                               0.079 +- 0.009
+vnhyb:readout+span1           7.82 +- 0.26   -0.74 +- 0.56   0.043      0.072 +- 0.006   -0.006 +- 0.010   0.243
+vnhybb:readout+span1          7.88 +- 0.13   -0.68 +- 0.44   0.027      0.088 +- 0.007   +0.010 +- 0.007   0.034
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline vnk:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+vnk:readout+span1            92.07 +- 0.74                                     92.56 +- 1.46
+vnhyb:readout+span1          94.13 +- 0.28   +2.07 +- 0.83   5.56   0.005     93.98 +- 0.59   +1.41 +- 1.91   0.174   1.000 0.818 0.999 1.000 0.998 | 0.953 0.160 0.572 0.989 0.993
+vnhybb:readout+span1         93.90 +- 0.87   +1.83 +- 0.98   4.16   0.014     93.51 +- 1.14   +0.94 +- 1.33   0.189   0.988 0.884 1.000 0.993 0.993 | 0.820 0.148 0.941 0.708 0.958
+
+# seed-level paired test on the equivariance columns of vn5_olmo_lt.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+vnk:readout+span1             6.78 +- 0.42                               0.097 +- 0.003
+vnhyb:readout+span1           7.82 +- 0.26   +1.04 +- 0.60   0.018      0.072 +- 0.006   -0.024 +- 0.008   0.003
+vnhybb:readout+span1          7.88 +- 0.13   +1.10 +- 0.39   0.003      0.088 +- 0.007   -0.008 +- 0.007   0.054
+--- deviation percentiles and bin-flip split ---
+# deviation distribution over same-scene test pairs, 5 seeds pooled; dump prefix dumps/vn5_olmo_lt
+head                        pairs   mean  median    p90    p99  >45deg | 90-pairs   flip flip|dev<=45 flip|dev>45 share of flips from dev>45 | per-seed median / p90
+decomp:readout+span1         9980   9.48    7.64  19.91  35.66   0.23% |     4716  0.089        0.088       0.688                       2.1% | 7.3/19.0 8.0/21.0 7.8/20.2 7.3/19.1 7.8/20.1
+vntrust:readout+span1        9980   8.57    6.89  17.93  32.83   0.13% |     4716  0.078        0.077       0.771                       1.5% | 6.7/17.7 6.8/18.1 6.5/16.6 7.0/17.7 7.5/19.6
+vnk:readout+span1            9980   6.80    5.25  14.41  28.45   0.10% |     4716  0.097        0.096       0.591                       0.6% | 5.4/14.9 5.0/13.5 5.2/14.6 5.7/15.5 5.0/13.4
+vnhyb:readout+span1          9980   7.84    6.21  16.51  30.13   0.13% |     4716  0.072        0.071       0.815                       1.3% | 6.3/16.7 6.5/17.4 6.2/16.3 6.0/15.6 6.0/16.5
+vnhybb:readout+span1         9980   7.87    6.16  16.67  31.41   0.18% |     4716  0.089        0.087       0.787                       1.8% | 6.2/17.1 6.2/16.3 5.9/16.5 6.2/16.9 6.2/16.5
+decomp:readout+bin1+span1    9980  12.57   10.11  26.42  47.62   1.32% |     4716  0.127        0.121       0.566                       6.4% | 9.7/25.9 10.9/28.3 10.1/25.8 9.8/25.5 10.1/26.4
+vnk:readout+bin1+span1       9980   7.28    5.66  15.44  29.49   0.16% |     4716  0.084        0.082       0.977                       2.1% | 5.6/15.4 5.9/16.4 5.4/14.2 5.9/15.7 5.6/15.4
+vnhyb:readout+bin1+span1     9980  10.92    8.72  23.09  40.50   0.62% |     4716  0.107        0.103       0.616                       4.2% | 8.3/21.1 8.6/22.8 8.4/22.5 8.4/21.8 10.2/27.1
+=== olmo number token, joint pairs, five seeds, paired (control) ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (7216, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  decomp readout+span1    0     1.3     99.9  4295  1452   theta_mae=0.5 beta_mae=1.0   eq_dev=1.6deg eq_err90=0.003 (pairs 4716)   acc_in=99.9 acc_out=99.8 (n_out 425)   acc_q=99.7/100.0/100.0/99.8
+xscenes  decomp readout+span1    1     1.2    100.0  4295  1452   theta_mae=0.3 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  decomp readout+span1    2     1.2     99.8  4295  1452   theta_mae=0.3 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/99.8/100.0
+xscenes  decomp readout+span1    3     1.1     99.9  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/100.0/100.0
+xscenes  decomp readout+span1    4     1.4     99.9  4295  1452   theta_mae=0.4 beta_mae=1.3   eq_dev=1.8deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=99.7/100.0/100.0/100.0
+xscenes  vnk  readout+span1    0     2.1    100.0  4295  1452   theta_mae=0.7 beta_mae=1.9   eq_dev=0.9deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vnk  readout+span1    1     2.3     99.9  4295  1452   theta_mae=0.6 beta_mae=2.1   eq_dev=0.9deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/100.0/100.0
+xscenes  vnk  readout+span1    2     2.0    100.0  4295  1452   theta_mae=0.6 beta_mae=1.9   eq_dev=1.0deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vnk  readout+span1    3     2.1     99.9  4295  1452   theta_mae=0.5 beta_mae=2.0   eq_dev=0.9deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/100.0/100.0
+xscenes  vnk  readout+span1    4     2.1     99.9  4295  1452   theta_mae=0.7 beta_mae=1.8   eq_dev=0.9deg eq_err90=0.002 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.5/100.0
+xscenes  vnhyb readout+span1    0     1.3     99.8  4295  1452   theta_mae=0.7 beta_mae=1.2   eq_dev=1.5deg eq_err90=0.003 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.3/99.7/100.0/100.0
+xscenes  vnhyb readout+span1    1     1.2     99.9  4295  1452   theta_mae=0.7 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.8/100.0
+xscenes  vnhyb readout+span1    2     1.3     99.7  4295  1452   theta_mae=0.7 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.007 (pairs 4716)   acc_in=99.5 acc_out=100.0 (n_out 425)   acc_q=99.7/99.4/99.5/100.0
+xscenes  vnhyb readout+span1    3     1.3     99.8  4295  1452   theta_mae=0.7 beta_mae=1.1   eq_dev=1.4deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/99.8/100.0
+xscenes  vnhyb readout+span1    4     1.2     99.7  4295  1452   theta_mae=0.6 beta_mae=1.1   eq_dev=1.4deg eq_err90=0.006 (pairs 4716)   acc_in=99.6 acc_out=99.8 (n_out 425)   acc_q=99.7/99.4/99.8/99.8
+xscenes  decomp readout+bin1+span1    0     4.7     97.9  4295  1452   theta_mae=1.8 beta_mae=4.2   eq_dev=5.6deg eq_err90=0.034 (pairs 4716)   acc_in=97.5 acc_out=98.8 (n_out 425)   acc_q=96.9/97.2/98.1/98.8
+xscenes  decomp readout+bin1+span1    1     4.7     98.0  4295  1452   theta_mae=1.9 beta_mae=4.2   eq_dev=5.4deg eq_err90=0.032 (pairs 4716)   acc_in=97.9 acc_out=98.4 (n_out 425)   acc_q=97.9/97.8/97.8/98.4
+xscenes  decomp readout+bin1+span1    2     4.7     97.2  4295  1452   theta_mae=1.9 beta_mae=4.3   eq_dev=5.6deg eq_err90=0.036 (pairs 4716)   acc_in=96.8 acc_out=98.1 (n_out 425)   acc_q=96.2/95.9/97.8/98.1
+xscenes  decomp readout+bin1+span1    3     4.5     98.1  4295  1452   theta_mae=1.9 beta_mae=4.0   eq_dev=5.1deg eq_err90=0.031 (pairs 4716)   acc_in=98.2 acc_out=97.9 (n_out 425)   acc_q=97.9/98.1/98.6/97.9
+xscenes  decomp readout+bin1+span1    4     4.5     97.7  4295  1452   theta_mae=1.9 beta_mae=4.2   eq_dev=5.4deg eq_err90=0.036 (pairs 4716)   acc_in=97.8 acc_out=97.6 (n_out 425)   acc_q=98.3/97.5/97.6/97.6
+xscenes  vnhyb readout+bin1+span1    0     5.3     97.6  4295  1452   theta_mae=0.5 beta_mae=5.3   eq_dev=6.5deg eq_err90=0.040 (pairs 4716)   acc_in=97.9 acc_out=96.9 (n_out 425)   acc_q=96.9/98.1/98.3/96.9
+xscenes  vnhyb readout+bin1+span1    1     5.3     97.3  4295  1452   theta_mae=0.5 beta_mae=5.3   eq_dev=6.4deg eq_err90=0.038 (pairs 4716)   acc_in=97.7 acc_out=96.5 (n_out 425)   acc_q=97.3/98.1/97.6/96.5
+xscenes  vnhyb readout+bin1+span1    2     5.2     97.7  4295  1452   theta_mae=0.6 beta_mae=5.2   eq_dev=6.4deg eq_err90=0.037 (pairs 4716)   acc_in=97.9 acc_out=97.4 (n_out 425)   acc_q=97.9/97.5/98.1/97.4
+xscenes  vnhyb readout+bin1+span1    3     5.5     97.9  4295  1452   theta_mae=0.4 beta_mae=5.5   eq_dev=6.8deg eq_err90=0.033 (pairs 4716)   acc_in=98.1 acc_out=97.6 (n_out 425)   acc_q=97.3/98.1/98.6/97.6
+xscenes  vnhyb readout+bin1+span1    4     5.2     96.9  4295  1452   theta_mae=0.5 beta_mae=5.2   eq_dev=6.5deg eq_err90=0.041 (pairs 4716)   acc_in=97.1 acc_out=96.5 (n_out 425)   acc_q=96.2/97.5/97.3/96.5
+--- paired, baseline decomp:readout ---
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline decomp:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+decomp:readout+span1         99.90 +- 0.08                                     99.95 +- 0.11
+vnk:readout+span1            99.94 +- 0.06   +0.04 +- 0.13   0.74   0.501    100.00 +- 0.00   +0.05 +- 0.11   0.374   0.933 0.182 0.974 0.503 0.290 | 0.817 0.500 0.500 0.500 0.500
+vnhyb:readout+span1          99.77 +- 0.12   -0.14 +- 0.08  -3.65   0.022     99.95 +- 0.11   +0.00 +- 0.17   1.000   0.284 0.186 0.204 0.069 0.010 | 0.817 0.500 0.500 0.500 0.179
+decomp:readout+bin1+span1    97.78 +- 0.37   -2.12 +- 0.31 -15.14  <0.001     98.16 +- 0.45   -1.79 +- 0.54   0.002   0.000 0.000 0.000 0.000 0.000 | 0.009 0.000 0.000 0.000 0.000
+vnhyb:readout+bin1+span1     97.49 +- 0.40   -2.41 +- 0.44 -12.30  <0.001     96.99 +- 0.54   -2.96 +- 0.54  <0.001   0.000 0.000 0.000 0.000 0.000 | 0.000 0.000 0.000 0.000 0.000
+
+# seed-level paired test on the equivariance columns of vn5_olmo_num.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+decomp:readout+span1          1.60 +- 0.12                               0.002 +- 0.002
+vnk:readout+span1             0.92 +- 0.04   -0.68 +- 0.13  <0.001      0.001 +- 0.001   -0.001 +- 0.002   0.394
+vnhyb:readout+span1           1.46 +- 0.05   -0.14 +- 0.15   0.108      0.004 +- 0.002   +0.002 +- 0.002   0.051
+decomp:readout+bin1+span1     5.42 +- 0.20   +3.82 +- 0.20  <0.001      0.034 +- 0.002   +0.032 +- 0.002  <0.001
+vnhyb:readout+bin1+span1      6.52 +- 0.16   +4.92 +- 0.23  <0.001      0.038 +- 0.003   +0.036 +- 0.003  <0.001
+# deviation distribution over same-scene test pairs, 5 seeds pooled; dump prefix dumps/vn5_olmo_num
+head                        pairs   mean  median    p90    p99  >45deg | 90-pairs   flip flip|dev<=45 flip|dev>45 share of flips from dev>45 | per-seed median / p90
+decomp:readout+span1         9980   1.60    1.26   3.39   6.17   0.00% |     4716  0.002        0.002         nan                       0.0% | 1.3/3.3 1.2/3.3 1.2/3.3 1.2/3.2 1.4/3.8
+vnk:readout+span1            9980   0.93    0.76   1.96   3.18   0.00% |     4716  0.001        0.001         nan                       0.0% | 0.8/2.0 0.8/2.0 0.8/2.0 0.7/2.0 0.7/1.9
+vnhyb:readout+span1          9980   1.47    1.17   3.13   5.45   0.00% |     4716  0.004        0.004         nan                       0.0% | 1.1/3.2 1.2/3.2 1.2/3.2 1.1/3.0 1.1/3.1
+decomp:readout+bin1+span1    9980   5.42    4.51  11.28  17.95   0.00% |     4716  0.034        0.034         nan                       0.0% | 4.6/11.6 4.6/11.2 4.6/11.7 4.3/10.6 4.5/11.4
+vnhyb:readout+bin1+span1     9980   6.52    5.39  13.66  21.91   0.00% |     4716  0.038        0.038         nan                       0.0% | 5.4/13.7 5.3/13.4 5.2/13.4 5.6/14.3 5.4/13.5
+##### DONE vn5 olmo #####

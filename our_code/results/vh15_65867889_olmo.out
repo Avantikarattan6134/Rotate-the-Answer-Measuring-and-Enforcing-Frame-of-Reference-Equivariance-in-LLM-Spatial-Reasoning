@@ -1,0 +1,162 @@
+##### VH15 olmo #####
+=== vn5 heads vs mlp (wave-4d mlp dumps, same seeds) ===
+--- last token ---
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline mlp:out+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+mlp:out+span1                90.22 +- 1.02                                     89.88 +- 0.71
+decomp:readout+span1         94.26 +- 0.40   +4.04 +- 0.94   9.61  <0.001     93.93 +- 1.19   +4.05 +- 1.62   0.005   1.000 1.000 1.000 1.000 1.000 | 1.000 0.940 0.996 0.926 1.000
+vntrust:readout+span1        94.93 +- 0.53   +4.71 +- 0.97  10.85  <0.001     94.16 +- 0.61   +4.28 +- 0.75  <0.001   1.000 1.000 1.000 1.000 1.000 | 0.995 0.999 0.995 0.987 0.997
+vnk:readout+span1            92.07 +- 0.74   +1.85 +- 1.52   2.71   0.053     92.56 +- 1.46   +2.68 +- 1.49   0.016   0.617 1.000 0.993 0.711 0.990 | 0.924 0.998 0.992 0.767 0.787
+vnhyb:readout+span1          94.13 +- 0.28   +3.91 +- 0.84  10.38  <0.001     93.98 +- 0.59   +4.09 +- 0.81  <0.001   1.000 1.000 1.000 1.000 1.000 | 0.998 0.972 0.996 0.988 1.000
+vnhybb:readout+span1         93.90 +- 0.87   +3.68 +- 1.69   4.88   0.008     93.51 +- 1.14   +3.62 +- 1.35   0.004   0.981 1.000 1.000 0.995 1.000 | 0.984 0.982 1.000 0.876 0.989
+vnk:readout+bin1+span1       94.06 +- 1.29   +3.84 +- 1.45   5.93   0.004     94.92 +- 1.65   +5.04 +- 1.21  <0.001   1.000 0.998 1.000 1.000 1.000 | 0.998 0.986 1.000 1.000 0.998
+--- number token ---
+# paired comparison on 1452 test items (425 out of range), 5 seeds, baseline mlp:out+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+mlp:out+span1                97.45 +- 0.35                                     97.88 +- 0.69
+decomp:readout+span1         99.90 +- 0.08   +2.45 +- 0.37  14.71  <0.001     99.95 +- 0.11   +2.07 +- 0.67   0.002   1.000 1.000 1.000 1.000 1.000 | 1.000 0.996 1.000 1.000 1.000
+vnk:readout+span1            99.94 +- 0.06   +2.49 +- 0.33  16.99  <0.001    100.00 +- 0.00   +2.12 +- 0.69   0.002   1.000 1.000 1.000 1.000 1.000 | 1.000 0.996 1.000 1.000 1.000
+vnhyb:readout+span1          99.77 +- 0.12   +2.31 +- 0.34  15.09  <0.001     99.95 +- 0.11   +2.07 +- 0.63   0.002   1.000 1.000 1.000 1.000 1.000 | 1.000 0.996 1.000 1.000 1.000
+=== olmo last token, decomp vs vntrust vs vnhyb, 15 seeds ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (7216, 4096)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  decomp readout+span1    0     7.2     95.0  4295  1452   theta_mae=6.1 beta_mae=3.8   eq_dev=9.1deg eq_err90=0.086 (pairs 4716)   acc_in=94.9 acc_out=95.1 (n_out 425)   acc_q=95.5/95.9/93.7/95.1
+xscenes  decomp readout+span1    1     8.1     94.1  4295  1452   theta_mae=6.6 beta_mae=4.3   eq_dev=10.1deg eq_err90=0.091 (pairs 4716)   acc_in=94.8 acc_out=92.2 (n_out 425)   acc_q=96.9/95.3/93.0/92.2
+xscenes  decomp readout+span1    2     7.5     94.1  4295  1452   theta_mae=5.9 beta_mae=4.5   eq_dev=9.7deg eq_err90=0.084 (pairs 4716)   acc_in=94.1 acc_out=94.4 (n_out 425)   acc_q=93.5/95.9/93.0/94.4
+xscenes  decomp readout+span1    3     7.0     94.0  4295  1452   theta_mae=5.7 beta_mae=3.7   eq_dev=9.0deg eq_err90=0.098 (pairs 4716)   acc_in=94.4 acc_out=93.2 (n_out 425)   acc_q=95.5/95.0/93.0/93.2
+xscenes  decomp readout+span1    4     7.5     94.1  4295  1452   theta_mae=5.9 beta_mae=4.2   eq_dev=9.6deg eq_err90=0.087 (pairs 4716)   acc_in=93.8 acc_out=94.8 (n_out 425)   acc_q=94.9/94.7/92.3/94.8
+xscenes  decomp readout+span1    5     7.4     94.9  4295  1452   theta_mae=6.2 beta_mae=4.1   eq_dev=9.5deg eq_err90=0.080 (pairs 4716)   acc_in=94.8 acc_out=95.1 (n_out 425)   acc_q=94.9/95.9/94.0/95.1
+xscenes  decomp readout+span1    6     7.2     94.5  4295  1452   theta_mae=5.9 beta_mae=4.1   eq_dev=9.2deg eq_err90=0.083 (pairs 4716)   acc_in=94.4 acc_out=94.8 (n_out 425)   acc_q=94.5/94.1/94.5/94.8
+xscenes  decomp readout+span1    7     7.9     93.2  4295  1452   theta_mae=6.6 beta_mae=4.3   eq_dev=10.0deg eq_err90=0.099 (pairs 4716)   acc_in=93.0 acc_out=93.6 (n_out 425)   acc_q=94.2/94.1/91.3/93.6
+xscenes  decomp readout+span1    8     7.6     93.4  4295  1452   theta_mae=6.1 beta_mae=4.1   eq_dev=9.6deg eq_err90=0.105 (pairs 4716)   acc_in=93.8 acc_out=92.5 (n_out 425)   acc_q=95.9/94.4/91.8/92.5
+xscenes  decomp readout+span1    9     7.9     93.5  4295  1452   theta_mae=6.6 beta_mae=4.0   eq_dev=9.8deg eq_err90=0.099 (pairs 4716)   acc_in=94.4 acc_out=91.5 (n_out 425)   acc_q=95.9/95.6/92.3/91.5
+xscenes  decomp readout+span1   10     7.8     94.1  4295  1452   theta_mae=6.3 beta_mae=4.0   eq_dev=10.0deg eq_err90=0.094 (pairs 4716)   acc_in=93.8 acc_out=94.8 (n_out 425)   acc_q=93.5/94.1/93.7/94.8
+xscenes  decomp readout+span1   11     7.4     93.5  4295  1452   theta_mae=6.3 beta_mae=4.0   eq_dev=9.6deg eq_err90=0.099 (pairs 4716)   acc_in=92.8 acc_out=95.1 (n_out 425)   acc_q=94.9/93.8/90.6/95.1
+xscenes  decomp readout+span1   12     7.3     94.2  4295  1452   theta_mae=6.2 beta_mae=4.0   eq_dev=9.5deg eq_err90=0.085 (pairs 4716)   acc_in=94.4 acc_out=93.6 (n_out 425)   acc_q=95.9/94.4/93.5/93.6
+xscenes  decomp readout+span1   13     7.4     94.4  4295  1452   theta_mae=6.3 beta_mae=3.7   eq_dev=9.3deg eq_err90=0.088 (pairs 4716)   acc_in=94.4 acc_out=94.6 (n_out 425)   acc_q=95.5/95.0/93.0/94.6
+xscenes  decomp readout+span1   14     7.7     93.3  4295  1452   theta_mae=6.2 beta_mae=4.2   eq_dev=9.7deg eq_err90=0.097 (pairs 4716)   acc_in=93.3 acc_out=93.2 (n_out 425)   acc_q=95.2/94.1/91.3/93.2
+xscenes  vntrust readout+span1    0     6.6     95.0  4295  1452   theta_mae=5.7 beta_mae=3.3   eq_dev=8.4deg eq_err90=0.082 (pairs 4716)   acc_in=95.5 acc_out=93.9 (n_out 425)   acc_q=96.2/96.2/94.5/93.9
+xscenes  vntrust readout+span1    1     6.8     95.0  4295  1452   theta_mae=5.4 beta_mae=4.0   eq_dev=8.6deg eq_err90=0.082 (pairs 4716)   acc_in=95.0 acc_out=95.1 (n_out 425)   acc_q=95.2/95.9/94.2/95.1
+xscenes  vntrust readout+span1    2     6.4     95.2  4295  1452   theta_mae=5.3 beta_mae=3.4   eq_dev=8.0deg eq_err90=0.066 (pairs 4716)   acc_in=95.7 acc_out=94.1 (n_out 425)   acc_q=95.9/96.6/94.9/94.1
+xscenes  vntrust readout+span1    3     6.9     95.3  4295  1452   theta_mae=5.6 beta_mae=3.8   eq_dev=8.5deg eq_err90=0.074 (pairs 4716)   acc_in=95.7 acc_out=94.4 (n_out 425)   acc_q=97.3/96.9/93.7/94.4
+xscenes  vntrust readout+span1    4     7.4     94.0  4295  1452   theta_mae=6.0 beta_mae=3.9   eq_dev=9.3deg eq_err90=0.089 (pairs 4716)   acc_in=94.3 acc_out=93.4 (n_out 425)   acc_q=94.9/94.7/93.5/93.4
+xscenes  vntrust readout+span1    5     7.3     94.6  4295  1452   theta_mae=6.2 beta_mae=3.7   eq_dev=9.2deg eq_err90=0.088 (pairs 4716)   acc_in=94.3 acc_out=95.3 (n_out 425)   acc_q=94.5/95.6/93.0/95.3
+xscenes  vntrust readout+span1    6     7.4     93.8  4295  1452   theta_mae=6.2 beta_mae=3.9   eq_dev=9.1deg eq_err90=0.091 (pairs 4716)   acc_in=93.9 acc_out=93.6 (n_out 425)   acc_q=95.9/93.1/93.0/93.6
+xscenes  vntrust readout+span1    7     8.1     92.6  4295  1452   theta_mae=6.9 beta_mae=4.0   eq_dev=10.0deg eq_err90=0.106 (pairs 4716)   acc_in=93.0 acc_out=91.5 (n_out 425)   acc_q=95.5/91.9/92.0/91.5
+xscenes  vntrust readout+span1    8     6.9     95.1  4295  1452   theta_mae=5.8 beta_mae=3.7   eq_dev=8.5deg eq_err90=0.075 (pairs 4716)   acc_in=95.1 acc_out=95.1 (n_out 425)   acc_q=95.9/95.9/94.0/95.1
+xscenes  vntrust readout+span1    9     7.2     93.9  4295  1452   theta_mae=5.9 beta_mae=3.9   eq_dev=8.6deg eq_err90=0.088 (pairs 4716)   acc_in=93.4 acc_out=95.1 (n_out 425)   acc_q=94.9/94.4/91.6/95.1
+xscenes  vntrust readout+span1   10     6.5     95.8  4295  1452   theta_mae=5.5 beta_mae=3.6   eq_dev=8.1deg eq_err90=0.065 (pairs 4716)   acc_in=96.1 acc_out=95.1 (n_out 425)   acc_q=97.9/96.6/94.5/95.1
+xscenes  vntrust readout+span1   11     6.8     95.3  4295  1452   theta_mae=5.5 beta_mae=3.5   eq_dev=8.3deg eq_err90=0.075 (pairs 4716)   acc_in=94.9 acc_out=96.2 (n_out 425)   acc_q=95.2/96.6/93.5/96.2
+xscenes  vntrust readout+span1   12     6.8     94.7  4295  1452   theta_mae=5.7 beta_mae=3.6   eq_dev=8.6deg eq_err90=0.083 (pairs 4716)   acc_in=94.7 acc_out=94.6 (n_out 425)   acc_q=94.2/96.2/94.0/94.6
+xscenes  vntrust readout+span1   13     7.0     94.3  4295  1452   theta_mae=5.8 beta_mae=3.8   eq_dev=8.6deg eq_err90=0.081 (pairs 4716)   acc_in=94.2 acc_out=94.6 (n_out 425)   acc_q=94.5/94.4/93.7/94.6
+xscenes  vntrust readout+span1   14     7.1     94.8  4295  1452   theta_mae=5.9 beta_mae=3.9   eq_dev=9.1deg eq_err90=0.083 (pairs 4716)   acc_in=95.2 acc_out=93.9 (n_out 425)   acc_q=95.5/96.9/93.7/93.9
+xscenes  vnhyb readout+span1    0     7.1     94.0  4295  1452   theta_mae=6.5 beta_mae=4.1   eq_dev=7.9deg eq_err90=0.072 (pairs 4716)   acc_in=94.0 acc_out=94.1 (n_out 425)   acc_q=93.2/96.6/92.5/94.1
+xscenes  vnhyb readout+span1    1     7.2     93.9  4295  1452   theta_mae=6.4 beta_mae=4.2   eq_dev=8.2deg eq_err90=0.079 (pairs 4716)   acc_in=94.4 acc_out=92.9 (n_out 425)   acc_q=93.2/96.6/93.5/92.9
+xscenes  vnhyb readout+span1    2     7.0     94.0  4295  1452   theta_mae=6.4 beta_mae=3.8   eq_dev=7.8deg eq_err90=0.076 (pairs 4716)   acc_in=94.0 acc_out=94.1 (n_out 425)   acc_q=94.2/95.9/92.3/94.1
+xscenes  vnhyb readout+span1    3     6.8     94.6  4295  1452   theta_mae=6.1 beta_mae=4.0   eq_dev=7.5deg eq_err90=0.062 (pairs 4716)   acc_in=94.7 acc_out=94.4 (n_out 425)   acc_q=94.2/97.2/93.3/94.4
+xscenes  vnhyb readout+span1    4     6.9     94.1  4295  1452   theta_mae=6.4 beta_mae=4.2   eq_dev=7.7deg eq_err90=0.072 (pairs 4716)   acc_in=94.0 acc_out=94.4 (n_out 425)   acc_q=93.8/95.3/93.0/94.4
+xscenes  vnhyb readout+span1    5     7.4     94.8  4295  1452   theta_mae=6.9 beta_mae=4.2   eq_dev=8.0deg eq_err90=0.061 (pairs 4716)   acc_in=94.8 acc_out=94.6 (n_out 425)   acc_q=94.9/95.6/94.2/94.6
+xscenes  vnhyb readout+span1    6     6.9     94.5  4295  1452   theta_mae=6.2 beta_mae=4.3   eq_dev=8.1deg eq_err90=0.075 (pairs 4716)   acc_in=94.9 acc_out=93.4 (n_out 425)   acc_q=93.5/95.9/95.2/93.4
+xscenes  vnhyb readout+span1    7     7.3     93.8  4295  1452   theta_mae=6.4 beta_mae=4.4   eq_dev=8.1deg eq_err90=0.077 (pairs 4716)   acc_in=93.3 acc_out=95.1 (n_out 425)   acc_q=93.2/93.4/93.3/95.1
+xscenes  vnhyb readout+span1    8     7.0     94.6  4295  1452   theta_mae=6.3 beta_mae=4.1   eq_dev=7.7deg eq_err90=0.071 (pairs 4716)   acc_in=94.9 acc_out=93.9 (n_out 425)   acc_q=94.5/95.9/94.5/93.9
+xscenes  vnhyb readout+span1    9     7.2     94.6  4295  1452   theta_mae=6.5 beta_mae=4.2   eq_dev=7.6deg eq_err90=0.065 (pairs 4716)   acc_in=94.6 acc_out=94.6 (n_out 425)   acc_q=93.8/96.6/93.7/94.6
+xscenes  vnhyb readout+span1   10     6.9     94.4  4295  1452   theta_mae=6.2 beta_mae=3.9   eq_dev=7.8deg eq_err90=0.078 (pairs 4716)   acc_in=94.8 acc_out=93.2 (n_out 425)   acc_q=93.8/96.6/94.2/93.2
+xscenes  vnhyb readout+span1   11     6.7     94.7  4295  1452   theta_mae=6.1 beta_mae=4.0   eq_dev=7.7deg eq_err90=0.063 (pairs 4716)   acc_in=94.7 acc_out=94.6 (n_out 425)   acc_q=94.9/95.6/94.0/94.6
+xscenes  vnhyb readout+span1   12     6.8     94.6  4295  1452   theta_mae=6.2 beta_mae=4.2   eq_dev=7.8deg eq_err90=0.078 (pairs 4716)   acc_in=94.8 acc_out=94.1 (n_out 425)   acc_q=93.2/96.9/94.5/94.1
+xscenes  vnhyb readout+span1   13     7.1     94.4  4295  1452   theta_mae=6.5 beta_mae=4.5   eq_dev=8.0deg eq_err90=0.067 (pairs 4716)   acc_in=94.4 acc_out=94.4 (n_out 425)   acc_q=92.8/95.3/94.9/94.4
+xscenes  vnhyb readout+span1   14     9.1     91.3  4295  1452   theta_mae=8.5 beta_mae=5.3   eq_dev=10.0deg eq_err90=0.110 (pairs 4716)   acc_in=91.8 acc_out=90.1 (n_out 425)   acc_q=92.8/93.1/90.1/90.1
+--- paired, baseline decomp ---
+# paired comparison on 1452 test items (425 out of range), 15 seeds, baseline decomp:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+decomp:readout+span1         94.01 +- 0.56                                     93.90 +- 1.16
+vntrust:readout+span1        94.63 +- 0.82   +0.62 +- 0.90   2.67   0.018     94.38 +- 1.08   +0.49 +- 1.63   0.267   0.557 0.940 0.978 0.988 0.447 0.285 0.142 0.194 0.998 0.707 0.998 1.000 0.799 0.412 0.993 | 0.126 0.983 0.405 0.843 0.091 0.590 0.170 0.047 0.986 0.999 0.579 0.920 0.796 0.501 0.718
+vnhyb:readout+span1          94.16 +- 0.85   +0.15 +- 0.83   0.68   0.505     93.85 +- 1.18   -0.05 +- 1.49   0.904   0.067 0.427 0.410 0.848 0.492 0.413 0.499 0.818 0.975 0.952 0.665 0.981 0.753 0.494 0.005 | 0.181 0.700 0.409 0.816 0.325 0.339 0.129 0.952 0.871 0.989 0.075 0.336 0.683 0.414 0.017
+
+# seed-level paired test on the equivariance columns of vh15_olmo_lt.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+decomp:readout+span1          9.58 +- 0.33                               0.092 +- 0.008
+vntrust:readout+span1         8.73 +- 0.52   -0.85 +- 0.58  <0.001      0.082 +- 0.010   -0.010 +- 0.013   0.012
+vnhyb:readout+span1           7.99 +- 0.59   -1.59 +- 0.62  <0.001      0.074 +- 0.012   -0.018 +- 0.013  <0.001
+--- paired, baseline vntrust ---
+# paired comparison on 1452 test items (425 out of range), 15 seeds, baseline vntrust:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+vntrust:readout+span1        94.63 +- 0.82                                     94.38 +- 1.08
+vnhyb:readout+span1          94.16 +- 0.85   -0.47 +- 1.15  -1.59   0.135     93.85 +- 1.18   -0.53 +- 1.61   0.221   0.045 0.047 0.011 0.098 0.547 0.633 0.847 0.957 0.215 0.884 0.006 0.098 0.442 0.581 0.000 | 0.578 0.054 0.497 0.491 0.825 0.277 0.431 0.997 0.142 0.311 0.040 0.043 0.335 0.415 0.005
+
+# seed-level paired test on the equivariance columns of vh15_olmo_lt.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+vntrust:readout+span1         8.73 +- 0.52                               0.082 +- 0.010
+vnhyb:readout+span1           7.99 +- 0.59   -0.73 +- 0.65  <0.001      0.074 +- 0.012   -0.008 +- 0.015   0.059
+# deviation distribution over same-scene test pairs, 15 seeds pooled; dump prefix dumps/vh15_olmo_lt
+head                        pairs   mean  median    p90    p99  >45deg | 90-pairs   flip flip|dev<=45 flip|dev>45 share of flips from dev>45 | per-seed median / p90
+decomp:readout+span1         9980   9.57    7.69  20.02  36.26   0.30% |     4716  0.092        0.090       0.588                       2.2% | 7.3/19.0 8.0/21.0 7.8/20.2 7.3/19.1 7.8/20.1 7.6/19.5 7.5/19.0 8.0/20.9 7.7/20.0 7.7/20.7 8.2/20.8 7.6/20.2 7.5/19.9 7.6/19.3 7.8/20.5
+vntrust:readout+span1        9980   8.74    7.01  18.31  33.21   0.17% |     4716  0.082        0.081       0.705                       1.7% | 6.7/17.7 6.8/18.1 6.5/16.6 7.0/17.7 7.5/19.6 7.5/19.1 7.3/19.3 7.9/21.2 6.7/17.6 6.9/18.4 6.4/17.1 6.8/17.2 6.9/17.8 7.1/18.0 7.4/19.0
+vnhyb:readout+span1          9980   8.00    6.32  16.90  31.08   0.15% |     4716  0.074        0.073       0.759                       1.6% | 6.3/16.7 6.5/17.4 6.2/16.3 6.0/15.6 6.0/16.5 6.4/16.8 6.4/17.2 6.4/16.8 6.1/16.3 5.9/16.0 6.1/16.6 6.2/16.3 6.3/16.6 6.4/17.1 7.7/21.3
+=== olmo number token, decomp vs vntrust vs vnhyb, 15 seeds ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (7216, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+xscenes  decomp readout+span1    0     1.3     99.9  4295  1452   theta_mae=0.5 beta_mae=1.0   eq_dev=1.6deg eq_err90=0.003 (pairs 4716)   acc_in=99.9 acc_out=99.8 (n_out 425)   acc_q=99.7/100.0/100.0/99.8
+xscenes  decomp readout+span1    1     1.2    100.0  4295  1452   theta_mae=0.3 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  decomp readout+span1    2     1.2     99.8  4295  1452   theta_mae=0.3 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/99.8/100.0
+xscenes  decomp readout+span1    3     1.1     99.9  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/100.0/100.0
+xscenes  decomp readout+span1    4     1.4     99.9  4295  1452   theta_mae=0.4 beta_mae=1.3   eq_dev=1.8deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=99.7/100.0/100.0/100.0
+xscenes  decomp readout+span1    5     1.4     99.7  4295  1452   theta_mae=0.3 beta_mae=1.4   eq_dev=1.9deg eq_err90=0.006 (pairs 4716)   acc_in=99.5 acc_out=100.0 (n_out 425)   acc_q=99.7/99.4/99.5/100.0
+xscenes  decomp readout+span1    6     1.1     99.9  4295  1452   theta_mae=0.5 beta_mae=1.0   eq_dev=1.5deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/99.8/100.0
+xscenes  decomp readout+span1    7     1.3     99.9  4295  1452   theta_mae=0.3 beta_mae=1.2   eq_dev=1.7deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/100.0/100.0
+xscenes  decomp readout+span1    8     1.2     99.9  4295  1452   theta_mae=0.4 beta_mae=1.2   eq_dev=1.6deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.5/100.0
+xscenes  decomp readout+span1    9     1.2     99.6  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.007 (pairs 4716)   acc_in=99.4 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/99.0/100.0
+xscenes  decomp readout+span1   10     1.1     99.8  4295  1452   theta_mae=0.4 beta_mae=1.0   eq_dev=1.5deg eq_err90=0.003 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.3/100.0
+xscenes  decomp readout+span1   11     1.2     99.8  4295  1452   theta_mae=0.3 beta_mae=1.2   eq_dev=1.6deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.7/100.0/99.5/100.0
+xscenes  decomp readout+span1   12     1.1     99.9  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.5/100.0
+xscenes  decomp readout+span1   13     1.1     99.8  4295  1452   theta_mae=0.3 beta_mae=1.1   eq_dev=1.4deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/99.5/100.0
+xscenes  decomp readout+span1   14     1.2     99.7  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.006 (pairs 4716)   acc_in=99.6 acc_out=100.0 (n_out 425)   acc_q=99.7/99.4/99.8/100.0
+xscenes  vntrust readout+span1    0     1.2     99.8  4295  1452   theta_mae=0.6 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=100.0/99.4/99.8/100.0
+xscenes  vntrust readout+span1    1     1.3     99.9  4295  1452   theta_mae=0.8 beta_mae=1.1   eq_dev=1.7deg eq_err90=0.001 (pairs 4716)   acc_in=100.0 acc_out=99.8 (n_out 425)   acc_q=100.0/100.0/100.0/99.8
+xscenes  vntrust readout+span1    2     1.2     99.9  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/100.0/100.0
+xscenes  vntrust readout+span1    3     1.2     99.9  4295  1452   theta_mae=0.5 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.8/100.0
+xscenes  vntrust readout+span1    4     1.2     99.8  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/99.5/100.0
+xscenes  vntrust readout+span1    5     1.4     99.6  4295  1452   theta_mae=0.8 beta_mae=1.2   eq_dev=1.8deg eq_err90=0.007 (pairs 4716)   acc_in=99.6 acc_out=99.5 (n_out 425)   acc_q=99.7/99.4/99.8/99.5
+xscenes  vntrust readout+span1    6     1.2     99.8  4295  1452   theta_mae=0.6 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/99.8/100.0
+xscenes  vntrust readout+span1    7     1.2     99.8  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/99.5/100.0
+xscenes  vntrust readout+span1    8     1.1     99.9  4295  1452   theta_mae=0.4 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.8/100.0
+xscenes  vntrust readout+span1    9     1.1     99.9  4295  1452   theta_mae=0.4 beta_mae=1.0   eq_dev=1.4deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=99.7/100.0/99.8/100.0
+xscenes  vntrust readout+span1   10     1.1    100.0  4295  1452   theta_mae=0.4 beta_mae=1.0   eq_dev=1.4deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vntrust readout+span1   11     1.2     99.9  4295  1452   theta_mae=0.5 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.001 (pairs 4716)   acc_in=100.0 acc_out=99.8 (n_out 425)   acc_q=100.0/100.0/100.0/99.8
+xscenes  vntrust readout+span1   12     1.2     99.8  4295  1452   theta_mae=0.6 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.004 (pairs 4716)   acc_in=99.8 acc_out=99.8 (n_out 425)   acc_q=99.7/100.0/99.8/99.8
+xscenes  vntrust readout+span1   13     1.3     99.9  4295  1452   theta_mae=0.5 beta_mae=1.2   eq_dev=1.6deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.5/100.0
+xscenes  vntrust readout+span1   14     1.2     99.9  4295  1452   theta_mae=0.6 beta_mae=1.0   eq_dev=1.6deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=99.7/100.0/100.0/100.0
+xscenes  vnhyb readout+span1    0     1.3     99.8  4295  1452   theta_mae=0.7 beta_mae=1.2   eq_dev=1.5deg eq_err90=0.003 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.3/99.7/100.0/100.0
+xscenes  vnhyb readout+span1    1     1.2     99.9  4295  1452   theta_mae=0.7 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/99.8/100.0
+xscenes  vnhyb readout+span1    2     1.3     99.7  4295  1452   theta_mae=0.7 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.007 (pairs 4716)   acc_in=99.5 acc_out=100.0 (n_out 425)   acc_q=99.7/99.4/99.5/100.0
+xscenes  vnhyb readout+span1    3     1.3     99.8  4295  1452   theta_mae=0.7 beta_mae=1.1   eq_dev=1.4deg eq_err90=0.004 (pairs 4716)   acc_in=99.7 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/99.8/100.0
+xscenes  vnhyb readout+span1    4     1.2     99.7  4295  1452   theta_mae=0.6 beta_mae=1.1   eq_dev=1.4deg eq_err90=0.006 (pairs 4716)   acc_in=99.6 acc_out=99.8 (n_out 425)   acc_q=99.7/99.4/99.8/99.8
+xscenes  vnhyb readout+span1    5     1.1    100.0  4295  1452   theta_mae=0.6 beta_mae=1.0   eq_dev=1.3deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+xscenes  vnhyb readout+span1    6     1.3     99.6  4295  1452   theta_mae=0.8 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.007 (pairs 4716)   acc_in=99.5 acc_out=99.8 (n_out 425)   acc_q=99.7/99.4/99.5/99.8
+xscenes  vnhyb readout+span1    7     1.1     99.9  4295  1452   theta_mae=0.5 beta_mae=1.0   eq_dev=1.4deg eq_err90=0.001 (pairs 4716)   acc_in=99.9 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/100.0/100.0
+xscenes  vnhyb readout+span1    8     1.3     99.7  4295  1452   theta_mae=0.7 beta_mae=1.1   eq_dev=1.6deg eq_err90=0.005 (pairs 4716)   acc_in=99.6 acc_out=100.0 (n_out 425)   acc_q=99.7/99.7/99.5/100.0
+xscenes  vnhyb readout+span1    9     1.2     99.6  4295  1452   theta_mae=0.7 beta_mae=1.1   eq_dev=1.4deg eq_err90=0.003 (pairs 4716)   acc_in=99.5 acc_out=99.8 (n_out 425)   acc_q=99.0/99.7/99.8/99.8
+xscenes  vnhyb readout+span1   10     1.2     99.9  4295  1452   theta_mae=0.7 beta_mae=1.0   eq_dev=1.5deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=100.0/99.7/99.8/100.0
+xscenes  vnhyb readout+span1   11     1.3     99.6  4295  1452   theta_mae=0.7 beta_mae=1.2   eq_dev=1.6deg eq_err90=0.005 (pairs 4716)   acc_in=99.5 acc_out=99.8 (n_out 425)   acc_q=99.7/99.1/99.8/99.8
+xscenes  vnhyb readout+span1   12     1.3     99.9  4295  1452   theta_mae=0.8 beta_mae=1.0   eq_dev=1.6deg eq_err90=0.003 (pairs 4716)   acc_in=99.8 acc_out=100.0 (n_out 425)   acc_q=100.0/99.4/100.0/100.0
+xscenes  vnhyb readout+span1   13     1.2     99.6  4295  1452   theta_mae=0.6 beta_mae=1.1   eq_dev=1.5deg eq_err90=0.006 (pairs 4716)   acc_in=99.5 acc_out=99.8 (n_out 425)   acc_q=99.3/99.7/99.5/99.8
+xscenes  vnhyb readout+span1   14     1.3    100.0  4295  1452   theta_mae=0.6 beta_mae=1.2   eq_dev=1.6deg eq_err90=0.000 (pairs 4716)   acc_in=100.0 acc_out=100.0 (n_out 425)   acc_q=100.0/100.0/100.0/100.0
+--- paired, baseline decomp ---
+# paired comparison on 1452 test items (425 out of range), 15 seeds, baseline decomp:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+decomp:readout+span1         99.82 +- 0.11                                     99.98 +- 0.06
+vntrust:readout+span1        99.85 +- 0.10   +0.03 +- 0.13   0.98   0.344     99.92 +- 0.15   -0.06 +- 0.17   0.164   0.327 0.182 0.665 0.495 0.164 0.378 0.334 0.338 0.814 0.955 0.976 0.841 0.285 0.711 0.978 | 0.817 0.185 0.500 0.500 0.500 0.067 0.500 0.500 0.500 0.500 0.500 0.181 0.185 0.500 0.500
+vnhyb:readout+span1          99.77 +- 0.16   -0.05 +- 0.18  -1.07   0.303     99.92 +- 0.11   -0.06 +- 0.14   0.104   0.284 0.186 0.204 0.069 0.010 0.998 0.009 0.817 0.158 0.492 0.716 0.128 0.505 0.083 0.992 | 0.817 0.500 0.500 0.500 0.179 0.500 0.182 0.500 0.500 0.186 0.500 0.181 0.500 0.184 0.500
+
+# seed-level paired test on the equivariance columns of vh15_olmo_num.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+decomp:readout+span1          1.59 +- 0.13                               0.003 +- 0.002
+vntrust:readout+span1         1.57 +- 0.10   -0.02 +- 0.13   0.550      0.003 +- 0.002   -0.001 +- 0.002   0.278
+vnhyb:readout+span1           1.49 +- 0.09   -0.10 +- 0.19   0.064      0.004 +- 0.002   +0.000 +- 0.003   0.822
+# deviation distribution over same-scene test pairs, 15 seeds pooled; dump prefix dumps/vh15_olmo_num
+head                        pairs   mean  median    p90    p99  >45deg | 90-pairs   flip flip|dev<=45 flip|dev>45 share of flips from dev>45 | per-seed median / p90
+decomp:readout+span1         9980   1.58    1.24   3.37   6.17   0.00% |     4716  0.003        0.003         nan                       0.0% | 1.3/3.3 1.2/3.3 1.2/3.3 1.2/3.2 1.4/3.8 1.4/4.1 1.2/3.1 1.3/3.6 1.3/3.4 1.2/3.2 1.2/3.2 1.2/3.5 1.2/3.2 1.1/3.0 1.3/3.4
+vntrust:readout+span1        9980   1.57    1.25   3.34   5.83   0.00% |     4716  0.003        0.003         nan                       0.0% | 1.3/3.4 1.4/3.6 1.2/3.2 1.3/3.4 1.3/3.3 1.5/3.9 1.3/3.4 1.2/3.3 1.2/3.2 1.1/3.0 1.1/3.0 1.2/3.3 1.2/3.3 1.3/3.4 1.3/3.3
+vnhyb:readout+span1          9980   1.49    1.19   3.17   5.51   0.00% |     4716  0.004        0.004         nan                       0.0% | 1.1/3.2 1.2/3.2 1.2/3.2 1.1/3.0 1.1/3.1 1.0/2.8 1.3/3.2 1.1/3.0 1.3/3.4 1.1/2.9 1.3/3.2 1.3/3.4 1.3/3.3 1.2/3.1 1.3/3.4
+##### DONE vh15 olmo #####
