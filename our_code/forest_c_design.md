@@ -2026,6 +2026,20 @@ not on the cluster).
 
 Nothing in flight. Next: the report.
 
+Repository note (2026-11-10, user's decision): the GitHub repo carries only
+the winning VN head. `train_head.py` there has `mlp`, `decomp`, `vnhyb`
+(and the wave-1 `vn` baseline the wave-1 scripts need); the ablation
+variants decompk / vnk / vnmix / vntrust / vnlin / vnkn / vnhybb and the
+job scripts that ran them (run_vnk.sh, run_vnk2-4.sh, run_paired.sh,
+run_vt15.sh, run_vn5.sh, run_vh15.sh) were removed from the tree in the
+commit after e339c73 and live in the local, git-ignored folder
+`our_code/ablations/` and in the history at e339c73. `run_vnhyb.sh`
+(mlp vs decomp vs vnhyb, 15 seeds, both feature sets; not yet run) is the
+reproduction script for the committed code; training is deterministic
+per seed and the vnhyb module registers its parameters in the same order
+as before, so it reproduces the logged rows. The result files and this
+note stay in the repo as the record of the ablations.
+
 ### Jobs in flight 2026-11-07 (after cancelling duplicate scenes jobs 65603119, 65603168)
 
 | job | script | output | status |

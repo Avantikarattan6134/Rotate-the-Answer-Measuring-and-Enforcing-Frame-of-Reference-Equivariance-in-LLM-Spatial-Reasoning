@@ -90,19 +90,17 @@ class Lift(nn.Module):
         return F.normalize(self.net(h).view(-1, self.K, 2), dim=-1)
 
 
-def make_k_head(kind, d_model, K, split=True, width=256):
-    """K-arrow heads with one lift per angle; answer = exact product beta * conj(theta) of the pooled arrows.
-    decompk: plain average of the K arrows per angle (the 'K readouts, averaged' baseline).
-    vnk:     VNLinear + VNReLU mixing WITHIN the theta bank and within the beta bank (never across: turning the
-             relatum rotates one bank and not the other), initialised as the identity / pass-through so it starts
-             exactly as decompk; then trust weights per arrow from the bank's Gram matrix (invariant under a common
-             rotation), softmax-weighted average (equivariant). Trust starts uniform (zero-initialised logits).
-    vnmix:   the mixing only (plain average);  vntrust: the trust weights only (no mixing). Ablation of vnk.
-    vnlin:   VNLinear mixing without the VNReLU, + trust;  vnkn: vnk with every mixed arrow renormalised to unit
-             length before pooling. Candidate fixes for the beta-bank collapse seen on noisy (last-token) features.
-    vnhyb:   wave 5 hybrid: VN mixing + trust on the theta bank only, trust only (no mixing) on the beta bank, i.e.
-             vnk's theta side with vntrust's beta side.  vnhybb: the mirror control (beta mixed, theta trust only).
-             Both banks keep their own trust net on their own Gram matrix, as every trust head here always has."""
+def make_vnhyb_head(d_model, K, split=True, width=256):
+    """The VN head of the report (wave 5 'vnhyb'): K lifted arrows per angle, one Lift for theta and one for beta;
+    answer = exact product beta * conj(theta) of the two pooled arrows, so turning the relatum rotates the theta
+    bank and not the beta bank.
+    Theta bank: VNLinear + VNReLU mixing WITHIN the bank (initialised as the identity, so it starts as a plain
+    average), then Gram-matrix trust weights.  Beta bank: trust weights only, no mixing (mixing the beta bank blurs
+    its readout on noisy features; design note, waves 4e and 5).  The trust weights are a softmax over logits
+    computed from the bank's own Gram matrix A A^T, which is unchanged when every arrow turns together, so the pooled
+    arrow is equivariant; they start uniform (zero-initialised logits).
+    The ablation variants compared in the design note (decompk, vnk, vnmix, vntrust, vnlin, vnkn, vnhybb) are not in
+    this file: see the repository history (commit e339c73) or the local ablations/ folder."""
 
     class KHead(nn.Module):
         def __init__(self):
@@ -110,68 +108,46 @@ def make_k_head(kind, d_model, K, split=True, width=256):
             d_in = d_model // 2 if split else d_model
             self.lift_t, self.lift_b = Lift(d_in, K, width), Lift(d_in, K, width)
             self.split = split
-            self.mix_theta = kind in ("vnk", "vnmix", "vnlin", "vnkn", "vnhyb")           # VN mixing within the theta bank
-            self.mix_beta = kind in ("vnk", "vnmix", "vnlin", "vnkn", "vnhybb")           # VN mixing within the beta bank
-            self.use_trust = kind in ("vnk", "vntrust", "vnlin", "vnkn", "vnhyb", "vnhybb")  # Gram-matrix trust weights
-            self.renorm = kind == "vnkn"                                 # unit-normalise every mixed arrow
-            def mixer():
-                mod = nn.Sequential(*([VNLinear(K, K)] + ([] if kind == "vnlin" else [VNReLU(K)])))
-                with torch.no_grad():                                    # identity init: starts exactly as decompk
-                    mod[0].w.weight.copy_(torch.eye(K))
-                    if len(mod) > 1:
-                        mod[1].dir.w.weight.copy_(torch.eye(K))
-                return mod
-            if self.mix_theta:
-                self.mix_t = mixer()
-            if self.mix_beta:
-                self.mix_b = mixer()
-            if self.use_trust:
-                self.trust_t = nn.Sequential(nn.Linear(K * K, 64), nn.ReLU(), nn.Linear(64, K))
-                self.trust_b = nn.Sequential(nn.Linear(K * K, 64), nn.ReLU(), nn.Linear(64, K))
-                with torch.no_grad():
-                    for tr in (self.trust_t, self.trust_b):
-                        tr[2].weight.zero_(); tr[2].bias.zero_()
+            self.mix_t = nn.Sequential(VNLinear(K, K), VNReLU(K))       # theta bank mixing
+            with torch.no_grad():                                        # identity init: starts as a plain average
+                self.mix_t[0].w.weight.copy_(torch.eye(K))
+                self.mix_t[1].dir.w.weight.copy_(torch.eye(K))
+            self.trust_t = nn.Sequential(nn.Linear(K * K, 64), nn.ReLU(), nn.Linear(64, K))
+            self.trust_b = nn.Sequential(nn.Linear(K * K, 64), nn.ReLU(), nn.Linear(64, K))
+            with torch.no_grad():
+                for tr in (self.trust_t, self.trust_b):
+                    tr[2].weight.zero_(); tr[2].bias.zero_()
 
         def halves(self, h):
             if self.split:
                 return h[:, : h.shape[1] // 2], h[:, h.shape[1] // 2 :]
             return h, h
 
-        def lifts(self, h):                          # (B, K, 2) theta arrows, (B, K, 2) beta arrows
+        def lifts(self, h):                          # (B, K, 2) theta arrows (mixed), (B, K, 2) beta arrows
             ht, hb = self.halves(h)
-            T, Bv = self.lift_t(ht), self.lift_b(hb)
-            if self.mix_theta:
-                T = self.mix_t(T)
-            if self.mix_beta:
-                Bv = self.mix_b(Bv)
-            if self.renorm:
-                T, Bv = F.normalize(T, dim=-1), F.normalize(Bv, dim=-1)
-            return T, Bv
+            return self.mix_t(self.lift_t(ht)), self.lift_b(hb)
 
         @staticmethod
         def pool(A, trust):
-            if trust is None:
-                return F.normalize(A.mean(1), dim=-1)
             G = torch.einsum("bkd,bjd->bkj", A, A).flatten(1)      # Gram matrix: unchanged when every arrow turns together
             w = torch.softmax(trust(G), dim=-1)
             return F.normalize((w[..., None] * A).sum(1), dim=-1)
 
         def theta(self, h):
-            return self.pool(self.lifts(h)[0], self.trust_t if self.use_trust else None)
+            return self.pool(self.lifts(h)[0], self.trust_t)
 
         def beta(self, h):
-            return self.pool(self.lifts(h)[1], self.trust_b if self.use_trust else None)
+            return self.pool(self.lifts(h)[1], self.trust_b)
 
         def forward(self, h):
             T, Bv = self.lifts(h)
-            t = self.pool(T, self.trust_t if self.use_trust else None)
-            b = self.pool(Bv, self.trust_b if self.use_trust else None)
+            t, b = self.pool(T, self.trust_t), self.pool(Bv, self.trust_b)
             return torch.stack([b[:, 0] * t[:, 0] + b[:, 1] * t[:, 1], b[:, 1] * t[:, 0] - b[:, 0] * t[:, 1]], dim=-1)
 
     return KHead()
 
 
-READOUT_HEADS = ("decomp", "decompk", "vnk", "vnmix", "vntrust", "vnlin", "vnkn", "vnhyb", "vnhybb")
+READOUT_HEADS = ("decomp", "vnhyb")
 
 # Bin centres front / left / back / right as unit arrows (same convention as arrow_to_deg: CCW from +x).
 # Logits kappa * <u, c> shift by exactly one bin when u turns 90 degrees, so the bin loss is equivariant for 90-deg turns.
@@ -285,7 +261,7 @@ def train_and_eval(tr_feats, tr_items, te_feats, te_items, head_kind, eq="none",
     if head_kind == "vn":
         m = VNHead(d_model, k=k)
     elif head_kind in READOUT_HEADS:
-        m = make_decomp_head(d_model, k, split=split_feats) if head_kind == "decomp" else make_k_head(head_kind, d_model, K, split=split_feats)
+        m = make_decomp_head(d_model, k, split=split_feats) if head_kind == "decomp" else make_vnhyb_head(d_model, K, split=split_feats)
         Yth = torch.tensor(labels_of(tr_items, "theta"))
         Ybe = torch.tensor(labels_of(tr_items, "beta"))
     else:
@@ -390,7 +366,7 @@ if __name__ == "__main__":
     p.add_argument("--seeds", type=int, default=3)
     p.add_argument("--steps", type=int, default=2000)
     p.add_argument("--k", type=int, default=32)
-    p.add_argument("--K", type=int, default=8, help="arrows per angle for the decompk / vnk heads")
+    p.add_argument("--K", type=int, default=8, help="arrows per angle for the vnhyb head")
     p.add_argument("--layers", type=int, nargs="*", default=None,
                    help="with an _alllayers.npz feature file: layers to concatenate at the theta and beta tokens")
     p.add_argument("--split-feats", action="store_true", help="features are [theta token | beta token]; decomp reads each readout from its own half")

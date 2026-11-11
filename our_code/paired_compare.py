@@ -10,7 +10,7 @@ Optionally also reads the job's .out file for the seed-level eq_dev / eq_err90 c
 structure and are therefore not in the dumps, and runs the paired seed test on those.
 
     python paired_compare.py --dump paired_olmo_lt --split xscenes --baseline mlp:out+span1 \
-        --heads decomp:readout+span1 decompk:readout+span1 vnk:readout+span1 --seeds 5 --out paired_<id>.out
+        --heads decomp:readout+span1 vnhyb:readout+span1 --seeds 5 --out paired_<id>.out
 """
 import argparse, glob, math, re, sys
 import numpy as np

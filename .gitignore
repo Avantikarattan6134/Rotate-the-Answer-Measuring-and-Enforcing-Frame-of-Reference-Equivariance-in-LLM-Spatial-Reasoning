@@ -33,3 +33,6 @@ our_code/score_forest.py
 our_code/orbit_test.jsonl
 proposal/acl.sty
 proposal/acl_natbib.bst
+
+# Ablation code kept locally only (full train_head.py with every head variant, wave 4-5 job scripts)
+our_code/ablations/
