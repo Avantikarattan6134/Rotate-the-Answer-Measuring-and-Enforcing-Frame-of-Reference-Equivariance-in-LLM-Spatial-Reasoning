@@ -2582,6 +2582,8 @@ reason to expect the up arrow to improve.
 | 66227686 | `run_c3_feats.sh olmo` | `c3feats_66227686.out` (saved as `results/c3feats_66227686_olmo.out`, progress counters stripped), `olmo_c3_base{,_cam}.jsonl`, `olmo_c3_base_{feats,numfeats}.npy`, `olmo_c3_orbit_{rel,pitch,loc,scene}_{feats,numfeats}.npy` | COMPLETED 11 min (2026-11-16): zero-shot six-way at chance, 16.8 relatum / 16.4 camera, 'Below' on ~90% of items; all ten feature arrays written, numfeats (n, 4, 4096) |
 | 66250765 | `run_c3_heads.sh olmo` | `c3heads_66250765.out` (saved as `results/c3heads_66250765_olmo.out`), `c3_olmo_num.txt`, `c3_olmo_lt.txt`, `dumps/c3_olmo_*` | COMPLETED 95 min, MaxRSS 7.6 GB (2026-11-16), logged below (Stage 2 results, part 2): GATE PASSED; number tokens frame 99.71, vn3 99.53, lie3 99.41, mlp 95.99, naive 74.04 (34.4 on the naive_wrong items, frame +65.2, p 4e-7); last token frame 77.86 > vn3 75.47 = lie3 75.77 > mlp 70.35 > naive 60.70; in 3-D the VN heads are less equivariant than the exact frame head, the Lie bracket changes nothing |
 | 66259349 | `run_c3_lie.sh olmo` | `c3lie_66259349.out` (saved as `results/c3lie_66259349_olmo.out`), `c3lie_olmo_lt.txt`, `c3lie_olmo_num.txt`, `dumps/c3lie_olmo_*` | COMPLETED 2 h 55 min, MaxRSS 7.0 GB (2026-11-17): Stage 2b bracket variants lie3a / liefu3 / lied3 / lieonly3 vs vn3 and frame, 5 seeds, paired. No variant passes the rule; liefu3 lowers u_err by 0.9 deg on every seed (p < 0.001) without a significant accuracy gain |
+| 66283019 | `run_qa.sh olmo` | `qa_66283019.out`, `olmo_qa_{C,A}-split_QA_{relatum,camera}_total.jsonl`, `olmo_qa_C-split_*_feats.npy` | FAILED after 1 s (2026-11-17): the self-check asserted on the A-split camera file, whose candidate order is [intrinsic, relative]; fixed in forest_orbits.py (slot_of), no model run happened |
+| 66284489 | `run_qa.sh olmo` | `qa_66284489.out` (saved as `results/qa_66284489_olmo.out`, progress counters stripped), `olmo_qa_{C,A}-split_QA_{relatum,camera}_total.jsonl` (saved under `results/`), `olmo_qa_C-split_*_feats.npy` | COMPLETED 26 min, MaxRSS 16.7 GB (2026-11-17): A1 zero-shot OLMo-2 on the four FoREST QA files (0 unparsed of 25,464), orbit metrics, linear probes. OLMo copies the stated relation: D4 identity at every orientation, eq_err 98 on moving classes / 2-4 on invariant ones; A-split bias flips with the file; answer probe 55-72 on moving classes |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -2965,3 +2967,224 @@ the readouts the geometry of that region relative to known ones.
 The number-period hypothesis is therefore not tested by this run; testing
 it needs features taken at the theta number token's position rather than
 the last token (one-line change in forest_c_llm.py; optional follow-up).
+
+## 10. A1: orbit equivariance on FoREST proper (started 2026-11-17)
+
+Scope (proposal A1, taken over by the user after Stage 2b closed the Lie
+line): build the orbits of FoREST itself, define the equivariance-error
+metric on them, read which element of D4 a model applies for each
+relatum orientation, and probe the hidden state of an open model for the
+answer and its movement along the orbit. Code: `forest_orbits.py`
+(stdlib only, run with `python -I`, since it reads the cloned FoREST
+files), `forest_qa_llm.py` (zero-shot runner, paper's own QA instruction
+folded into the user turn, greedy, 8 tokens, paper's `find_answer`
+parser), `probe_qa.py` (linear probes on last-token features, held out
+by scene), `run_qa.sh olmo|qwen` (one GPU job: smoke, four QA files,
+metrics, probes).
+
+### The orbits and the gold action (verified on every item, 2026-11-17)
+
+Every FoREST scene with an oriented relatum appears four times (relatum
+facing the camera / left / away / right), same spatial expression and
+question, only the orientation sentence changes: C-split 2096 orbits
+(8384 items) in each perspective file, A-split 920 orbits (3680 items);
+the camera-perspective files add 728 (C) and 608 (A) singleton scenes
+without orientation. Orbits are complete everywhere (no orbit of size
+2 or 3).
+
+Finding, from the gold tables and confirmed by `--selfcheck` on all
+50,304 C-split and 44,160 A-split ordered orbit pairs (0 violations):
+the conversion from a camera-relative word to the relatum's frame is a
+REFLECTION for every orientation, not a rotation. Facing the camera
+swaps left/right only (the locatum "in front of B" for the camera is on
+B's camera side, which is B's own front), facing away swaps front/back
+only, facing left maps front<->left and back<->right, facing right
+front<->right and back<->left. The reason is a convention, not
+geometry: the camera-relative frame ("in front of" = nearer the camera)
+is the mirror image of an intrinsic frame facing the camera. The
+transport along an orbit, M[d2] M[d]^-1, is a product of two
+reflections and therefore a rotation, so the orbit is a C4 orbit as the
+proposal said, while each individual perspective change is a mirror.
+This is exactly the "rotation vs mirror convention" question of the
+proposal, now with a concrete test: a model that applies the rotation of
+the same angle instead of M[d] gets the 180-degree case (facing the
+camera) wrong on front/back and the 90-degree cases wrong on two of four
+words.
+
+Which answers move: relatum question + relative context and camera
+question + intrinsic context rotate (gold(d2) = T[d, d2] gold(d)); the
+other two combinations are invariant along the orbit. The A-split has
+both readings; candidate_answer is ordered [converting reading, copying
+reading], i.e. [relative, intrinsic] in the relatum file but [intrinsic,
+relative] in the camera file (found by the self-check on the cluster,
+job 66283019 failed on this assertion after 1 s, no GPU time lost:
+slot 0 rotates along every orbit in both files, slot 1 is invariant).
+Metrics are reported per reading and for "either"; R% / I% use the
+right slot per file.
+
+### Metrics (fixed before the run)
+
+acc as in FoREST (A-split: either candidate; R% / I% bias on items
+where the readings differ). eq_err: fraction of ordered orbit pairs with
+pred(d2) != A pred(d), A the transport or the identity as above,
+independent of correctness, split into 90-degree and 180-degree pairs.
+orbit_consistent: orbits whose four predictions fit one hypothesis. D4
+fit: per orientation, the empirical relation -> prediction map against
+the eight elements of D4 (best element, correct element, identity).
+Baselines (printed by the self-check): "copy the stated relation" has
+acc 25 / eq_err 100 on rotating classes and 100 / 0 on invariant ones,
+62.5 overall on the C-split relatum file; a constant answer has acc 25
+and eq_err 100 on rotating classes. Probe: multinomial logistic
+regression on the last-token feature, scenes with number % 5 == 0 held
+out (test orbits complete and unseen), targets answer / relation /
+orientation, 5 seeds; the answer probe's predictions are scored with the
+same orbit metrics as the text answers on the same test items.
+
+Local checks 2026-11-17: gold self-check 0 violations on all four
+files; a synthetic predictor (copy the relation, swap L/R when facing
+the camera, 5% noise, 2% unparsed) is read back exactly (D4 fit: swap
+L/R at front, identity elsewhere; eq_err 30 on rotating classes, 90 on
+invariant ones where the swap breaks invariance); `probe_qa.py` run
+end to end with a torch-free stand-in probe on one-hot features (probe
+acc 97.9, eq_err 4.1 vs text 49.9).
+
+### Predictions for OLMo-2-7B-Instruct zero-shot (written before job A1a)
+
+1. Camera question + relative context (copy task): acc >= 90, eq_err
+   < 10. Relatum question + intrinsic context (also a copy task): the
+   same.
+2. Relatum question + relative context: acc 35-50 (the paper's 70B
+   models reach 50-60; OLMo-2 was at chance on FoREST-C numbers, but
+   FoREST's orientation is a word). eq_err 55-80 on these classes. D4
+   fit: identity is the best element at left / right / back (agreement
+   > 60); at front, partial swap L/R (the "facing me" case is the one
+   models know from text), so the 180-degree pairs show less error than
+   the 90-degree pairs on the front-involving pairs. Camera question +
+   intrinsic context: the same pattern, 5-10 points worse.
+3. A-split bias: the paper reads a relative-assumption bias (R%) off
+   the camera file. Prediction: OLMo's bias flips with the file, I% > 65
+   on the relatum file and R% > 65 on the camera file, because copying
+   the stated relation is scored as the intrinsic reading in one file
+   and as the relative reading in the other. If this holds, the bias
+   is partly a copying artefact, which is a point for the report.
+4. Probes (C-split, last token): orientation and relation probes
+   > 98; answer probe > 85 on the rotating classes; probe eq_err < 20
+   where the text's is > 55. If the probe is also at the copy baseline,
+   the orientation is not integrated anywhere in the last token and the
+   Stage 1 "latent geometry" story does not carry to word-level
+   orientation; that would be the surprising outcome.
+5. Unparsed < 3% (8 tokens, "Answer: word." format).
+
+### A1 results, OLMo-2-7B-Instruct zero-shot (2026-11-17, job 66284489, `results/qa_66284489_olmo.out`)
+
+Job: 26 min on one spgpu GPU for the four files (8384 + 9112 + 3680 +
+4288 = 25,464 prompts, 0 unparsed), features for the two C-split files,
+metrics and probes. Self-check 0 violations on all four files on the
+cluster copy of the data.
+
+**C-split, zero-shot text answers** (paper prompt, greedy, 8 tokens):
+
+| file | class | n | acc | eq_err (90 / 180 / all) | orbits consistent |
+|---|---|---|---|---|---|
+| relatum | external intrinsic (invariant) | 3680 | 97.1 | 4.1 / 3.0 / 3.7 | 93.7 |
+| relatum | external relative (moves) | 3680 | 25.4 | 97.9 / 98.8 / 98.2 | 0.0 |
+| relatum | internal intrinsic (invariant) | 512 | 100.0 | 0 / 0 / 0 | 100.0 |
+| relatum | internal relative (moves) | 512 | 25.0 | 100 / 100 / 100 | 0.0 |
+| relatum | all | 8384 | 61.4 (copy baseline 62.5) | | |
+| camera | external intrinsic (moves) | 3680 | 25.4 | 98.4 / 99.6 / 98.8 | 0.0 |
+| camera | external relative (invariant) | 4288 | 98.6 | 2.3 / 1.4 / 2.0 | 96.6 |
+| camera | internal intrinsic (moves) | 512 | 25.0 | 100 / 100 / 100 | 0.0 |
+| camera | internal relative (invariant) | 632 | 100.0 | 0 / 0 / 0 | 100.0 |
+| camera | all | 9112 | 65.0 (copy baseline 65.5) | | |
+
+D4 fit: the identity is the best element for every class at every
+orientation (agreement 93.8-100). The correct reflection agrees 47.9-
+50.2 at the front / back orientations, where it coincides with the
+identity on two of the four words, and 0-2.7 at left / right. There is
+no partial left/right swap when the relatum faces the camera (identity
+97.6-99.1 there). OLMo-2-7B zero-shot is, to within 1-4 points, the
+"copy the stated relation" predictor: the orientation sentence has no
+effect on the answer, accuracy on a class equals the fraction of items
+on which copying happens to be right (100 or 25), and the overall
+numbers 61.4 / 65.0 are the copy baselines 62.5 / 65.5 minus noise.
+The equivariance error reads this cleanly without reference to
+correctness: 98-100 on the classes whose answer must move along the
+orbit, 0-4 on those whose answer must not.
+
+Where OLMo departs from copying (1.6-3.8% of the items per file),
+the mechanism is lexical, checked on the prediction files
+(`results/olmo_qa_*.jsonl`): 86-99% of the departures are items whose
+relation is "back", and among those, every single departure is an item
+whose context says "behind" (C-split: 207 / 207 departures on the
+relatum file and 148 / 148 on the camera file come from the 470 / 470
+"behind" items; the 578 / 687 items phrased "back of" / "at the back
+of" have 0 departures). "Behind" is the one relation whose candidate
+word is not a substring of the context. Without a word to copy the
+answer drifts to another direction word in the text, mostly the facing
+word: 35.3% of "behind" items depart when the relatum faces left or
+right (where the context contains "left" / "right"), 8.7% when it faces
+toward / away (no direction word in the orientation sentence), and the
+drifted answer equals the facing word in 127 of 166 side-orientation
+cases on the relatum file. So the zero-shot answer is a copy of a
+direction word found in the context, preferring the one that names the
+asked relation; the orientation sentence enters only as a source of
+words. This is the "lexical shortcut" reading of the paper's FoR
+results made explicit, and it predicts that a paraphrase of the
+relation that avoids the candidate words would break the copy.
+
+**A-split**: acc 98.7 (camera) and 97.0 (relatum), because copying is
+always one of the two admissible readings. The FoREST bias statistic
+flips with the file: R% 98.4 / 99.4 (Car / Cow) and I% 1.6 / 0.6 on the
+camera file; R% 0.3 / 1.2 and I% 99.7 / 98.8 on the relatum file.
+Prediction 3 confirmed: for a model that copies, R% / I% measures which
+reading equals copying in the file at hand, not a frame preference.
+Orbit consistency under "either" reading 90.7-96.0, eq_err 1.4-3.3.
+
+**Probes** (linear, last-token feature, test = scenes with number % 5
+== 0, 1628 / 1786 test items; the problem is convex and the probe
+starts at zero, so the five seeds are identical and the SD is 0):
+
+| file | relation probe | orientation probe | answer probe all | answer probe, moving classes | answer probe, invariant classes |
+|---|---|---|---|---|---|
+| relatum | 99.9 | 99.8 | 80.2 | ext rel 65.4, int rel 55.0 | ext intr 96.4, int intr 93.8 |
+| camera | 99.7 | 99.9 | 84.5 | ext intr 72.4, int intr 64.6 | ext rel 96.3, int rel 89.5 |
+
+Probe equivariance error on the moving classes 54.0 / 67.3 (relatum
+file) and 44.4 / 59.7 (camera file) against 98-100 for the text; over
+all test pairs 31.5 vs 50.9 and 27.4 vs 49.7. Probe D4 fit on the
+moving classes: the correct reflection is the best element at the back
+/ left / right orientations (agreement 62-81) and the identity is best
+at front (73.0, correct swap L/R at 60-67). So the last-token state
+holds both ingredients linearly (relation and orientation at ~100) and
+their composition only in part: a linear readout gets 55-72 on the
+classes that need the composition, far above the 25 of copying and far
+below the ~100 of the ingredients. The FoREST-C Stage 1 finding (the
+hidden state knows the geometry, the answer ignores it) carries over in
+direction but not in strength: with a number-valued orientation and a
+number-token feature the probe was at 99.9; with a word-valued
+orientation and the last token it is at 55-72. (A nonlinear probe would
+trivially compose two ~100 ingredients and would say nothing about the
+model, so the linear probe is the right instrument here.)
+
+**Predictions scored.** (1) Copy tasks acc >= 90, eq_err < 10: correct
+(97-100 / 0-4). (2) Moving classes acc 35-50: wrong, 25.4 (worse than
+predicted: pure copy). eq_err 55-80: wrong, 98 (worse). Identity best
+at left / right / back: correct. Partial swap L/R at front: wrong,
+none. Camera + intrinsic 5-10 points worse than relatum + relative:
+wrong, identical (25.4 / 25.4). (3) Bias flips with the file, I% > 65
+relatum / R% > 65 camera: correct, 99 / 99. (4) Relation and
+orientation probes > 98: correct. Answer probe > 85 on moving classes:
+wrong, 55-72. Probe eq_err < 20: wrong, 44-67; "far below the text's"
+holds. (5) Unparsed < 3%: correct, 0.
+
+**Report story for A1.** The orbit metric says in one number per class
+what accuracy hides: OLMo-2-7B never moves its answer with the
+relatum's orientation (eq_err 98-100 where it must, 0-4 where it must
+not), so its 61-65 on FoREST is the copy baseline and its R%/I% bias is
+an artefact of the file. The D4 fit names the element it applies: the
+identity, everywhere. The probe says the ingredients are there and the
+composition is half there, so the failure is between representation
+and answer, as in Stage 1. Open: the same run on a second model
+(Qwen2.5-7B, weights need re-downloading) and on the paper's CoT
+prompt, where the 70B models of the paper do move; The "behind" check is done (above).
+
