@@ -2386,6 +2386,163 @@ peaked at layers 18-22, the last layer was never the best); Qwen2.5
 replication (`run_c3_feats.sh qwen`, ~15 GB of weights); roll (full
 SO(3) relatum pose) and a 26-bin answer set.
 
+### Stage 2b plan: giving the Lie bracket a fair chance (written 2026-11-16, before the run)
+
+The user's reading of the Stage 2 table is that lie3 is ahead of vn3 on
+the last token (75.77 vs 75.47) and should be improved rather than
+dropped. The per-seed differences lie3 - vn3 are -0.8 / +2.1 / -2.1 /
++1.5 / +0.9 (last token, mean +0.3, p about 0.7) and -0.1 / -0.4 / -0.1
+/ -0.2 / 0.0 (number tokens, mean -0.16, p about 0.07): a tie by the
+project's rule, and if anything vn3 ahead on clean features. But lie3 as
+run was not a fair test of the bracket: the bracket weights are
+zero-initialised and the layer sits inside the relatum mixers, where the
+only thing it can compute is cross products of front arrows with up
+arrows, i.e. the left axis that Gram-Schmidt extracts one step later.
+The loss never had a reason to move it. Four variants, all exactly
+equivariant (selftest extended), in `train_head3.py`:
+
+| head | change from vn3 / lie3 | what it tests |
+|---|---|---|
+| lie3a | lie3 with bracket weights W2 ~ N(0, 0.1^2) at init | a bracket that has to be trained away rather than in |
+| liefu3 | vn3 + cross-bank bracket between the relatum banks, F' = F + W2 (F x W1 U), U' = U + W2' (U x W1' F); both banks turn by g, so the readout consistency loss still applies | re-orthogonalising the frame arrows against each other before Gram-Schmidt |
+| lied3 | vn3 + bracket of the locatum bank with the relatum banks, D' = D + W2 (D x W1 [F; U]), applied after the lifts (readout eq loss on the un-bracketed banks; only the joint rotation is a symmetry of this layer) | whether relatum context can denoise the locatum readout, where the noisy-feature loss sits (d_err 17.9 vs frame 15.2) |
+| lieonly3 | relatum mixers = VNLinear + active LieBracket, no VNReLU | the bracket as the sole nonlinearity |
+
+Older heads create their modules in the same order as before, so frame,
+vn3 and lie3 on seeds 0-4 must reproduce job 66250765 row for row (a
+built-in reproducibility check). Job `run_c3_lie.sh olmo` (CPU, 4 h):
+selftest + 20-step smoke of the four new heads; last token first
+(frame, vn3, lie3 + the four variants, 5 seeds, 2000 steps), paired vs
+vn3 and vs frame; then the same on number tokens.
+
+Pre-registered rule: a variant is a result only if it beats vn3 with
+p < 0.05 and an item-bootstrap win rate >= 0.95 on most seeds (the rule
+used for every head claim since wave 4d). Its gap to frame is reported
+either way. Predictions: lie3a = lie3 within noise (an active bracket on
+F x U is still redundant with Gram-Schmidt); liefu3 at most +0.5 on the
+last token through a smaller u_err, not enough for the rule; lied3 no
+accuracy gain and a worse eq_dev (d in the camera frame does not depend
+on the relatum, so relatum context can only add noise, and the layer is
+not equivariant under the pair action); lieonly3 below vn3 (a quadratic
+nonlinearity alone is less expressive than VNReLU). Expected outcome: no
+variant passes the rule and none reaches frame; if liefu3 does pass, the
+interpretation is "the bracket helps as an orthogonalisation step on the
+frame arrows", which is a frame-head improvement, not a VN one.
+
+### Stage 2b results: no bracket placement beats vn3 (2026-11-17, job 66259349, `results/c3lie_66259349_olmo.out`)
+
+Job: 2 h 55 min on 8 CPUs, 7.0 GB. Selftest passed for every new layer
+and head (all equivariance / invariance errors below 2e-6, including the
+CrossBracket and the per-head invariance-from-the-lifts loop); the
+20-step smoke ran all four new heads. Then frame, vn3, lie3 and the four
+variants, 5 seeds, 2000 steps, last token first, then number tokens.
+
+Reproducibility check first. frame / vn3 / lie3 on seeds 0-4 did NOT
+reproduce job 66250765 row for row: the mean angular errors agree to
+within 0.4 deg (last token: frame 18.02 -> 18.06, vn3 20.24 -> 20.08,
+lie3 19.88 -> 20.28; number tokens within 0.2), but individual seeds
+differ by up to 1.9 deg (vn3 seed 4: 21.6 -> 19.7) and the accuracy
+means moved by up to 0.3 points (frame 77.86 -> 78.09, vn3 75.47 ->
+75.18, lie3 75.77 -> 75.46). The seeding is per (head, seed) at the top
+of `train_and_eval` and everything downstream draws from the torch RNG,
+so run order is not the cause; what remains is CPU-level floating-point
+non-determinism across nodes (different BLAS kernel paths / thread
+scheduling on a different standard node), amplified over 2000 Adam steps.
+Consequence: per-seed numbers from different jobs are not comparable,
+and the seeds are a sample of training runs, not fixed objects. All
+comparisons below are within this job, where every head saw the same
+code path on the same node; the Stage 2 conclusions are unchanged (the
+mean-level differences are all inside one seed SD).
+
+Last token (noisy features), xscenes test, 5 seeds, mean +- SD:
+
+| head | acc | acc_out | acc_nw | f_err | u_err | d_err | eq_dev | eq_err90 |
+|---|---|---|---|---|---|---|---|---|
+| frame | 78.09 +- 0.83 | 74.64 +- 1.43 | 77.86 | 9.58 | 8.38 | 15.28 | 14.72 +- 0.22 | 0.181 +- 0.007 |
+| vn3 | 75.18 +- 1.24 | 68.41 +- 1.82 | 75.06 | 10.02 | 8.38 | 17.66 | 17.02 +- 0.36 | 0.231 +- 0.019 |
+| lie3 | 75.46 +- 0.55 | 68.28 +- 1.12 | 75.54 | 10.28 | 8.62 | 17.66 | 17.18 +- 0.64 | 0.228 +- 0.027 |
+| lie3a | 75.39 +- 1.16 | 68.86 +- 1.64 | 75.18 | 9.98 | 8.32 | 17.24 | 17.00 +- 0.77 | 0.217 +- 0.017 |
+| liefu3 | 76.50 +- 1.89 | 70.00 +- 2.28 | 76.36 | 9.58 | 7.46 | 17.16 | 16.18 +- 0.92 | 0.212 +- 0.026 |
+| lied3 | 75.72 +- 0.67 | 69.29 +- 1.51 | 76.08 | 9.92 | 8.48 | 17.16 | 17.20 +- 0.30 | 0.241 +- 0.024 |
+| lieonly3 | 75.66 +- 2.08 | 67.82 +- 5.08 | 75.76 | 10.46 | 8.50 | 18.00 | 18.26 +- 2.17 | 0.237 +- 0.036 |
+
+Paired vs vn3 (item-level paired test over 2509 test items, 5 seeds;
+bootstrap win rate per seed, all items): lie3 +0.29 p 0.685 (1/5 seeds
+>= 0.95); lie3a +0.22 p 0.797 (2/5); liefu3 +1.32 +- 2.30 p 0.268 (2/5:
+1.000 0.595 0.123 1.000 0.383); lied3 +0.54 p 0.480 (1/5); lieonly3
++0.48 p 0.644 (1/5). acc_out: liefu3 +1.59 p 0.165, lied3 +0.88 p 0.467,
+the rest within +-0.6. eq_dev (seed-level): liefu3 -0.84 +- 0.77 p
+0.072; lieonly3 +1.24 +- 1.96 p 0.229; the rest within +-0.2.
+
+Paired vs frame: every variant is below frame on accuracy (liefu3 -1.59
++- 2.47 p 0.224 is the only one not significant at 0.05, because of its
+seed spread; lie3 -2.62 p 0.004, lie3a -2.69 p 0.023, lied3 -2.37 p
+0.004, lieonly3 -2.43 p 0.073), every variant is below frame on acc_out
+(liefu3 -4.64 p 0.038 the smallest gap) and every variant is less
+equivariant than frame (eq_dev +1.46 p 0.033 for liefu3, +2.3 to +3.5 for
+the others, all p <= 0.033).
+
+Number tokens (clean features): everything between 99.44 and 99.63, no
+variant differs from vn3 (|d| <= 0.06, p >= 0.60; eq_dev 2.58-2.64 vs
+2.64) and only lie3a (-0.18 p 0.030) is measurably below frame.
+
+Verdict under the pre-registered rule: no variant is a result. None
+beats vn3 at p < 0.05 and none has an item-bootstrap win on more than
+2 of 5 seeds. The Lie-bracket line stops here: five placements of the
+bracket (zero-init, active, cross-bank on the frame, on the locatum,
+bracket-only) on two feature types give the same answer as the Stage 2
+run, and the user's reading that lie3 is ahead of vn3 is a seed
+fluctuation (lie3 - vn3 on the last token was +0.3 in job 66250765 and
++0.29 here, both p > 0.6, and the per-seed signs flip between jobs).
+
+One measurable effect, reported because it is consistent and
+mechanistically clean, not because it passes the rule: liefu3's
+cross-bank bracket F' = F + W2 (F x W1 U), U' = U + W2' (U x W1' F)
+lowers the up-readout error on every seed, u_err 8.38 -> 7.46 (per-seed
+-0.8 / -1.1 / -0.7 / -0.9 / -1.1, seed-level paired p < 0.001), and it
+takes u_err below frame's own 8.38 (p 0.002). f_err moves -0.44 (p
+0.069), d_err does not move (p 0.44). So the bracket does exactly what
+the Stage 2b plan said it would do if anything, re-orthogonalise the
+frame arrows against each other, and the up arrow is the one that
+benefits (F x U is the left axis, and U is the arrow whose readout
+depends on the pitch sign, the hard part of the noisy features). The
+reason this does not reach accuracy: the loss of the VN heads against
+frame sits in the locatum readout (d_err 17.2-17.7 vs 15.3, p 0.023 for
+liefu3), which no relatum-side bracket touches, and lied3, the variant
+that gives the locatum bank relatum context, does not lower d_err
+(17.16, p 0.245 vs vn3). The remaining gap to frame is a d-readout gap,
+as the Stage 2 reading already said.
+
+Predictions scored: (1) lie3a = lie3 within noise, correct (+0.22 vs
++0.29, both ties). (2) liefu3 at most +0.5 through a smaller u_err, not
+enough for the rule: direction and mechanism correct (u_err is the
+column that moves), size under-predicted (+1.32 mean) but the extra
+comes with a 1.89 SD, so the inference ("not enough for the rule") was
+right. (3) lied3 no accuracy gain, correct; worse eq_dev, wrong (+0.18,
+p 0.56, not measurable: the layer being only joint-rotation equivariant
+did not hurt, because the pairs that enter eq_dev are joint rotations
+anyway). (4) lieonly3 below vn3, wrong on the mean (+0.48) but the
+spread is the story: SD 2.08 on acc, 5.08 on acc_out, with seeds 0 and 4
+at acc_out 63.5 / 61.4 and eq_dev 19.8 / 21.2, the vnall3 instability
+pattern again. A quadratic nonlinearity alone trains less reliably than
+VNReLU, which is a weaker claim than "less expressive". (5) Expected
+outcome "no variant passes and none reaches frame": correct.
+
+What goes in the report: Stage 2b is one paragraph in the ablation
+section. The Lie bracket is not a free improvement over VN mixing at any
+of five placements, on clean or noisy features; the one consistent
+effect (cross-bank bracket, up-arrow error -0.9 deg on every seed) is a
+frame-orthogonalisation effect that does not move the six-way answer,
+because the accuracy gap to the exact frame head lies in the locatum
+readout. The honest headline stays: decomposition (frame) is the result,
+VN mixing ties it on clean features and loses to it on noisy ones, and
+the Lie bracket adds nothing measurable at the answer level. Future
+work, if any: a frame head with liefu3's cross-bank orthogonalisation
+(frame + CrossBracket on K = 1 arrows is degenerate, so it would need
+K > 1 lifts with frame's plain locatum readout), i.e. the "vn3 with
+frame's locatum readout" ablation already listed, now with a specific
+reason to expect the up arrow to improve.
+
 ### Jobs in flight 2026-11-07 (after cancelling duplicate scenes jobs 65603119, 65603168)
 
 | job | script | output | status |
@@ -2424,6 +2581,7 @@ SO(3) relatum pose) and a 26-bin answer set.
 | 65867889 | `run_vh15.sh olmo` | `vh15_65867889.out`, `vh15_olmo_lt.txt`, `vh15_olmo_num.txt`, `dumps/vh15_olmo_*` | COMPLETED 62 min, logged above (wave 5b results): vnhyb matches decomp at 15 seeds (+0.15, p 0.51) and is reliably more equivariant (eq_dev -1.59, eq_err90 -0.018, both p < 0.001) = claim confirmed; vnhyb beats mlp +3.9 (p < 0.001); vnk vs mlp only p 0.053; one bad vnhyb seed (14) noted |
 | 66227686 | `run_c3_feats.sh olmo` | `c3feats_66227686.out` (saved as `results/c3feats_66227686_olmo.out`, progress counters stripped), `olmo_c3_base{,_cam}.jsonl`, `olmo_c3_base_{feats,numfeats}.npy`, `olmo_c3_orbit_{rel,pitch,loc,scene}_{feats,numfeats}.npy` | COMPLETED 11 min (2026-11-16): zero-shot six-way at chance, 16.8 relatum / 16.4 camera, 'Below' on ~90% of items; all ten feature arrays written, numfeats (n, 4, 4096) |
 | 66250765 | `run_c3_heads.sh olmo` | `c3heads_66250765.out` (saved as `results/c3heads_66250765_olmo.out`), `c3_olmo_num.txt`, `c3_olmo_lt.txt`, `dumps/c3_olmo_*` | COMPLETED 95 min, MaxRSS 7.6 GB (2026-11-16), logged below (Stage 2 results, part 2): GATE PASSED; number tokens frame 99.71, vn3 99.53, lie3 99.41, mlp 95.99, naive 74.04 (34.4 on the naive_wrong items, frame +65.2, p 4e-7); last token frame 77.86 > vn3 75.47 = lie3 75.77 > mlp 70.35 > naive 60.70; in 3-D the VN heads are less equivariant than the exact frame head, the Lie bracket changes nothing |
+| 66259349 | `run_c3_lie.sh olmo` | `c3lie_66259349.out` (saved as `results/c3lie_66259349_olmo.out`), `c3lie_olmo_lt.txt`, `c3lie_olmo_num.txt`, `dumps/c3lie_olmo_*` | COMPLETED 2 h 55 min, MaxRSS 7.0 GB (2026-11-17): Stage 2b bracket variants lie3a / liefu3 / lied3 / lieonly3 vs vn3 and frame, 5 seeds, paired. No variant passes the rule; liefu3 lowers u_err by 0.9 deg on every seed (p < 0.001) without a significant accuracy gain |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).

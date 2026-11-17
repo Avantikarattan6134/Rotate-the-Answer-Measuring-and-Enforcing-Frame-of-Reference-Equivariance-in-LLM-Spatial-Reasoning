@@ -17,6 +17,16 @@ Heads (all output a unit 3-vector; bins by dominant component):
           The bracket of so(3) is the cross product, equivariant under proper rotations; in Stage 1 (so(2),
           abelian) it was identically zero, which is why it only appears here.
   vnall3  ablation: vn3 with the locatum bank mixed as well (the vnk analogue).
+  Stage 2b variants (can a bracket head beat vn3?):
+  lie3a   lie3 with the bracket weights active at init (N(0, 0.1^2) instead of zero): the bracket has to be trained
+          away rather than trained in.
+  liefu3  vn3 plus a cross-bank bracket between the two relatum banks, F' = F + W2 (F cross W1 U) and
+          U' = U + W2' (U cross W1' F); F cross U is the left axis, so the layer can re-orthogonalise the frame arrows
+          against each other before Gram-Schmidt. Both banks turn by g, so the readout consistency loss still applies.
+  lied3   vn3 plus a bracket of the locatum bank with the relatum banks, D' = D + W2 (D cross W1 [F; U]), applied
+          after the lifts: the readout consistency loss acts on the un-bracketed banks, because under the pair action
+          the relatum and locatum banks turn by different rotations and only the joint rotation is a symmetry here.
+  lieonly3 the bracket as the only nonlinearity of the relatum mixers (VNLinear + active LieBracket, no VNReLU).
 Losses: cosine loss on the answer; cosine supervision of the readouts (frame-type heads: front, up, d; naive: the
 four angle arrows); optional consistency over same-scene pairs (features only): eq 'out' on the answer
 (target Q u_a, Q = R_b^T H R_a) for any head, eq 'readout' on the lifted arrows (front/up banks turn by g = R_b R_a^T,
@@ -30,7 +40,9 @@ from vn_head import VNLinear, VNReLU
 import c3_data as D
 from c3_data import load, frames, locatum_dirs, answers, angles, bins_of, bin_index, angle_between, make_pairs, head_equivariance, apply_split, in_range
 
-READOUT_HEADS = ("frame", "vn3", "lie3", "vnall3", "trust3")
+READOUT_HEADS = ("frame", "vn3", "lie3", "vnall3", "trust3", "lie3a", "liefu3", "lied3", "lieonly3")
+MIXED_REL = ("vn3", "lie3", "vnall3", "lie3a", "liefu3", "lied3", "lieonly3")           # heads with VN mixing on the relatum banks
+LIE_KINDS = {"lie3": dict(lie=True), "lie3a": dict(lie=True, active=True), "lieonly3": dict(lie=True, active=True, relu=False)}
 unit = lambda v: F.normalize(v, dim=-1, eps=1e-8)
 
 def part(h, which, split):
@@ -84,17 +96,30 @@ class Lift3(nn.Module):
     def forward(self, h): return unit(self.net(h).view(-1, self.K, 3))
 
 class LieBracket(nn.Module):
-    """x -> x + W2 (x cross W1 x), channel-wise cross products; W2 zero-initialised (starts as the identity)."""
-    def __init__(self, K):
+    """x -> x + W2 (x cross W1 x), channel-wise cross products. W2 zero-initialised (starts as the identity) unless
+    active: then W2 ~ N(0, 0.1^2), so the bracket term is on from the first step."""
+    def __init__(self, K, active=False):
         super().__init__(); self.w1, self.w2 = VNLinear(K, K), VNLinear(K, K)
-        with torch.no_grad(): self.w2.w.weight.zero_()
+        with torch.no_grad():
+            if active: self.w2.w.weight.normal_(std=0.1)
+            else: self.w2.w.weight.zero_()
     def forward(self, x):
         return x + self.w2(torch.cross(x, self.w1(x), dim=-1))
 
-def mixer(K, lie=False):
-    mod = [VNLinear(K, K), VNReLU(K)] + ([LieBracket(K)] if lie else [])
+class CrossBracket(nn.Module):
+    """x -> x + W2 (x cross W1 y): bracket of a K-channel bank with another bank of K_y channels. Equivariant when x
+    and y turn together. Active init (W2 ~ N(0, 0.1^2))."""
+    def __init__(self, K, K_y):
+        super().__init__(); self.w1, self.w2 = VNLinear(K_y, K), VNLinear(K, K)
+        with torch.no_grad(): self.w2.w.weight.normal_(std=0.1)
+    def forward(self, x, y):
+        return x + self.w2(torch.cross(x, self.w1(y), dim=-1))
+
+def mixer(K, lie=False, active=False, relu=True):
+    mod = [VNLinear(K, K)] + ([VNReLU(K)] if relu else []) + ([LieBracket(K, active)] if lie else [])
     with torch.no_grad():                                  # identity init: starts as a plain average
-        mod[0].w.weight.copy_(torch.eye(K)); mod[1].dir.w.weight.copy_(torch.eye(K))
+        mod[0].w.weight.copy_(torch.eye(K))
+        if relu: mod[1].dir.w.weight.copy_(torch.eye(K))
     return nn.Sequential(*mod)
 
 def trust_net(K):
@@ -103,35 +128,45 @@ def trust_net(K):
     return t
 
 class FrameHead(nn.Module):
-    """frame (K = 1, no mixing, no trust) and the K-arrow heads vn3 / lie3 / vnall3 / trust3."""
+    """frame (K = 1, no mixing, no trust), the K-arrow heads vn3 / lie3 / vnall3 / trust3 and the Stage 2b bracket
+    variants lie3a / liefu3 / lied3 / lieonly3. New modules are created after the ones the older heads share, so
+    the older heads draw the same initial parameters as before (seeds reproduce job 66250765)."""
     def __init__(self, kind, d_model, split, K=8, width=256):
         super().__init__(); self.kind, self.split = kind, split
         d_rel, d_loc = (d_model // 2, d_model // 2) if split else (d_model, d_model)
         K = 1 if kind == "frame" else K
         self.lift_f, self.lift_u, self.lift_d = Lift3(d_rel, K, width), Lift3(d_rel, K, width), Lift3(d_loc, K, width)
-        mix_rel, mix_loc = kind in ("vn3", "lie3", "vnall3"), kind == "vnall3"
-        self.mix_f = mixer(K, lie=(kind == "lie3")) if mix_rel else None
-        self.mix_u = mixer(K, lie=(kind == "lie3")) if mix_rel else None
+        mix_rel, mix_loc = kind in MIXED_REL, kind == "vnall3"
+        mk = LIE_KINDS.get(kind, {})
+        self.mix_f = mixer(K, **mk) if mix_rel else None
+        self.mix_u = mixer(K, **mk) if mix_rel else None
         self.mix_d = mixer(K) if mix_loc else None
         self.use_trust = kind != "frame"
         if self.use_trust:
             self.trust_f, self.trust_u, self.trust_d = trust_net(K), trust_net(K), trust_net(K)
+        self.cross_fu = nn.ModuleList([CrossBracket(K, K), CrossBracket(K, K)]) if kind == "liefu3" else None
+        self.cross_d = CrossBracket(K, 2 * K) if kind == "lied3" else None
     def lifts(self, h):                                    # three (B, K, 3) banks, mixed where the head mixes
         hr, hl = part(h, "rel", self.split), part(h, "loc", self.split)
         Fb, Ub, Db = self.lift_f(hr), self.lift_u(hr), self.lift_d(hl)
         if self.mix_f is not None: Fb, Ub = self.mix_f(Fb), self.mix_u(Ub)
         if self.mix_d is not None: Db = self.mix_d(Db)
+        if self.cross_fu is not None:                      # both relatum banks turn by g: still a lift for the eq loss
+            Fb, Ub = self.cross_fu[0](Fb, Ub), self.cross_fu[1](Ub, Fb)
         return Fb, Ub, Db
+    def from_banks(self, Fb, Ub, Db):                      # banks -> pooled front, up, locatum direction (B, 3) each
+        if self.cross_d is not None:                       # lied3: the locatum bank sees the relatum banks (joint rotation only)
+            Db = self.cross_d(Db, torch.cat([Fb, Ub], 1))
+        t = (self.trust_f, self.trust_u, self.trust_d) if self.use_trust else (None, None, None)
+        return self.pool(Fb, t[0]), self.pool(Ub, t[1]), self.pool(Db, t[2])
     @staticmethod
     def pool(A, trust):
         if trust is None: return unit(A.mean(1))
         G = torch.einsum("bkd,bjd->bkj", A, A).flatten(1)  # Gram matrix: invariant when every arrow turns together
         w = torch.softmax(trust(G), dim=-1)
         return unit((w[..., None] * A).sum(1))
-    def readouts(self, h):                                 # pooled front, up, locatum direction (B, 3) each
-        Fb, Ub, Db = self.lifts(h)
-        t = (self.trust_f, self.trust_u, self.trust_d) if self.use_trust else (None, None, None)
-        return self.pool(Fb, t[0]), self.pool(Ub, t[1]), self.pool(Db, t[2])
+    def readouts(self, h):
+        return self.from_banks(*self.lifts(h))
     def forward(self, h):
         f, u, d = self.readouts(h)
         return compose(gram_schmidt(f, u), d)
@@ -211,12 +246,16 @@ def selftest():
     g = torch.tensor(np.stack([rotation(rng.uniform(0, 360), rng.uniform(-60, 60)) @ rotation(rng.uniform(0, 360), 0) for _ in range(6)]).astype(np.float32))
     turn = lambda M, A: torch.einsum("mij,mkj->mki", M, A)
     A = unit(torch.randn(6, 8, 3))
-    for name, layer in (("VNLinear", VNLinear(8, 8)), ("VNReLU", VNReLU(8)), ("LieBracket", LieBracket(8)), ("mixer", mixer(8, lie=True))):
+    for name, layer in (("VNLinear", VNLinear(8, 8)), ("VNReLU", VNReLU(8)), ("LieBracket", LieBracket(8)), ("mixer", mixer(8, lie=True)),
+                        ("LieBracket active", LieBracket(8, active=True)), ("mixer bracket-only", mixer(8, lie=True, active=True, relu=False))):
         with torch.no_grad():
             if hasattr(layer, "w2"): layer.w2.w.weight.normal_()
             if isinstance(layer, nn.Sequential) and len(layer) > 2: layer[2].w2.w.weight.normal_()
         err = (layer(turn(g, A)) - turn(g, layer(A))).abs().max().item()
-        print(f"  {name:10s} equivariance error {err:.2e}"); assert err < 1e-4
+        print(f"  {name:18s} equivariance error {err:.2e}"); assert err < 1e-4
+    cb, Y = CrossBracket(8, 16), unit(torch.randn(6, 16, 3))
+    err = (cb(turn(g, A), turn(g, Y)) - turn(g, cb(A, Y))).abs().max().item()
+    print(f"  {'CrossBracket':18s} equivariance error {err:.2e}"); assert err < 1e-4
     t = trust_net(8)
     with torch.no_grad(): t[2].weight.normal_(); t[2].bias.normal_()
     pa, pb = FrameHead.pool(turn(g, A), t), torch.einsum("mij,mj->mi", g, FrameHead.pool(A, t))
@@ -229,15 +268,19 @@ def selftest():
     assert (Rg - torch.einsum("mij,mjk->mik", g, R)).abs().max() < 1e-4
     inv = (compose(Rg, torch.einsum("mij,mj->mi", g, d)) - compose(R, d)).abs().max().item()
     print(f"  joint-rotation invariance of the answer {inv:.2e}"); assert inv < 1e-4
-    # the full head is exactly equivariant from the lifts onward
-    m = FrameHead("lie3", 64, split=False, K=8); m.eval()
-    with torch.no_grad():
-        for p in m.parameters(): p.normal_(std=0.3)
-    with torch.no_grad():
-        Fb, Ub, Db = m.lifts(torch.randn(6, 64))
-        pool = lambda Fb, Ub, Db: compose(gram_schmidt(m.pool(Fb, m.trust_f), m.pool(Ub, m.trust_u)), m.pool(Db, m.trust_d))
-        e = (pool(turn(g, Fb), turn(g, Ub), turn(g, Db)) - pool(Fb, Ub, Db)).abs().max().item()
-    print(f"  lie3 head invariance from the lifts {e:.2e}"); assert e < 1e-4
+    # every head is exactly invariant to a joint rotation from the lifts onward (cross brackets, pooling, frame, composition)
+    for kind in ("vn3", "lie3", "lie3a", "liefu3", "lied3", "lieonly3"):
+        m = FrameHead(kind, 64, split=False, K=8); m.eval()
+        with torch.no_grad():
+            for p in m.parameters(): p.normal_(std=0.3)
+            Fb, Ub, Db = m.lifts(torch.randn(6, 64))
+            out = lambda Fb, Ub, Db: compose(gram_schmidt(*m.from_banks(Fb, Ub, Db)[:2]), m.from_banks(Fb, Ub, Db)[2])
+            e = (out(turn(g, Fb), turn(g, Ub), turn(g, Db)) - out(Fb, Ub, Db)).abs().max().item()
+            if m.cross_fu is not None:                     # the F/U cross bracket sits inside lifts: check it alone too
+                Fa, Ua = unit(torch.randn(6, 8, 3)), unit(torch.randn(6, 8, 3))
+                step = lambda Fa, Ua: m.cross_fu[0](Fa, Ua) + m.cross_fu[1](Ua, Fa)
+                e = max(e, (step(turn(g, Fa), turn(g, Ua)) - turn(g, step(Fa, Ua))).abs().max().item())
+        print(f"  {kind:8s} head invariance from the lifts {e:.2e}"); assert e < 1e-4
     print("train_head3 selftest ok")
 
 if __name__ == "__main__":
