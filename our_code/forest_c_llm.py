@@ -1,16 +1,24 @@
 import re
 import json
 ANSWERS = ["left", "right", "front", "back"]
+ANSWERS6 = ["front", "left", "back", "right", "above", "below"]     # FoREST-C Stage 2 (forest_c3_generator.py)
+STAGE2 = False
+
+def set_stage2():
+    """Switch the answer set to the six Stage 2 bins (items with a 'psi' field)."""
+    global ANSWERS, STAGE2
+    ANSWERS, STAGE2 = ANSWERS6, True
 
 def parse_answer(text, which="first"):
     """Model output -> one of ANSWERS, or None if no answer word is present.
     which='first': first answer word in the text (FoREST's rule; for one-word answers).
     which='last' : last answer word (for models that explain before answering)."""
+    text = text.lower().replace("behind", "back")            # Stage 2 questions say 'behind' for the back bin
     if which == "tag":
         # the final 'Answer: <word>' line; anything else (truncated, no tag) is unparsed
-        m = re.findall(r"answer\W{0,8}(left|right|front|back)", text.lower())
+        m = re.findall(r"answer\W{0,8}(left|right|front|back|above|below)", text)
         return m[-1] if m else None
-    hits = [w for w in re.findall(r"[a-z]+", text.lower()) if w in ANSWERS]
+    hits = [w for w in re.findall(r"[a-z]+", text) if w in ANSWERS]
     if not hits:
         return None
     return hits[0] if which == "first" else hits[-1]
@@ -28,6 +36,7 @@ def bin_of(deg):
 
 
 ONE_WORD = "Answer with exactly one word: left, right, front or back."
+ONE_WORD6 = "Answer with exactly one word: front, back, left, right, above or below."
 BINS_TEXT = ("Use these ranges, measured in the frame the question asks about: "
              "front is 315 to 45 degrees (through 0), left is 45 to 135, "
              "back is 135 to 225, right is 225 to 315.")
@@ -67,6 +76,22 @@ def compose_token_positions(prompt, offsets, it):
     return out
 
 
+def number_token_positions3(prompt, offsets, it):
+    """Stage 2: index of the LAST-digit token of theta (yaw), psi (tilt), beta (bearing) and phi (elevation),
+    in that order. Patterns match every Stage 2 context template and skip the instruction's '0 degrees'."""
+    pats = (rf"(?:faces|facing|toward) ({it['theta']}) degrees", rf"tilt(?:ed| of) ({it['psi']}) degrees",
+            rf"(?:bearing of|lies at|a \w+ at|found at) ({it['beta']}) degrees", rf"(?:elevation of|with) ({it['phi']}) degrees")
+    spans = []
+    for pat in pats:
+        m = re.search(pat, prompt)
+        assert m, (pat, prompt)
+        last_char = m.end(1) - 1
+        idx = [i for i, (a, b) in enumerate(offsets) if a <= last_char < b and b > a]
+        assert idx, (pat, last_char)
+        spans.append(idx[-1])
+    return spans
+
+
 def number_token_positions(prompt, offsets, theta, beta):
     """Index of the token holding the LAST digit of the facing (theta) and of the bearing (beta).
     prompt: the rendered chat text; offsets: list of (start, end) char spans per token
@@ -93,7 +118,7 @@ def build_prompt(item, perspective="relatum", cot=False, bins=False, numeric=Fal
         q = re.sub(r"is the (\w+) to the left, right, front, or back of the (\w+)\?",
                    r"at what bearing in degrees is the \1 from the \2?", q)
     ctx = item["context"] + (" " + BINS_TEXT if bins else "") + (" " + RULE if rule else "")
-    tail = NUMERIC if numeric else (COT if cot else ONE_WORD)
+    tail = NUMERIC if numeric else (COT if cot else (ONE_WORD6 if STAGE2 else ONE_WORD))
     return f"{ctx}\n\n{q}\n\n{tail}"
 
 
@@ -164,6 +189,7 @@ def run_model(model_name, items, perspective="relatum", batch_size=16, max_new_t
             H = out.hidden_states[0][-1]
             for b, it in enumerate(batch):
                 pos = (compose_token_positions(prompts[b], offsets[b], it) if "gamma" in it
+                       else number_token_positions3(prompts[b], offsets[b], it) if "psi" in it
                        else number_token_positions(prompts[b], offsets[b], it["theta"], it["beta"]))
                 nfeats.append(torch.stack([H[b, q] for q in pos]).float().cpu().numpy())      # (2 or 3, d)
         if richfeats:                                 # every digit token of theta and beta, at 3 depths
@@ -221,12 +247,15 @@ if __name__ == "__main__":
     p.add_argument("--bins", action="store_true", help="state the four angle ranges in the prompt")
     p.add_argument("--numeric", action="store_true", help="ask for degrees, bin in code; also reports angular error")
     p.add_argument("--rule", action="store_true", help="add the subtraction / wrap-around hint to the context")
-    p.add_argument("--numfeats", action="store_true", help="also save features at the theta and beta number tokens, <out>_numfeats.npy (n, 2, d)")
+    p.add_argument("--numfeats", action="store_true", help="also save features at the theta and beta number tokens, <out>_numfeats.npy (n, 2, d); Stage 2 items: theta, psi, beta, phi (n, 4, d)")
     p.add_argument("--richfeats", action="store_true", help="also save every digit token of theta and beta at 3 depths, <out>_richfeats.npz (n, 2, 3, 3, d) float16")
     p.add_argument("--alllayers", type=int, default=0, help="also save [theta token, beta token, last token] at every k-th layer (and the last), <out>_alllayers.npz (n, 3, nL, d) float16")
     args = p.parse_args()
 
     items = [json.loads(l) for l in open(args.data, encoding="utf-8")][: args.n]
+    if items and "psi" in items[0]:
+        set_stage2()
+        print("# Stage 2 items: six answers, four number tokens")
     preds, raws, feats, degs, nfeats, rich = run_model(args.model, items, args.perspective, batch_size=args.batch_size,
                                                        max_new_tokens=args.max_new_tokens, parse=args.parse, cot=args.cot,
                                                        bins=args.bins, numeric=args.numeric, rule=args.rule,

@@ -1,0 +1,107 @@
+# Job 66227686, run_c3_feats.sh olmo, spgpu, COMPLETED 00:11:07 on 2026-11-16. Full file is 1151 lines; the per-batch
+# progress counters (16/2000 ... 2000/2000 etc.) and the repeated "Loading weights" bars are removed here, nothing else.
+##### C3 FEATS olmo #####
+=== smoke: 32 items, both perspectives ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+# Stage 2 items: six answers, four number tokens
+number-token features (32, 4, 4096)
+n=32  acc=12.5  shift=4.3  no-shift=33.3  unparsed=0.0%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      0      0      2      0      6      0
+       left      1      0      0      0      0      1      0
+       back      0      0      0      0      0      6      0
+      right      0      0      0      0      0      8      0
+      above      0      0      0      0      0      4      0
+      below      0      0      0      0      0      4      0
+# Stage 2 items: six answers, four number tokens
+n=32  acc=9.4  shift=0.0  no-shift=33.3  unparsed=6.2%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      0      0      0      0      7      1
+       left      0      0      0      0      0      3      0
+       back      0      0      0      0      0      6      0
+      right      0      0      0      0      0      5      0
+      above      0      0      0      0      0      6      0
+      below      0      0      0      0      0      3      1
+smoke numfeats (32, 4, 4096) finite True
+=== smoke ok ===
+=== base set, relatum perspective (zero-shot six-way) + features ===
+# Stage 2 items: six answers, four number tokens
+number-token features (2000, 4, 4096)
+n=2000  acc=16.8  shift=9.6  no-shift=29.2  unparsed=2.5%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      3      0     39      0    274     12
+       left      4      0      0     32      0    279      3
+       back      0      4      0     25      0    287      5
+      right      0      3      0     24      0    316     10
+      above      2      2      0     26      0    285     12
+      below      2      1      0     30      0    312      8
+=== base set, camera perspective (zero-shot, answers only) ===
+# Stage 2 items: six answers, four number tokens
+n=2000  acc=16.4  shift=8.6  no-shift=29.9  unparsed=2.6%
+gold \ pred  front   left   back  right  above  below   none
+      front      2      3      0      3      1    314      9
+       left      1     12      0      6      5    310     12
+       back      0      3      0      4      1    340      4
+      right      0      0      0      7      0    325      5
+      above      3      6      0      3      7    288     11
+      below      1      1      0      1      0    300     12
+=== orbit rel ===
+# Stage 2 items: six answers, four number tokens
+number-token features (3576, 4, 4096)
+n=3576  acc=15.2  shift=8.4  no-shift=27.3  unparsed=2.3%
+gold \ pred  front   left   back  right  above  below   none
+      front      5      4      0     72      1    495     23
+       left      0      3      0     52      1    515     13
+       back      0      3      0     43      0    560      4
+      right      0      6      0     42      0    519     18
+      above      0      1      0     47      0    575     16
+      below      1      0      0     53      0    494     10
+=== orbit pitch ===
+# Stage 2 items: six answers, four number tokens
+number-token features (3213, 4, 4096)
+n=3213  acc=17.2  shift=10.7  no-shift=30.4  unparsed=2.4%
+gold \ pred  front   left   back  right  above  below   none
+      front      9      7      0     42      3    457     18
+       left      4      8      0     46      0    537     16
+       back      2      7      0     41      0    470     10
+      right      3      4      0     42      0    434      5
+      above      3      6      0     34      0    438     17
+      below      4      4      0     37      0    495     10
+=== orbit loc ===
+# Stage 2 items: six answers, four number tokens
+number-token features (3387, 4, 4096)
+n=3387  acc=17.3  shift=9.5  no-shift=28.5  unparsed=2.6%
+gold \ pred  front   left   back  right  above  below   none
+      front      6      3      0     60      2    465     23
+       left      2      4      0     43      1    471      9
+       back      2      5      0     54      0    491      5
+      right      0      3      0     48      0    464      9
+      above      3      4      0     63      0    521     30
+      below      0      1      0     55      0    527     13
+=== orbit scene ===
+# Stage 2 items: six answers, four number tokens
+number-token features (2296, 4, 4096)
+n=2296  acc=15.8  shift=10.3  no-shift=25.4  unparsed=2.4%
+gold \ pred  front   left   back  right  above  below   none
+      front      5      5      0     27      0    366     13
+       left      2      1      0     37      0    322     10
+       back      1      1      0     47      0    266      5
+      right      5      2      0     38      0    270     13
+      above      4      2      0     24      0    460     10
+      below      0      2      0     36      0    318      4
+-rw-rw-r-- 1 arattan arattan  32768128 Nov 16 15:07 olmo_c3_base_cam_feats.npy
+-rw-rw-r-- 1 arattan arattan  32768128 Nov 16 15:05 olmo_c3_base_feats.npy
+-rw-rw-r-- 1 arattan arattan 131072128 Nov 16 15:05 olmo_c3_base_numfeats.npy
+-rw-rw-r-- 1 arattan arattan  55492736 Nov 16 15:13 olmo_c3_orbit_loc_feats.npy
+-rw-rw-r-- 1 arattan arattan 221970560 Nov 16 15:13 olmo_c3_orbit_loc_numfeats.npy
+-rw-rw-r-- 1 arattan arattan  52641920 Nov 16 15:11 olmo_c3_orbit_pitch_feats.npy
+-rw-rw-r-- 1 arattan arattan 210567296 Nov 16 15:11 olmo_c3_orbit_pitch_numfeats.npy
+-rw-rw-r-- 1 arattan arattan  58589312 Nov 16 15:09 olmo_c3_orbit_rel_feats.npy
+-rw-rw-r-- 1 arattan arattan 234356864 Nov 16 15:09 olmo_c3_orbit_rel_numfeats.npy
+-rw-rw-r-- 1 arattan arattan  37617792 Nov 16 15:15 olmo_c3_orbit_scene_feats.npy
+-rw-rw-r-- 1 arattan arattan 150470784 Nov 16 15:15 olmo_c3_orbit_scene_numfeats.npy
+##### DONE c3 feats olmo #####
+# Raw generations (olmo_c3_base.jsonl, olmo_c3_base_cam.jsonl), checked by hand after the job:
+# relatum: Counter({'below': 1753, 'right': 176, None: 50, 'left': 13, 'front': 8}); first 15 raws: 'Below' x14, 'right' x1
+# camera:  Counter({'below': 1877, None: 53, 'left': 25, 'right': 24, 'above': 14, 'front': 7}); raws 'Below' x9,
+#          'To determine the position of the lamp relative' (unparsed, 8-token budget)

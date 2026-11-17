@@ -2040,6 +2040,352 @@ per seed and the vnhyb module registers its parameters in the same order
 as before, so it reproduces the logged rows. The result files and this
 note stay in the repo as the record of the ablations.
 
+## Stage 2: pitch, SO(3) and the Lie-bracket head (written 2026-11-16)
+
+Decision (user, 2026-11-16, with Member 1's agreement that the user may
+also take on A1 later): do Stage 2 of A4 before A1, since the report
+presents the VN head that worked (vnhyb) and extending the same family to
+a non-abelian group is a stronger story than the proposal's fallback
+paragraph. One week, decision gate below; A1 and the report follow.
+
+Geometry (`forest_c3_generator.py`). Camera frame right-handed: x away
+from the camera (0 deg), y to the camera's left (90 deg, CCW seen from
+above, as Stage 1), z up. Relatum: yaw theta in [0, 360) on a 5-deg grid
+and pitch psi in [-60, 60] on a 5-deg grid (positive = tilted up), no
+roll; its frame R(theta, psi) has columns front f, left l = u x f (always
+horizontal), up u. Locatum: bearing beta (integer) and elevation phi
+(integer, |phi| <= 80 so the bearing stays well defined). Answer: the
+locatum direction in the relatum's frame, d_rel = R^T d, as relative
+azimuth / elevation and as one of SIX bins by dominant component (front /
+back by x, left / right by y, above / below by z). "Above" is the
+relatum's own up, so a relatum tilted 60 deg up has its front bin
+pointing into the sky; this is what makes the group SO(3) rather than
+yaw-only and the report must say it plainly. Margin: directions within 3
+deg of a bin boundary (plane |v_i| = |v_j|) in either frame are
+resampled / dropped, as Stage 1's 3-deg margin. Scenes are balanced over
+the six relatum-frame bins by sampling d_rel inside a target bin and
+mapping back to camera-frame numbers; labels are recomputed from the
+rounded numbers the text states (checked: d_rel identity on every item).
+
+Why it is Stage 2 and not Stage 1 twice: yaw and pitch do not commute.
+Subtracting coordinate-wise, (beta - theta, phi - psi), is exact iff
+psi = 0; every item carries that naive answer (`bin_naive`,
+`naive_wrong`). In the generated data 36% of items are naive_wrong (0%
+at psi = 0, 37-46% at psi != 0). The "naive" head below is the Stage 1
+decomp recipe applied twice and is the baseline that should fail on
+exactly that subset; the exact frame product is what fixes it. Text:
+signed numbers for tilt and elevation plus one instruction sentence
+("positive values point upward, negative downward"); four context
+templates; six-way question using "in front of / behind / to the left of
+/ to the right of / above / below". Instruction and templates mirror
+Stage 1.
+
+Data (local, LF): `forest_c3_stage2.jsonl` 2000 base scenes; orbits
+(distinct generator seeds, 3-deg-margin copies dropped):
+`forest_c3_orbit_rel.jsonl` 3576 (500 scenes x 8 yaw turns of the
+relatum), `forest_c3_orbit_pitch.jsonl` 3213 (500 x 7 pitch values
+-60..60 step 20), `forest_c3_orbit_loc.jsonl` 3387 (500 x 8 yaw turns of
+the locatum), `forest_c3_orbit_scene.jsonl` 2296 (300 x 8 joint yaw
+turns; the answer is invariant, checked). Between two items of a scene
+the relatum frame changes by g = R_b R_a^T, the locatum direction by
+H = R_z(dbeta) (elevation never changes within a scene, asserted), the
+answer by Q = R_b^T H R_a; `c3_data.make_pairs` returns all three per
+pair (checked against the stored frames on 1253 pairs). Bin-preserving
+pairs (Q a signed permutation, used for the bin-flip metric eq_err90):
+100% of scene-orbit pairs (Q = I), 3% of relatum / locatum yaw pairs
+(psi = 0 scenes at 90-deg turns), 0% of pitch pairs; eq_dev (angle
+between pred_b and Q pred_a) uses every pair.
+
+Features / zero-shot (`forest_c_llm.py`, Stage 2 branch switched on by a
+`psi` field: six answers, "behind" mapped to back, one-word tail lists six
+words, `number_token_positions3` = last-digit token of theta, psi, beta,
+phi; pattern check passed on all 5213 base + pitch items, every
+template). `run_c3_feats.sh olmo` (GPU, 4 h): smoke 32 items, then base
+set relatum perspective (zero-shot six-way + last-token + 4-token
+features), base set camera perspective (zero-shot only), then the four
+orbits with features. `merge_orbits.py --distinct-scenes` offsets scene
+ids instead of de-duplicating (the orbit files come from different seeds).
+
+Heads (`train_head3.py`, numpy parts in `c3_data.py`): mlp (-> 3-vector);
+naive (four 2-D angle arrows, coordinate-wise composition); frame (Stage
+2 decomp: front and up readouts -> Gram-Schmidt frame R, locatum readout
+d, answer R^T d, exact algebra); vn3 (vnhyb recipe in 3-D: K = 8 lifted
+arrows per bank, VNLinear + VNReLU mixing with identity init on the two
+relatum banks, Gram-matrix trust pooling on all three banks; the VN
+layers are dimension-agnostic so `vn_head.py` is reused unchanged); lie3
+(vn3 + a Lie-bracket layer x + W2 (x cross W1 x) in the relatum banks,
+W2 zero-initialised; the so(3) bracket is the cross product, equivariant
+under proper rotations, identically zero in so(2), which is why it only
+appears in Stage 2); vnall3 (locatum bank mixed too, the vnk analogue,
+ablation); trust3 (trust only). Losses: cosine on the answer; cosine
+supervision of the readouts (front, up, d; naive: the four arrows);
+consistency eq 'out' (answer moves by Q) for any head, eq 'readout'
+(front / up banks turn by g, locatum bank by H; naive arrows turn by
+their angle differences). Metrics: angular error, six-way acc, acc_in /
+acc_out (theta >= 270 held out, xscenes split as Stage 1: test scenes
+% 5 == 0), acc_nw / acc_ok (naive_wrong items vs the rest), readout
+errors f_err / u_err / d_err, eq_dev, eq_err90 (bin flips over
+bin-preserving pairs). Dumps carry correct / in_range / scene so
+`paired_compare.py` works unchanged (its eq columns parse eq_dev /
+eq_err90 from the printed rows). `train_head3.py --selftest` checks
+(on the cluster, torch is blocked locally): VNLinear, VNReLU, LieBracket,
+trust pooling and Gram-Schmidt commute with random proper rotations,
+det R = +1, the composed answer is invariant under a joint rotation, and
+the lie3 head is exactly invariant from the lifts onward. Local checks
+done 2026-11-16: generator selftest (frames orthonormal det +1, bins,
+naive == exact at psi = 0 off boundaries, scene-rotation invariance,
+boundary distance), c3_data selftest (g / H / Q against stored frames,
+gold predictions give eq_dev 0, noisy ones do not, split rule), the
+naive arrow composition equals direction(beta - theta, phi - psi),
+py_compile, bash -n, LF.
+
+Job `run_c3_heads.sh olmo` (CPU, 4 h, afterok the features job):
+selftests + 20-step smoke + paired_compare smoke; merge the four orbits
+(number-token and last-token features); number tokens first: mlp:out,
+naive:readout, frame:readout, vn3:readout, lie3:readout, vnall3:readout,
+xscenes, pairs from training scenes, 5 shared seeds, paired vs frame and
+vs mlp; then the same on the last token.
+
+Decision gate, fixed before the run (deadline Nov 23). PASS if on
+number-token features (xscenes, all test items) frame or a VN head
+reaches >= 95 six-way accuracy AND beats naive on the naive_wrong items
+by >= 20 points with paired p < 0.05 over the 5 seeds. FAIL -> Stage 2
+is a short negative section (generator released, zero-shot numbers), and
+A1 + the report take the remaining time. Claims between frame and the
+VN heads need the usual rule (p < 0.05, item bootstrap >= 0.95 on most
+seeds).
+
+Predictions, written before the run. Zero-shot OLMo six-way: relatum
+perspective near chance (Stage 1 OLMo zero-shot was 22.9 four-way),
+camera perspective clearly better (no frame change needed). Number
+tokens: frame >= 99 (Stage 1 decomp 99.9) with acc_nw = acc_ok; naive
+acc_ok ~ 100 but acc_nw far below 50, overall near the 64% ceiling of
+items where coordinate-wise subtraction is right (it may partly
+compensate through non-literal readouts, so not exactly 0 on the
+naive_wrong set); mlp 90-97 with the usual extrapolation loss out of
+range; vn3 and lie3 tie frame on accuracy, vn3 lower eq_dev; no
+prediction that the bracket helps on clean features. Last token: frame
+80-90 (six-way, four angles, noisier than Stage 1's 94), mlp clearly
+lower out of range, vn3 ties frame with lower eq_dev as in Stage 1; lie3
+vs vn3 is the open question the bracket is there to answer. If naive is
+NOT below frame on the naive_wrong items, the LLM features already
+encode the composed direction and the decomposition story does not
+transfer; that would be the main negative finding.
+
+To upload: `forest_c3_generator.py`, `c3_data.py`, `train_head3.py`,
+`forest_c_llm.py`, `merge_orbits.py`, `run_c3_feats.sh`,
+`run_c3_heads.sh`, the five `forest_c3_*.jsonl` files. Then
+`sbatch run_c3_feats.sh olmo`, then `sbatch --dependency=afterok:<id>
+run_c3_heads.sh olmo`.
+
+### Stage 2 results, part 1: zero-shot six-way (2026-11-16, job 66227686, `results/c3feats_66227686_olmo.out`)
+
+Job: 11 min on one spgpu GPU for 14,472 prompts (smoke 64, base 2000 x 2
+perspectives, orbits 3576 + 3213 + 3387 + 2296); all ten feature arrays
+written, number-token features (n, 4, 4096) finite, last-token (n, 4096).
+
+| set | n | acc | needs_shift | no shift | unparsed |
+|---|---|---|---|---|---|
+| base, relatum perspective | 2000 | 16.8 | 9.6 | 29.2 | 2.5 |
+| base, camera perspective | 2000 | 16.4 | 8.6 | 29.9 | 2.6 |
+| orbit rel | 3576 | 15.2 | 8.4 | 27.3 | 2.3 |
+| orbit pitch | 3213 | 17.2 | 10.7 | 30.4 | 2.4 |
+| orbit loc | 3387 | 17.3 | 9.5 | 28.5 | 2.6 |
+| orbit scene | 2296 | 15.8 | 10.3 | 25.4 | 2.4 |
+
+Chance for six balanced bins is 16.7. The confusion matrices are a single
+column: OLMo-2-7B-Instruct answers "Below" on 1753/2000 relatum items and
+1877/2000 camera items (raw generations checked by hand: the string is
+literally `Below`, so this is the model's answer, not a parsing artefact;
+the 2.5% unparsed are explanations such as "To determine the position of
+the lamp relative" cut by the 8-token budget). The second most common
+answer is "right" (176 relatum items), which is also the Stage 1 bias
+direction. The camera-perspective prediction (clearly better than
+relatum, since no frame change is needed) was wrong: the collapse is the
+same in both perspectives, so it is not about perspective-taking at all.
+The model does not do the six-way task in text when the context carries
+four signed numbers; a plausible mechanism is recency over the option
+list ("... above or below." is the last thing before the answer) plus
+the word "elevation"/"tilt" priming the vertical axis, but the orbit
+files cannot separate these and the design does not need to: the
+zero-shot number is the floor against which the probe heads are read,
+exactly as 22.9 (four-way) was in Stage 1. The "no shift" column
+(items whose relatum bin equals the camera bin) is 25-30, above the
+all-items number only because "below" is over-represented among
+no-shift items (a locatum far below the relatum stays below under most
+yaw/pitch changes).
+
+Consequence for the probe story: the features are extracted from a model
+whose text output is constant, so any geometry the Stage 2 heads recover
+is latent in the number-token representations and unused by the model's
+own answer, the same situation as Stage 1 OLMo (22.9 zero-shot, 99.9
+decomp head). Heads job 66250765 (`run_c3_heads.sh olmo`) running.
+
+### Stage 2 results, part 2: the heads and the decision gate (2026-11-16, job 66250765, `results/c3heads_66250765_olmo.out`)
+
+Job: 95 min on 8 CPUs, MaxRSS 7.6 GB. Selftests passed on the cluster
+(every layer equivariant to 1e-6, lie3 head invariant from the lifts).
+Merged training file `forest_c3_orbit_all.jsonl`: 12,472 items from the
+four orbit files, 1800 distinct scenes, 6.9 items per scene; naive_wrong
+fraction 0.366. xscenes split: 7411 training items (scenes % 5 != 0 and
+theta < 270), 2509 test items (616 out of range, 881 naive_wrong, 1648
+same-scene pairs for the equivariance metrics). 5 shared seeds, 2000
+steps, K = 8, width 256, eq-weight 1, spanning pairs. Number-token
+features are the four digit tokens (theta | psi | beta | phi) concatenated
+(16,384-d); last-token features are the 4096-d prompt-final state.
+
+**Decision gate: PASSED.** On number-token features, all test items,
+frame reaches 99.71 (>= 95) and beats naive on the naive_wrong items by
++65.2 points (99.56 vs 34.36, seed-level paired t = 62, p = 4e-7, every
+seed >= +61.6); vn3 (99.53, +65.0) and lie3 (99.41, +64.9) pass the same
+test independently. Computed from the acc_nw column of the per-seed rows
+(the paired tables report acc and acc_out only). Stage 2 is a positive
+result and goes into the report as the SO(3) section, not as future work.
+
+Number-token features (clean), mean over 5 seeds, +- std where it matters:
+
+| head | acc | acc_out | acc_nw | acc_ok | f / u / d err (deg) | eq_dev (deg) | eq_err90 |
+|---|---|---|---|---|---|---|---|
+| mlp:out | 95.99 +- 0.78 | 95.26 +- 1.32 | 95.40 | 96.32 | - | 6.22 | 0.054 |
+| naive:readout | 74.04 +- 0.88 | 73.86 | 34.36 | 95.50 | - | 29.24 | 0.088 |
+| frame:readout | **99.71** +- 0.07 | 99.71 | 99.56 | 99.80 | 1.2 / 1.1 / 2.1 | **2.46** | **0.005** |
+| vn3:readout | 99.53 +- 0.25 | 99.51 | 99.40 | 99.62 | 1.2 / 1.2 / 2.3 | 2.60 | 0.006 |
+| lie3:readout | 99.41 +- 0.13 | 99.58 | 99.28 | 99.46 | 1.4 / 1.2 / 2.4 | 2.80 | 0.008 |
+| vnall3:readout | 99.27 +- 0.24 | 99.19 | 99.20 | 99.32 | 1.3 / 1.2 / 2.5 | 2.76 | 0.009 |
+
+Paired vs frame (5 shared seeds, item bootstrap 10,000): naive -25.67 (p
+< 0.001, bootstrap 0.000 every seed); mlp -3.71 (p < 0.001, 0.000 every
+seed; acc_out -4.45, p 0.001); vn3 -0.18 (p 0.196, bootstrap win rates
+0.24 / 0.74 / 0.03 / 0.50 / 0.00 = a tie); lie3 -0.29 (p 0.006 but
+bootstrap < 0.13 on every seed, i.e. reliably a hair worse, not a claim
+under the rule); vnall3 -0.43 (p 0.025). Equivariance: frame 2.46 deg,
+vn3 +0.14 (p 0.226), lie3 +0.34 (p 0.005), vnall3 +0.30 (p 0.153), mlp
++3.76 (p < 0.001); eq_err90 frame 0.005, every structured head <= 0.009,
+mlp 0.054 (p < 0.001), naive 0.088. Paired vs mlp: frame +3.71, vn3
++3.54, lie3 +3.42, all p < 0.001 with bootstrap 1.000 on every seed
+(acc_out +4.3 to +4.5, p <= 0.004).
+
+Last-token features (noisy):
+
+| head | acc | acc_out | acc_nw | acc_ok | f / u / d err (deg) | eq_dev (deg) | eq_err90 |
+|---|---|---|---|---|---|---|---|
+| mlp:out | 70.35 +- 0.56 | 64.32 +- 1.20 | 74.46 | 68.12 | - | 21.32 | 0.231 |
+| naive:readout | 60.70 +- 0.71 | 57.08 +- 1.55 | 31.72 | 76.38 | - | 32.46 | 0.242 |
+| frame:readout | **77.86** +- 0.72 | **73.47** +- 0.61 | 77.48 | 78.08 | 9.5 / 8.2 / 15.2 | **14.70** | **0.181** |
+| vn3:readout | 75.47 +- 0.92 | 69.12 +- 2.19 | 75.52 | 75.46 | 10.0 / 8.2 / 17.9 | 17.24 | 0.229 |
+| lie3:readout | 75.77 +- 1.68 | 69.87 +- 2.65 | 75.88 | 75.68 | 10.2 / 8.7 / 17.4 | 16.96 | 0.229 |
+| vnall3:readout | 75.07 +- 2.15 | 66.95 +- 6.79 | 75.32 | 74.90 | 9.4 / 8.3 / 18.2 | 17.72 | 0.225 |
+
+Paired vs frame: naive -17.16 (p < 0.001); mlp -7.51 (p < 0.001, acc_out
+-9.16); vn3 -2.39 (p 0.012, bootstrap <= 0.06 every seed; acc_out -4.35,
+p 0.015); lie3 -2.10 (p 0.103, bootstrap 0.00 / 0.74 / 0.00 / 0.08 /
+0.06); vnall3 -2.80 (p 0.047; acc_out -6.5 +- 7.1, seed 3 at 55.2 out of
+range). Equivariance vs frame: vn3 +2.54 deg (p 0.005), lie3 +2.26 (p
+0.004), vnall3 +3.02 (p 0.011), mlp +6.62 (p < 0.001); eq_err90 frame
+0.181, every other head 0.225-0.242 (vn3 +0.048 p 0.008, lie3 +0.048 p
+0.013, mlp +0.049 p 0.016). Paired vs mlp: frame +7.51, vn3 +5.12, lie3
++5.41, all p < 0.001, bootstrap 1.000 every seed on all items and >= 0.90
+out of range; eq_dev vn3 -4.08 and lie3 -4.36 (p < 0.001) but eq_err90
+tied with mlp (-0.001, p 0.9).
+
+Reading.
+
+1. The decomposition transfers to SO(3). A head that reads the relatum
+   frame (two arrows, Gram-Schmidt) and the locatum direction and composes
+   them exactly as R^T d is at 99.7 on clean features and 77.9 on the
+   noisy last token, beating a free MLP by 3.7 and 7.5 points (bootstrap
+   1.000 on every seed, both feature sets) and the coordinate-wise
+   "naive" composition by 25.7 and 17.2. The gap to naive is exactly
+   where the geometry says it should be: naive is at frame's level on the
+   items where coordinate-wise subtraction gives the right bin (95.5 vs
+   99.8 clean) and at 34 on the items where it does not (31.7 noisy),
+   i.e. it recovers only a third of those by bending its readouts, and
+   its overall 74.0 is 10 points above the literal ceiling of 63.4 for
+   the same reason. Pitch is what makes the planar shortcut fail, and the
+   frame head does not care (acc_nw = acc_ok on both feature sets).
+
+2. In 3-D the Vector-Neuron heads do not improve on the exact frame head;
+   on noisy features they are worse. vn3 (the vnhyb recipe: K = 8 lifted
+   arrows per bank, VN mixing on the two relatum banks, Gram-matrix trust
+   pooling on all three) ties frame on clean features (-0.18, p 0.20) with
+   the same equivariance (+0.14 deg, p 0.23), and on the last token loses
+   2.4 points (p 0.012), 4.4 out of range, and is LESS equivariant: eq_dev
+   +2.5 deg (p 0.005) and eq_err90 +0.048 (p 0.008), exactly the two
+   metrics on which vnhyb beat decomp in Stage 1 (-1.6 deg, -0.018, both
+   p < 0.001 at 15 seeds). The Stage 1 claim does not transfer. The per-
+   readout errors say where the loss is: f and u errors are equal (10.0 /
+   8.2 vs 9.5 / 8.2) and the locatum readout is worse (d 17.9 vs 15.2),
+   i.e. the trust-pooled K = 8 locatum arrows are noisier than frame's
+   single readout, although vn3 does not mix that bank. Hypothesis, not
+   tested: softmax-pooling several noisy arrows and renormalising shrinks
+   the direction toward their mean and costs resolution on the sphere,
+   where Stage 1's single angle per bank tolerated it. The cheap ablation
+   (vn3 with frame's plain locatum readout) is listed under future work.
+
+3. The Lie bracket does nothing measurable. lie3 = vn3 on both feature
+   sets (clean 99.41 vs 99.53, eq_dev 2.80 vs 2.60; noisy 75.77 vs 75.47,
+   16.96 vs 17.24; differences inside one std), with a higher seed
+   variance (1.68 vs 0.92 on the last token). The bracket layer is
+   zero-initialised and the loss has no reason to move it: with two
+   relatum arrows already defining the frame, x cross W1 x adds no
+   information the Gram-Schmidt step does not already extract. This is the
+   open question Stage 2 was designed to answer, and the answer is no.
+
+4. Mixing the locatum bank is the unstable choice again. vnall3 has the
+   largest seed variance on the last token (acc_out 66.95 +- 6.79; seed 3
+   at 55.2) and is the only structured head below frame on clean features
+   with p < 0.05 and a one-sided bootstrap; the Stage 1 finding that the
+   beta/locatum bank must not be mixed replicates in 3-D (no full
+   collapse here because the training pairs include locatum orbits, which
+   is the fix found in wave 4c).
+
+5. Side observations. The MLP's six-way accuracy on clean features
+   (96.0) is higher than its Stage 1 four-way number-token accuracy on
+   OLMo (96.5 vs 99.9 decomp): the extra geometry costs the free head
+   nothing more than before, but its extrapolation loss (acc_out 95.3)
+   and its equivariance (6.2 deg, 0.054) stay where Stage 1 put them. On
+   the last token the MLP is better on the naive_wrong items than on the
+   rest (74.5 vs 68.1) while every structured head is flat; unexplained
+   (the naive_wrong items are the large-|psi| ones, whose answers are
+   more often above/below). eq_err90 on the last token is 0.18-0.24 for
+   every head: with six bins and four noisy angles the flip rate is 2-3
+   times Stage 1's, which is the Stage 2 version of "placement near the
+   boundaries, not consistency" (wave 4e).
+
+Predictions scored (written before the run, section above). Right:
+zero-shot relatum near chance; frame >= 99 with acc_nw = acc_ok; naive
+acc_nw far below 50 and overall near its ceiling with partial
+compensation; mlp 90-97 with an extrapolation loss; vn3 ties frame on
+clean accuracy; the bracket does not help on clean features; mlp clearly
+lower out of range on the last token; naive far below frame on the
+naive_wrong items (so the main negative finding did not happen). Wrong:
+camera perspective better than relatum zero-shot (same collapse); frame
+80-90 on the last token (77.9); vn3 lower eq_dev than frame (tie clean,
+worse noisy); vn3 ties frame on the last token (-2.4). The lie3 vs vn3
+question: tie.
+
+Report story for Stage 2. (i) FoREST-C3 generator: yaw + pitch, six bins
+in the relatum's own frame, 36.6% of items where the planar
+coordinate-wise rule gives the wrong bin, four orbit kinds with the exact
+group actions (g, H, Q) for consistency training and metrics. (ii) OLMo-2
+zero-shot is a constant "Below" (16.8 six-way, both perspectives). (iii)
+The frame head (two readouts + Gram-Schmidt + exact R^T d) reads the
+answer out of the number-token features at 99.7 and out of the last
+token at 77.9, beating the free MLP (p < 0.001, bootstrap 1.000) and the
+planar shortcut by 17-26 points; the decomposition result of Stage 1 is
+not a 2-D artefact. (iv) The VN heads tie the frame head on clean
+features and lose on noisy ones, including on equivariance; the Lie
+bracket adds nothing: in 3-D the exact composition is the whole story and
+VN mixing is at best neutral. This is reported as the honest limit of
+the VN line: the Stage 1 vnhyb gain (fewer flips at equal accuracy) is
+real at 15 seeds but specific to the planar setting.
+
+Future work (not run): vn3 with frame's plain locatum readout (isolates
+the trust-pooling cost on d); last-token layer sweep for Stage 2 (Stage 1
+peaked at layers 18-22, the last layer was never the best); Qwen2.5
+replication (`run_c3_feats.sh qwen`, ~15 GB of weights); roll (full
+SO(3) relatum pose) and a 26-bin answer set.
+
 ### Jobs in flight 2026-11-07 (after cancelling duplicate scenes jobs 65603119, 65603168)
 
 | job | script | output | status |
@@ -2076,6 +2422,8 @@ note stay in the repo as the record of the ablations.
 | 65704399 | `run_vt15.sh olmo` | `vt15_65704399.out`, `vt15_olmo_lt.txt`, `vt15_olmo_num.txt`, `dumps/vt15_olmo_*` | COMPLETED, logged above (wave 4e): 98-99% of bin flips come from pairs with deviation < 45 deg (placement, not consistency); vntrust +0.62 over decomp at 15 seeds (p 0.018) but bootstrap-reliable on only 6/15 seeds and nothing on clean features: future work, not a claim |
 | 65854556 | `run_vn5.sh olmo` | `vn5_65854556.out`, `vn5_olmo_lt.txt`, `vn5_olmo_num.txt`, `dumps/vn5_olmo_*` | COMPLETED 53 min, logged above (wave 5 results): vnhyb ties decomp on accuracy (94.13 vs 94.26) with eq_dev -1.68 (p < 0.001) and eq_err90 -0.017 (p 0.026); mixing blurs whichever bank it touches, vnk's accuracy loss needs both; bin loss lambda 1 is a negative result (-3.0 on decomp), helps only vnk |
 | 65867889 | `run_vh15.sh olmo` | `vh15_65867889.out`, `vh15_olmo_lt.txt`, `vh15_olmo_num.txt`, `dumps/vh15_olmo_*` | COMPLETED 62 min, logged above (wave 5b results): vnhyb matches decomp at 15 seeds (+0.15, p 0.51) and is reliably more equivariant (eq_dev -1.59, eq_err90 -0.018, both p < 0.001) = claim confirmed; vnhyb beats mlp +3.9 (p < 0.001); vnk vs mlp only p 0.053; one bad vnhyb seed (14) noted |
+| 66227686 | `run_c3_feats.sh olmo` | `c3feats_66227686.out` (saved as `results/c3feats_66227686_olmo.out`, progress counters stripped), `olmo_c3_base{,_cam}.jsonl`, `olmo_c3_base_{feats,numfeats}.npy`, `olmo_c3_orbit_{rel,pitch,loc,scene}_{feats,numfeats}.npy` | COMPLETED 11 min (2026-11-16): zero-shot six-way at chance, 16.8 relatum / 16.4 camera, 'Below' on ~90% of items; all ten feature arrays written, numfeats (n, 4, 4096) |
+| 66250765 | `run_c3_heads.sh olmo` | `c3heads_66250765.out` (saved as `results/c3heads_66250765_olmo.out`), `c3_olmo_num.txt`, `c3_olmo_lt.txt`, `dumps/c3_olmo_*` | COMPLETED 95 min, MaxRSS 7.6 GB (2026-11-16), logged below (Stage 2 results, part 2): GATE PASSED; number tokens frame 99.71, vn3 99.53, lie3 99.41, mlp 95.99, naive 74.04 (34.4 on the naive_wrong items, frame +65.2, p 4e-7); last token frame 77.86 > vn3 75.47 = lie3 75.77 > mlp 70.35 > naive 60.70; in 3-D the VN heads are less equivariant than the exact frame head, the Lie bracket changes nothing |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).

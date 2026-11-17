@@ -16,15 +16,16 @@ if you want to re-run the scoring against the original benchmark.
 |---|---|
 | `our_code/forest_c_design.md` | the design note and lab log: geometry, every experiment wave, every number with the job output it came from |
 | `our_code/forest_c_generator.py` | FoREST-C scene and item generator (relatum orbit, locatum orbit, joint orbit) |
-| `our_code/forest_c_llm.py` | zero-shot and chain-of-thought LLM evaluation and scoring |
+| `our_code/forest_c3_generator.py`, `c3_data.py`, `train_head3.py` | Stage 2 (FoREST-C3, SO(3)): generator with relatum yaw + pitch, six bins in the relatum's own frame and four orbit kinds; pair rotations and metrics; probe heads `mlp`, `naive` (coordinate-wise angle subtraction, exact only at pitch 0), `frame` (two readouts + Gram-Schmidt + exact R^T d), `vn3` (vnhyb recipe in 3-D), `lie3` (+ Lie bracket), `vnall3` |
+| `our_code/forest_c_llm.py` | zero-shot and chain-of-thought LLM evaluation, scoring and feature extraction (Stage 1 four-way, Stage 2 six-way) |
 | `our_code/train_head.py` | probe heads on frozen features: `mlp`, `decomp` (two readouts + exact subtraction) and `vnhyb` (the VN head of the report: K lifted arrows per angle, VN mixing on the theta bank, Gram-matrix trust pooling on both); answer-level and readout-level consistency losses, optional bin loss (`+bin<lambda>`); per-item dumps. The ablation heads compared in the design note (`decompk`, `vnk`, `vnmix`, `vntrust`, `vnlin`, `vnkn`, `vnhybb`) are kept out of the repository; they are in the history at commit e339c73 |
 | `our_code/vn_head.py`, `train_lift.py` | Vector Neuron head and the lifted-arrow experiments |
 | `our_code/paired_compare.py` | paired t-test and item-level paired bootstrap between heads over shared seeds |
 | `our_code/dev_percentiles.py` | equivariance-deviation percentiles and bin-flip analysis from the dumps |
 | `our_code/patch_theta.py`, `forest_c_compose.py`, `train_compose.py`, `lora_consistency.py`, `layer_sweep.py`, `merge_orbits.py` | activation patching, composition, LoRA consistency fine-tune, layer sweep, orbit merging |
-| `our_code/run_*.sh` | the Slurm job scripts run on Great Lakes, one per experiment wave; `run_vnhyb.sh` reproduces the final mlp vs decomp vs vnhyb comparison at 15 seeds. The wave 4-5 ablation scripts (`run_vnk*.sh`, `run_paired.sh`, `run_vt15.sh`, `run_vn5.sh`, `run_vh15.sh`) are in the history at commit e339c73 |
+| `our_code/run_*.sh` | the Slurm job scripts run on Great Lakes, one per experiment wave; `run_vnhyb.sh` reproduces the final mlp vs decomp vs vnhyb comparison at 15 seeds. `run_c3_feats.sh` and `run_c3_heads.sh` are the Stage 2 pair (features on GPU, heads on CPU). The wave 4-5 ablation scripts (`run_vnk*.sh`, `run_paired.sh`, `run_vt15.sh`, `run_vn5.sh`, `run_vh15.sh`) are in the history at commit e339c73 |
 | `our_code/results/` | the raw job outputs those scripts produced |
-| `our_code/*.jsonl` | generated FoREST-C item files (stage 1, relatum orbit, test splits) |
+| `our_code/*.jsonl` | generated FoREST-C item files: Stage 1 (`forest_c_*.jsonl`) and Stage 2 (`forest_c3_stage2.jsonl` base set, `forest_c3_orbit_{rel,pitch,loc,scene}.jsonl`) |
 | `proposal/` | the project proposal (ACL style) |
 | `report/` | the A4 section of the final report |
 
@@ -47,4 +48,6 @@ Feature extraction needs a GPU and the model weights; see `run_olmo.sh` and `run
 ## Status
 
 All experiment waves (1 through 5b) are complete and logged in `our_code/forest_c_design.md`. Final head story: `decomp` with the readout loss is the recommended head; `vnhyb` (VN mixing on the theta bank only, trust on both) matches its accuracy at 15 seeds and is reliably more equivariant.
+
+Stage 2 (FoREST-C3: yaw + pitch, SO(3), six bins) is complete on OLMo-2 (jobs 66227686 and 66250765, logged in the design note under "Stage 2 results"). Zero-shot OLMo-2 answers "Below" on ~90% of items (16.8 six-way). The `frame` head reads the answer out of the number-token features at 99.7 and out of the last token at 77.9, beating the free MLP (96.0 / 70.4, p < 0.001) and the planar coordinate-wise shortcut (74.0 / 60.7); the VN heads tie `frame` on clean features and lose on noisy ones, and the Lie-bracket head equals `vn3`.
 The report is in progress.
