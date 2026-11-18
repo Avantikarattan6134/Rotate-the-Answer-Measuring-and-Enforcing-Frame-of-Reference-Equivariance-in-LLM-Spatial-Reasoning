@@ -2586,6 +2586,10 @@ reason to expect the up arrow to improve.
 | 66284489 | `run_qa.sh olmo` | `qa_66284489.out` (saved as `results/qa_66284489_olmo.out`, progress counters stripped), `olmo_qa_{C,A}-split_QA_{relatum,camera}_total.jsonl` (saved under `results/`), `olmo_qa_C-split_*_feats.npy` | COMPLETED 26 min, MaxRSS 16.7 GB (2026-11-17): A1 zero-shot OLMo-2 on the four FoREST QA files (0 unparsed of 25,464), orbit metrics, linear probes. OLMo copies the stated relation: D4 identity at every orientation, eq_err 98 on moving classes / 2-4 on invariant ones; A-split bias flips with the file; answer probe 55-72 on moving classes |
 | 66313163 | `run_qa.sh olmo cot` | `qa_66313163.out` (saved as `results/qa_66313163_olmo_cot.out`), `olmo_cot_{C,A}-split_*.jsonl` (saved under `results/`) | COMPLETED 1 h 15 min (2026-11-17): A1 follow-up, OLMo-2 zero-shot with the paper's CoT instruction. 6 unparsed of 25,464, mean 35-39 generated tokens. CoT LOWERS accuracy (C-split 53.1 / 58.2 vs 61.4 / 65.0 one-word; A-split 69.6 / 82.8 vs 97.0 / 98.7): invariant classes lose 10-25 points, moving classes gain 2-6 (27.5-31.5); eq_err on moving classes 77-94, on invariant classes 24-41 |
 | 66313446 | `run_qa.sh qwen qa` | `qa_66313446.out` (saved as `results/qa_66313446_qwen.out`), `qwen_qa_*.jsonl` (saved under `results/`), `qwen_qa_C-split_*_feats.npy` | COMPLETED 23 min incl. the 15 GB download (2026-11-17; Qwen3-8B blobs, 19 GB, deleted first). Qwen2.5-7B one-word replicates the copy result with more noise: moving classes 27-31, eq_err 82-94, identity best at 15/16 orientations; invariant eq_err 6-18 (OLMo 0-4); answer probe 72-87 on moving classes (OLMo 55-72), probe eq_err 14-20 vs text 46-53 |
+| 66338206 | `run_a2.sh olmo` | `a2_66338206.out` (saved as `results/a2_66338206_olmo_ext.out`), `olmo_ext_{C,A}-split_*.jsonl` (saved under `results/`) | COMPLETED 1 h 10 min (2026-11-17): A2 extraction-then-rotate, OLMo-2. Relatum-question file 61.4 -> 93.3 (moving classes 25 -> 82 / 96, D4 gold reflection at all 8 moving cells, eq_err 7-15); camera-question file 65.0 -> 67.5 only: context_perspective extracted as camera on ~91% of the relatum-perspective contexts when the question says observer (field acc 58.2 vs 94.5 on the same contexts in the relatum file). 99 / 96 / 3 / 0 unparsed |
+| 66338207 | `run_a2.sh qwen` | `a2_66338207.out` (saved as `results/a2_66338207_qwen_ext.out`), `qwen_ext_*.jsonl` (saved under `results/`, via the Open OnDemand file browser) | COMPLETED 55 min (2026-11-17): A2, Qwen2.5-7B. Relatum file 60.9 -> 82.6 (moving 27 -> 75 / 81, gold reflection at all 8 moving cells, eq_err 36 / 26); camera file 62.9 -> 65.3, same context_perspective leak (56.6); second failure: relation field 88.8 on the relatum file (830 of 1456 errors), 95.4-100 on the camera files. 73 / 0 / 38 / 0 unparsed |
+| 66344101 | `run_a2.sh olmo ctx` | `a2_66344101.out`, `olmo_extctx_*.jsonl` | RUNNING (2026-11-17): context-only extraction follow-up, predictions pre-registered |
+| 66346495 | `run_a2.sh qwen ctx` | `a2_66346495.out`, `qwen_extctx_*.jsonl` | PENDING (2026-11-17): context-only extraction, Qwen2.5; predictions 1-6 pre-registered |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -3369,3 +3373,303 @@ away" Qwen answers "back" to 255 / 524 (relatum) and 170 / 524 (camera)
 confirming the one-way association. Files: `results/olmo_cot_*.jsonl`,
 `results/qwen_qa_*.jsonl`, `results/qa_66313163_olmo_cot.out`,
 `results/qa_66313446_qwen.out`.
+
+## 11. A2: extraction-then-rotate and the prompting ladder (taken over 2026-11-17 at the team's request)
+
+Proposal A2 (Member 2's slot, reassigned to us): split the FoREST task
+into *extraction* of the scene by the LLM and *rotation* by a
+deterministic module that is equivariant by construction, so that
+end-to-end accuracy vs extract+rotate accuracy says whether the failure
+is in reading the scene or in rotating it (RQ2); plus the prompting
+ladder (zero-shot, few-shot, CoT, SG) on more models. A1 already
+answers RQ2 indirectly for the 7B models (relation and orientation
+linearly recoverable at 99.7-99.9, text copies the relation word); A2
+answers it with the model's own words.
+
+**Code** (`forest_extract_llm.py`, `score_extract.py`, `run_a2.sh`).
+The extraction prompt asks for six fields, one per line: locatum,
+relatum, relation (the direction word as stated, without converting),
+context_perspective (camera | relatum), relatum_facing (toward | away |
+left | right | none), question_perspective (camera | relatum); two
+fixed examples (FoREST's own few-shot contexts, not test items), greedy,
+60 new tokens. The rotator is `forest_orbits.M`, the verified gold
+action: copy when the two perspectives agree, apply the reflection
+M[facing] when they differ (M[d] is an involution, so relatum -> camera
+and camera -> relatum are the same map). The question perspective fed
+to the rotator is the file's (the LLM's own field is scored, not used),
+so the rotator's output depends on exactly three extracted fields:
+relation, context_perspective, relatum_facing. Local check: the gold
+fields of all 25,464 items pushed through the parser and rotator give
+25,464 / 25,464 correct answers (relative reading on the A-split).
+`score_extract.py` scores each field against the dataset (obj1, obj2,
+relation, label -> frame, obj2_dir, file), prints extract+rotate vs
+end-to-end accuracy per class, and attributes every extract+rotate
+error to the field(s) that were wrong. `forest_orbits.py --preds` then
+scores the rotated answers with the orbit metrics.
+
+**Jobs.** `run_a2.sh olmo|qwen|qwen3|llama|gemma` (GPU, 3 h; smoke, four
+files, scorer, orbit metrics). Ladder: `run_qa.sh qwen cot`, `run_qa.sh
+olmo|qwen qa 4`, `run_qa.sh olmo|qwen cot 4`. Extra models need weights
+(Qwen3-8B 16 GB, Llama-3.1-8B 16 GB, Gemma-3-12B 24 GB) and home is at
+78 / 80 GiB after the Qwen2.5 download, so they wait on scratch space
+(HF_HOME on the class scratch) or on deleting weights between jobs.
+Gemini (proposal: Flash / Pro, thinking on / off) only on a stratified
+1,000-item subset through the free tier, if a key is available.
+
+**Predictions (written before the jobs).** For OLMo-2-7B and
+Qwen2.5-7B on the C-split:
+1. Extraction per field: locatum and relatum >= 97, relation >= 95,
+   question_perspective >= 90, relatum_facing >= 90, context_perspective
+   >= 80 (the hardest: "relative to observer" vs "from the bus's
+   perspective" vs no phrase at all for the internal items).
+2. Extract+rotate accuracy >= 70 on the moving classes (end to end:
+   25-31) and >= 85 on the invariant classes; overall >= 80. The gap on
+   the moving classes is >= 40 points: the model can read the scene it
+   cannot rotate (RQ2 answer: rotation).
+3. >= 60% of the extract+rotate errors attribute to context_perspective
+   or relatum_facing, < 15% to relation.
+4. Orbit metrics of extract+rotate: moving-class eq_err <= 30 and
+   invariant-class eq_err <= 15 (field errors are item-local, so most
+   pairs still transport correctly); the D4 best element on the moving
+   classes is the gold reflection at every orientation.
+5. A-split: with no perspective phrase in the context the extraction
+   picks context_perspective = camera (relative) on >= 60% of items for
+   both models; extract+rotate accuracy >= 90 under the either rule.
+Ladder: 4-shot one-word stays a copier (moving classes <= 35); 4-shot
+CoT improves on 0-shot CoT by <= 10 points on the moving classes and
+still loses on the invariant ones; Qwen CoT behaves like OLMo CoT
+(moving 27-35, invariant down 10-25).
+
+### A2 results, OLMo-2-7B-Instruct (2026-11-17, job 66338206, `results/a2_66338206_olmo_ext.out`)
+
+Smoke (32 items) parsed cleanly: the model writes the six lines in the
+asked format ("context_perspective: observer" / "question_perspective:
+car" normalised by the parser), mean 33 generated tokens. Unparsed
+("no relation", the relation line holds no direction word): 99 / 96 /
+3 / 0 on the four files (C relatum / C camera / A relatum / A camera).
+
+**Per-field extraction accuracy** (gold: obj1, obj2, relation, frame
+of the label, obj2_dir, file):
+
+| file | locatum | relatum | relation | context_persp. | relatum_facing | question_persp. |
+|---|---|---|---|---|---|---|
+| C relatum | 100 | 100 | 98.1 | 94.5 | 95.1 | 84.2 |
+| C camera | 100 | 100 | 98.9 | **58.2** | 93.7 | 100 |
+| A relatum | 100 | 100 | 98.7 | (ambiguous) | 96.5 | 79.5 |
+| A camera | 100 | 100 | 99.2 | 100 (488 singletons) | 94.1 | 100 |
+
+A-split context_perspective choice: camera 3800 / 3800 on the camera
+file; relatum 2566 vs camera 1114 on the relatum file.
+
+**Extract+rotate vs end-to-end one-word text, C-split** (same model):
+
+| file | class | n | extract+rotate | end-to-end | eq_err e+r (text) | D4 best e+r |
+|---|---|---|---|---|---|---|
+| relatum | external relative (moving) | 3680 | **95.9** | 25.4 | 6.9 (98) | gold reflection, all 4 orientations (94.6-98.2) |
+| relatum | internal relative (moving) | 512 | **81.8** | 25.0 | 15.2 (98) | gold reflection, all 4 (81.7-98.2) |
+| relatum | external intrinsic | 3680 | 93.5 | 97.1 | 12.2 (2) | identity (88.2-98.7) |
+| relatum | internal intrinsic | 512 | 84.6 | 100 | 16.7 (0) | identity (87.5-95.0) |
+| relatum | all | 8384 | **93.3** | 61.4 | | |
+| camera | external intrinsic (moving) | 3680 | **30.5** | 25.4 | 95.4 (98) | identity (89.9-97.0) |
+| camera | internal intrinsic (moving) | 512 | **32.0** | 25.0 | 90.8 (98) | identity (86.4-92.6) |
+| camera | external relative | 4288 | 99.7 | 98.6 | 0.2 (0) | identity |
+| camera | internal relative | 632 | 92.9 | 100 | 0.0 (0) | identity |
+| camera | all | 9112 | **67.5** | 65.0 | | |
+
+Orbit consistency of extract+rotate on the relatum file: 87.9 / 73.5%
+of the moving-class orbits, 78.5 / 72.4% of the invariant ones (text:
+0 / 100). A-split: camera file acc 99.3, R% 99.9-100, eq_err either
+0-1.3; relatum file acc 99.1, I% 71.4 (Car) / 64.6 (Cow), eq_err either
+20.3 / 23.9, orbits consistent 39 / 29% (the end-to-end bias flip, R on
+the camera file and I on the relatum file, survives in the extraction).
+
+**Error attribution** (which extracted field was wrong on the items the
+rotator got wrong). Relatum file, 562 errors: context_perspective (+
+question_perspective) 346, relation alone 91, relatum_facing alone 60,
+mixed 65; any-relation 151 (26.9%), context_perspective or
+relatum_facing involved 468 (83%). Camera file, 2965 errors:
+context_perspective alone 2662, context_perspective + relatum_facing
+198, any-relation 102 (3.4%); context_perspective involved 2898 (97.7%).
+Rotator notes on the camera file: 8634 copied as "same frame", only 370
+converted, although 4192 items (external + internal intrinsic) needed a
+conversion.
+
+**Scored predictions (section 11, written before the job).**
+1. Fields: locatum, relatum, relation, relatum_facing as predicted
+   (>= 97 / >= 95 / >= 90). question_perspective >= 90 holds on the
+   camera files (100) and FAILS on the relatum files (84.2, 79.5): the
+   model writes "camera" for a fifth of the relatum questions.
+   context_perspective >= 80 holds on the relatum file (94.5) and FAILS
+   on the camera file (58.2). HALF.
+2. Moving classes >= 70 and gap >= 40 points: HOLDS on the relatum file
+   (81.8 / 95.9, gaps 57 / 70), FAILS on the camera file (30.5 / 32.0,
+   gaps 5-7). Invariant >= 85: 93.5 / 99.7 / 92.9 yes, internal intrinsic
+   relatum 84.6 just under. Overall >= 80: 93.3 yes, 67.5 no. HALF.
+3. >= 60% of errors to context_perspective or relatum_facing: 83% and
+   97.7%, HOLDS. < 15% to relation: 3.4% on the camera file HOLDS, 26.9%
+   (16.2% relation alone) on the relatum file FAILS; the 99 unparsed
+   relation lines are most of it. MOSTLY.
+4. Moving eq_err <= 30 and gold reflection at every orientation: HOLDS
+   on the relatum file (6.9 / 15.2, 8 / 8 cells), FAILS on the camera
+   file (95.4 / 90.8, identity at 8 / 8). Invariant eq_err <= 15: 12.2 /
+   0.2 / 0.0 yes, internal intrinsic relatum 16.7 just over. HALF.
+5. A-split camera chosen on >= 60%: camera file 100% HOLDS, relatum file
+   30% FAILS (the model picks the question's frame). Accuracy >= 90
+   under either: 99.1 / 99.3 HOLDS. HALF.
+
+**What it says.** The rotator with the model's own fields does exactly
+what A1 predicted on the relatum-question file: the same frozen model
+whose text answers copy the relation word (eq_err 98) becomes
+equivariant once the rotation is taken out of its hands (eq_err 7-15,
+gold reflection at every orientation, 61.4 -> 93.3). So the model can
+read the scene it cannot rotate; RQ2's answer is "rotation", for that
+file. The camera-question file shows the limit of the decomposition:
+the extracted context_perspective is "camera" on about 91% of the
+contexts that say "from the car's perspective" when the QUESTION asks
+from the camera, while the same wording is read as "relatum" on 93% of
+the items when the question asks from the relatum (every one of the 8384 relatum-file items
+reappears in the camera file with the identical context, checked
+locally; the camera file has 728 more). The leak is one-directional: a
+relatum question does not pull camera-perspective contexts to "relatum"
+(external relative on the relatum file is 95.9 correct, i.e. the
+context frame was read as camera). Our reading: the model treats the
+word "camera" in the question as the answer to "whose perspective" and
+does not re-read the context; the relatum questions ("from the car's
+perspective") lack a cue word that matches the field's option list.
+The A-split choices show the same leak: camera 100% under camera
+questions, relatum 70% under relatum questions.
+
+**Verified on the jsonl** (`python -I a2_ctx_leak.py results/olmo_ext_C-split_QA_{relatum,camera}_total.jsonl`,
+8384 shared ids, identical contexts). Extracted context_perspective on
+the SAME contexts: gold relatum frame -> relatum 91.9% under relatum
+questions, 9.2% under camera questions (3467 of 4192 contexts flip to
+camera); gold camera frame -> camera 97.0% under relatum questions,
+100% under camera questions. Joint counts: 3467 relatum contexts read
+relatum/camera (by question), 387 relatum/relatum, 338 camera/camera,
+4066 camera contexts camera/camera, 126 relatum/camera. The other
+fields barely depend on the question: relation identical across the two
+files on 8202 / 8384 (97.8%), relatum_facing on 7762 / 8384 (92.6%).
+The 99 / 96 unparsed items are internal-class items (101 of 195) and a
+few external ones where the relation line says "inside" (173), "outside"
+(10), "on", "none", "within", "next to": the model answers the
+containment relation instead of the direction word, mostly for gold
+front (69) and left (104).
+
+### A2 follow-up: context-only extraction (plan, written 2026-11-17 before job `run_a2.sh olmo ctx`)
+
+`forest_extract_llm.py --context-only` shows the model the context
+alone and asks for five fields (question_perspective dropped from the
+instruction, the two examples and the output); the question
+perspective still comes from the file. The extraction is then the same
+for the two C-split files on their shared contexts, so the question
+cannot leak into any field. Job: `sbatch run_a2.sh olmo ctx`, prefix
+`olmo_extctx`, ~1 h 10.
+
+Predictions:
+1. context_perspective accuracy on the camera file rises from 58.2 to
+   >= 85 and lands within 5 points of the relatum file's (which stays
+   within 3 points of 94.5).
+2. Camera-file moving classes rise from 30.5 / 32.0 to >= 70; camera
+   overall >= 85. Relatum file within 3 points of 93.3 either way.
+3. Camera-file D4 best element becomes the gold reflection at all 8
+   moving cells; moving eq_err <= 30; invariant eq_err stays <= 15.
+4. A-split: the chosen context frame no longer depends on the question
+   file; camera is chosen on >= 60% of items on BOTH files, so the R / I
+   bias flip disappears from extract+rotate (I% on the relatum file
+   falls from 65-71 to <= 40). Accuracy under either stays >= 97.
+5. Unparsed stays about 100 per C-split file (the relation line is a
+   context-reading failure, not a question effect).
+If 1-3 hold, the camera-file failure of the six-field extraction is
+question contamination of the context frame, not an inability to read
+the frame; if they fail, the frame phrase itself is misread on the
+camera file's contexts and the leak story is wrong.
+Same job for Qwen2.5 (`run_a2.sh qwen ctx`, written after the Qwen
+six-field results below, before the job): predictions 1-5 as for OLMo,
+plus
+6. Qwen's relation field, 88.8 on the C relatum file and 91.8 on the A
+   relatum file against 95.4 / 100 on the camera files, is read from
+   the same contexts, so under context-only it lands within 2 points of
+   the camera-file values (>= 95) on both relatum files; the relatum
+   file's extract+rotate rises above 90.
+
+### A2 results, Qwen2.5-7B-Instruct (2026-11-17, job 66338207, `results/a2_66338207_qwen_ext.out`)
+
+Same prompt, same rotator. Unparsed 73 / 0 / 38 / 0 (C relatum / C
+camera / A relatum / A camera). Fields:
+
+| file | locatum | relatum | relation | context_persp. | relatum_facing | question_persp. |
+|---|---|---|---|---|---|---|
+| C relatum | 100 | 100 | **88.8** | 90.9 | 99.8 | 99.1 |
+| C camera | 100 | 100 | 95.4 | **56.6** | 96.8 | 89.4 |
+| A relatum | 100 | 100 | **91.8** | (ambiguous: camera 2469 / relatum 1211) | 100 | 99.9 |
+| A camera | 100 | 100 | 100 | 100 (singletons; camera 3747 / relatum 53) | 95.3 | 82.1 |
+
+| file | class | n | extract+rotate | end-to-end | eq_err e+r (text) | D4 best e+r |
+|---|---|---|---|---|---|---|
+| relatum | external relative (moving) | 3680 | **75.4** | 27.4 | 35.9 (94) | gold reflection, all 4 (71.7-80.7) |
+| relatum | internal relative (moving) | 512 | **81.4** | 27.5 | 25.5 (93) | gold reflection, all 4 (75.8-89.1) |
+| relatum | external intrinsic | 3680 | 88.5 | 94.1 | 19.4 (6) | identity (79.2-96.8) |
+| relatum | internal intrinsic | 512 | 93.9 | 97.1 | 10.9 (6) | identity (86.7-100) |
+| relatum | all | 8384 | **82.6** | 60.9 | | |
+| camera | external intrinsic (moving) | 3680 | **24.5** | 29.6 | 92.5 (92) | identity (79.9-95.4) |
+| camera | internal intrinsic (moving) | 512 | **27.0** | 30.7 | 95.1 (92) | identity (86.7-99.2) |
+| camera | external relative | 4288 | 99.9 | 90.6 | 0.3 (18) | identity |
+| camera | internal relative | 632 | 100 | 95.1 | 0.0 (12) | identity |
+| camera | all | 9112 | **65.3** | 62.9 | | |
+
+A-split: camera file 100.0, R% 99.3-100, eq_err either 0-0.7; relatum
+file 93.1, R% 57.5 (Car) / 73.8 (Cow), eq_err either 25.7 / 23.0, all
+254 errors from the relation field.
+
+Error attribution. Relatum file, 1456 errors: relation alone 830,
+context_perspective alone 504, relation + context 84, other 38:
+relation involved 918 (63%), context or facing involved 625 (43%).
+Camera file, 3159 errors: context_perspective alone 2639, relation +
+context 360, context + question_perspective 145: context involved 3154
+(99.8%), relation involved 371 (11.7%). Rotator converted 241 of the
+4192 camera-file items that needed it.
+
+Scored predictions (section 11): 1 HALF (relation 88.8 / 91.8 on the
+relatum files fails >= 95; context_perspective 56.6 on the camera file
+fails >= 80; question_perspective 82.1 / 89.4 fails >= 90 on two
+files). 2 HALF (relatum file: moving 75.4 / 81.4, gaps 48 / 54, overall
+82.6; camera file: moving 24.5 / 27.0, BELOW the text answers, overall
+65.3). 3 HALF (camera file 99.8% to context, relation 11.7%; relatum
+file relation 63%, context/facing 43%). 4 MOSTLY FAILS on the numbers
+but holds on the structure: relatum-file moving eq_err 35.9 / 25.5 (one
+over 30), invariant 19.4 / 10.9 (one over 15), gold reflection at 8 / 8
+moving cells; camera file identity at 8 / 8, eq_err 92-95. 5 HOLDS
+(camera chosen on 87% and 67% of the A-split items; 100 / 93.1 under
+either), unlike OLMo, whose relatum-file choice followed the question.
+
+**What Qwen adds.** (i) The camera-file context_perspective leak is
+shared by both models (58.2 and 56.6 on the same contexts; converted
+370 and 241 of 4192), so it is a property of the task framing, not of
+one model. (ii) Qwen has a second, model-specific failure: the relation
+field, which should be the copied word, is wrong on 11.2% of the C
+relatum file and 8.2% of the A relatum file but on 0-4.6% of the camera
+files. The same contexts give different relation words depending on
+the question. **Verified on the jsonl** (`a2_ctx_leak.py` on the two
+Qwen C-split files): the relation word agrees across the two files on
+only 7067 / 8384 shared contexts (84.3%; OLMo 97.8%). Of the 865 wrong
+direction words on the relatum file, 778 (90%) are the OPPOSITE of the
+stated word (left <-> right, front <-> back) and only 250 (28.9%) equal
+the gold answer; 694 of them sit on external relative, i.e. on items
+whose context frame differs from the question frame. The camera file
+has 419 wrong words, 417 opposite, 391 of them on external intrinsic,
+again the frame-mismatch class. So Qwen does not leave the relation
+field alone when a conversion is due: it negates the word (the 180
+degree turn) instead of applying the reflection, the same "opposite
+side word" move that dominated OLMo's CoT departures (63-66% opposite,
+A1 follow-ups). The negation is right only where the gold reflection
+happens to flip that word (front/back at the back orientation,
+left/right at the front orientation), hence 29% hits. Qwen's 73
+unparsed relation lines are "none" (45) and "away" (28), 54 of them on
+gold "behind" items: the behind mechanism of A1 again. Context frame
+leak for Qwen on the same contexts: gold relatum frame read as relatum
+88.8% under relatum questions, 5.7% under camera questions (3485 of
+4192 contexts flip); gold camera frame read as camera 93.0% / 100%.
+(iii) Qwen's A-split frame choice
+does not follow the question (camera 87% / 67%), so its extract+rotate
+has the relative bias on both files where its text had the flip (R%
+97 / I% 92 end to end).

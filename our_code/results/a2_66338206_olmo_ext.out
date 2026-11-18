@@ -1,0 +1,213 @@
+##### A2 olmo_ext  model=allenai/OLMo-2-1124-7B-Instruct #####
+=== smoke: 32 items ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+C-split_QA_relatum_total.json: extract+rotate n=32 acc=90.6 no_answer=0 mean_new_tokens=33.3
+{"id": "FRCLTEXT000000_front", "data": "C-split_QA_relatum_total.json", "pred": "right", "raw": "locatum: box\nrelatum: car\nrelation: right\ncontext_perspective: observer\nrelatum_facing: none\nquestion_perspective: car", "fields": {"locatum": "box", "relatum": "car", "relation": "right", "context_perspective": "camera", "relatum_facing": "none", "question_perspective": "relatum"}, "note": "no facing: copied", "cands": ["left"], "label": ["internal relative"], "relation": "right", "obj2_dir": "front", "obj1": "box", "obj2": "car"}
+{"id": "FRCLTEXT000000_left", "data": "C-split_QA_relatum_total.json", "pred": "back", "raw": "locatum: box\nrelatum: car\nrelation: right\ncontext_perspective: observer\nrelatum_facing: left\nquestion_perspective: car", "fields": {"locatum": "box", "relatum": "car", "relation": "right", "context_perspective": "camera", "relatum_facing": "left", "question_perspective": "relatum"}, "note": "converted", "cands": ["back"], "label": ["internal relative"], "relation": "right", "obj2_dir": "left", "obj1": "box", "obj2": "car"}
+{"id": "FRCLTEXT000000_back", "data": "C-split_QA_relatum_total.json", "pred": "right", "raw": "locatum: box\nrelatum: car\nrelation: right\ncontext_perspective: observer\nrelatum_facing: away\nquestion_perspective: car", "fields": {"locatum": "box", "relatum": "car", "relation": "right", "context_perspective": "camera", "relatum_facing": "away", "question_perspective": "relatum"}, "note": "converted", "cands": ["right"], "label": ["internal relative"], "relation": "right", "obj2_dir": "back", "obj1": "box", "obj2": "car"}
+
+=== smoke_olmo_ext.jsonl: C-split_QA_relatum_total.json (relatum question), 32 items ===
+extraction accuracy per field: locatum 100.0  relatum 100.0  relation 93.8  context_perspective 96.9  relatum_facing 96.9  question_perspective 87.5
+rotator notes: {'no facing: copied': 1, 'converted': 26, 'same frame: copied': 5}
+class                               extract+rotate  end-to-end text      n
+internal relative                             75.0                -      4
+external intrinsic                           100.0                -      4
+external relative                             91.7                -     24
+all                                           90.6                -     32
+end-to-end errors of extract+rotate: 3; attributed to wrong field(s):
+       1  relatum_facing
+       1  relation
+       1  relation + context_perspective
+=== smoke ok ===
+=== C-split_QA_relatum_total ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+C-split_QA_relatum_total.json: extract+rotate n=8384 acc=93.3 no_answer=99 mean_new_tokens=33.4
+=== C-split_QA_camera_total ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+C-split_QA_camera_total.json: extract+rotate n=9112 acc=67.5 no_answer=96 mean_new_tokens=33.4
+=== A-split_QA_relatum_total ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+A-split_QA_relatum_total.json: extract+rotate n=3680 acc=99.1 no_answer=3 mean_new_tokens=33.4
+=== A-split_QA_camera_total ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+A-split_QA_camera_total.json: extract+rotate n=4288 acc=99.3 no_answer=0 mean_new_tokens=33.5
+=== field scores and attribution ===
+
+=== olmo_ext_A-split_QA_camera_total.jsonl: A-split_QA_camera_total.json (camera question), 4288 items ===
+extraction accuracy per field: locatum 100.0  relatum 100.0  relation 99.2  relatum_facing 94.1  question_perspective 100.0  context_perspective 100.0
+A-split context_perspective chosen: {'camera': 3800}
+rotator notes: {'same frame: copied': 4288}
+class                               extract+rotate  end-to-end text      n
+external intrinsic/external relative            99.0             98.6   3168
+external relative/internal relative           100.0            100.0     30
+external relative                            100.0             99.2    488
+internal relative/external relative           100.0            100.0     90
+external intrinsic/external relative/internal intrinsic/internal relative           100.0             98.2    512
+all                                           99.3             98.7   4288
+end-to-end errors of extract+rotate: 32; attributed to wrong field(s):
+      30  relation
+       2  relation + relatum_facing
+
+=== olmo_ext_A-split_QA_relatum_total.jsonl: A-split_QA_relatum_total.json (relatum question), 3680 items ===
+extraction accuracy per field: locatum 100.0  relatum 100.0  relation 98.7  relatum_facing 96.5  question_perspective 79.5
+A-split context_perspective chosen: {'relatum': 2566, 'camera': 1114}
+rotator notes: {'same frame: copied': 2563, 'converted': 1114, 'no relation': 3}
+class                               extract+rotate  end-to-end text      n
+external intrinsic/external relative            99.0             96.8   3168
+external intrinsic/external relative/internal intrinsic/internal relative           100.0             98.2    512
+all                                           99.1             97.0   3680
+end-to-end errors of extract+rotate: 32; attributed to wrong field(s):
+      32  relation
+
+=== olmo_ext_C-split_QA_camera_total.jsonl: C-split_QA_camera_total.json (camera question), 9112 items ===
+extraction accuracy per field: locatum 100.0  relatum 100.0  relation 98.9  context_perspective 58.2  relatum_facing 93.7  question_perspective 100.0
+rotator notes: {'same frame: copied': 8634, 'converted': 370, 'no relation': 96, 'no facing: copied': 12}
+class                               extract+rotate  end-to-end text      n
+internal relative                             92.9            100.0    632
+external relative                             99.7             98.6   4288
+external intrinsic                            30.5             25.4   3680
+internal intrinsic                            32.0             25.0    512
+all                                           67.5             65.0   9112
+end-to-end errors of extract+rotate: 2965; attributed to wrong field(s):
+    2662  context_perspective
+     198  context_perspective + relatum_facing
+      42  relation
+      22  relation + context_perspective + relatum_facing
+      22  relation + relatum_facing
+      16  relation + context_perspective
+       3  relatum_facing
+
+=== olmo_ext_C-split_QA_relatum_total.jsonl: C-split_QA_relatum_total.json (relatum question), 8384 items ===
+extraction accuracy per field: locatum 100.0  relatum 100.0  relation 98.1  context_perspective 94.5  relatum_facing 95.1  question_perspective 84.2
+rotator notes: {'no facing: copied': 86, 'converted': 4266, 'same frame: copied': 3933, 'no relation': 99}
+class                               extract+rotate  end-to-end text      n
+internal relative                             81.8             25.0    512
+external intrinsic                            93.5             97.1   3680
+external relative                             95.9             25.4   3680
+internal intrinsic                            84.6            100.0    512
+all                                           93.3             61.4   8384
+end-to-end errors of extract+rotate: 562; attributed to wrong field(s):
+     206  context_perspective + question_perspective
+     140  context_perspective
+      91  relation
+      60  relatum_facing
+      30  relation + relatum_facing
+      11  relation + relatum_facing + question_perspective
+       8  relation + context_perspective
+       8  relation + context_perspective + relatum_facing
+       4  relatum_facing + question_perspective
+       3  relation + question_perspective
+       1  context_perspective + relatum_facing
+=== orbit metrics of extract+rotate ===
+=== predictions on A-split_QA_camera_total.json: A-split, camera perspective, 4288 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Box                       120  100.0       -      -
+Car                       512  100.0   100.0    0.0
+Cow                      3168   99.0    99.9    0.1
+Pen                       488  100.0       -      -
+all                      4288   99.3
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0   1536    100.0 of 128
+Car                    intrinsic    100.0   100.0   100.0   1536      0.0 of 128
+Car                    relative       0.0     0.0     0.0   1536    100.0 of 128
+Cow                    either         2.0     0.0     1.3   9504     96.1 of 792
+Cow                    intrinsic    100.0    98.1    99.4   9504      0.0 of 792
+Cow                    relative       2.0     1.9     2.0   9504     96.1 of 792
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+Car                    back   identity        100.0 identity        100.0    100.0   f:32/0/0/0 b:0/32/0/0 l:0/0/32/0 r:0/0/0/32
+Car                    front  identity        100.0 identity        100.0    100.0   f:32/0/0/0 b:0/32/0/0 l:0/0/32/0 r:0/0/0/32
+Car                    left   identity        100.0 identity        100.0    100.0   f:32/0/0/0 b:0/32/0/0 l:0/0/32/0 r:0/0/0/32
+Car                    right  identity        100.0 identity        100.0    100.0   f:32/0/0/0 b:0/32/0/0 l:0/0/32/0 r:0/0/0/32
+Cow                    back   identity         99.7 identity         99.7     99.7   f:196/2/0/0 b:0/198/0/0 l:0/0/198/0 r:0/0/0/198
+Cow                    front  identity         98.9 identity         98.9     98.9   f:189/9/0/0 b:0/198/0/0 l:0/0/198/0 r:0/0/0/198
+Cow                    left   identity         98.9 identity         98.9     98.9   f:189/9/0/0 b:0/198/0/0 l:0/0/198/0 r:0/0/0/198
+Cow                    right  identity         98.2 identity         98.2     98.2   f:184/14/0/0 b:0/198/0/0 l:0/0/198/0 r:0/0/0/198
+
+=== predictions on A-split_QA_relatum_total.json: A-split, relatum perspective, 3680 items, 3 unparsed ===
+class                       n    acc      R%     I%
+Car                       512  100.0    28.6   71.4
+Cow                      3168   99.0    35.4   64.6
+all                      3680   99.1
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either        20.7    19.5    20.3   1536     39.1 of 128
+Car                    intrinsic     41.0    34.4    38.8   1536     36.7 of 128
+Car                    relative      79.7    85.2    81.5   1536      2.3 of 128
+Cow                    either        24.0    23.8    23.9   9488     29.1 of 790
+Cow                    intrinsic     49.5    43.7    47.6   9488     26.1 of 790
+Cow                    relative      74.5    80.1    76.3   9488      3.0 of 790
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+Car                    back   identity         92.2 swap F/B         57.8     92.2   f:26/6/0/0 b:4/28/0/0 l:0/0/32/0 r:0/0/0/32
+Car                    front  identity         95.3 swap L/R         54.7     95.3   f:32/0/0/0 b:0/32/0/0 l:0/0/29/3 r:0/0/3/29
+Car                    left   identity         62.5 F<->L,B<->R      37.5     62.5   f:25/0/7/0 b:0/22/0/10 l:18/0/14/0 r:0/13/0/19
+Car                    right  identity         64.1 F<->R,B<->L      35.9     64.1   f:24/0/0/8 b:0/24/8/0 l:0/20/12/0 r:10/0/0/22
+Cow                    back   identity         88.5 swap F/B         61.5     88.5   f:146/52/0/0 b:39/159/0/0 l:0/0/198/0 r:0/0/0/198
+Cow                    front  identity         92.2 swap L/R         57.3     92.2   f:196/2/0/0 b:0/198/0/0 l:0/0/173/25 r:0/0/35/163
+Cow                    left   identity         53.5 F<->L,B<->R      45.1     53.5   f:123/6/66/1 b:0/106/0/92 l:85/3/109/1 r:0/113/0/85
+Cow                    right  identity         57.1 F<->R,B<->L      40.8     57.1   f:130/16/0/51 b:0/107/91/0 l:0/101/97/0 r:80/0/0/118
+
+=== predictions on C-split_QA_camera_total.json: C-split, camera perspective, 9112 items, 96 unparsed ===
+class                       n    acc
+external intrinsic       3680   30.5
+external relative        4288   99.7
+internal intrinsic        512   32.0
+internal relative         632   92.9
+all                      9112   67.5
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     96.8    92.7    95.4  11040      0.9 of 920
+external relative      relative       0.2     0.2     0.2  11040     99.6 of 920
+internal intrinsic     intrinsic     92.0    88.3    90.8   1344      3.8 of 105
+internal relative      relative       0.0     0.0     0.0   1376    100.0 of 109
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         97.0 swap F/B         52.8     97.0   f:221/9/0/0 b:18/212/0/0 l:0/1/229/0 r:0/0/0/230
+external intrinsic     front  identity         89.9 swap L/R         60.1     89.9   f:230/0/0/0 b:0/230/0/0 l:0/0/181/49 r:0/0/44/186
+external intrinsic     left   identity         94.9 F<->L,B<->R       5.0     94.9   f:224/1/5/0 b:0/209/0/21 l:8/0/222/0 r:0/12/0/218
+external intrinsic     right  identity         96.0 F<->R,B<->L       4.0     96.0   f:225/0/0/5 b:0/208/22/0 l:0/5/225/0 r:5/0/0/225
+external relative      back   identity        100.0 identity        100.0    100.0   f:230/0/0/0 b:0/230/0/0 l:0/0/230/0 r:0/0/0/230
+external relative      front  identity        100.0 identity        100.0    100.0   f:230/0/0/0 b:0/230/0/0 l:0/0/230/0 r:0/0/0/230
+external relative      left   identity         99.9 identity         99.9     99.9   f:229/1/0/0 b:0/230/0/0 l:0/0/230/0 r:0/0/0/230
+external relative      right  identity         99.7 identity         99.7     99.7   f:227/3/0/0 b:0/230/0/0 l:0/0/230/0 r:0/0/0/230
+internal intrinsic     back   identity         90.4 swap F/B         58.3     90.4   f:23/5/0/0 b:6/25/0/0 l:0/0/24/0 r:0/0/0/32
+internal intrinsic     front  identity         90.6 swap L/R         61.5     90.6   f:30/0/0/0 b:0/31/0/0 l:0/0/18/6 r:0/0/5/27
+internal intrinsic     left   identity         86.4 F<->L,B<->R      13.6     86.4   f:27/0/2/0 b:0/21/0/11 l:0/0/25/0 r:0/3/0/29
+internal intrinsic     right  identity         92.6 F<->R,B<->L       7.4     92.6   f:27/0/0/3 b:0/25/6/0 l:0/0/28/0 r:0/0/0/32
+internal relative      back   identity        100.0 identity        100.0    100.0   f:29/0/0/0 b:0/32/0/0 l:0/0/23/0 r:0/0/0/32
+internal relative      front  identity        100.0 identity        100.0    100.0   f:30/0/0/0 b:0/32/0/0 l:0/0/27/0 r:0/0/0/32
+internal relative      left   identity        100.0 identity        100.0    100.0   f:30/0/0/0 b:0/32/0/0 l:0/0/28/0 r:0/0/0/32
+internal relative      right  identity        100.0 identity        100.0    100.0   f:28/0/0/0 b:0/31/0/0 l:0/0/28/0 r:0/0/0/32
+
+=== predictions on C-split_QA_relatum_total.json: C-split, relatum perspective, 8384 items, 99 unparsed ===
+class                       n    acc
+external intrinsic       3680   93.5
+external relative        3680   95.9
+internal intrinsic        512   84.6
+internal relative         512   81.8
+all                      8384   93.3
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     12.3    11.9    12.2  11034     78.5 of 919
+external relative      relative       6.9     7.0     6.9  11008     87.9 of 916
+internal intrinsic     intrinsic     17.3    15.5    16.7   1356     72.4 of 105
+internal relative      relative      15.2    15.3    15.2   1290     73.5 of 102
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         95.7 identity         95.7     95.7   f:208/22/0/0 b:17/213/0/0 l:0/1/229/0 r:0/0/0/230
+external intrinsic     front  identity         98.7 identity         98.7     98.7   f:230/0/0/0 b:0/230/0/0 l:0/0/225/5 r:0/0/7/223
+external intrinsic     left   identity         88.2 identity         88.2     88.2   f:208/0/22/0 b:0/195/0/35 l:22/0/207/0 r:0/29/0/201
+external intrinsic     right  identity         91.5 identity         91.5     91.5   f:211/0/0/19 b:0/210/20/0 l:0/20/210/0 r:19/0/0/211
+external relative      back   swap F/B         95.8 swap F/B         95.8     54.2   f:36/194/0/0 b:227/3/0/0 l:0/0/230/0 r:0/0/0/230
+external relative      front  swap L/R         98.2 swap L/R         98.2     51.8   f:229/0/0/0 b:0/230/0/0 l:0/0/4/226 r:0/0/217/13
+external relative      left   F<->L,B<->R      95.7 F<->L,B<->R      95.7      3.1   f:15/1/206/5 b:0/8/0/222 l:220/3/5/2 r:0/230/0/0
+external relative      right  F<->R,B<->L      94.6 F<->R,B<->L      94.6      3.6   f:16/5/12/195 b:0/8/222/0 l:0/227/3/0 r:224/0/0/6
+internal intrinsic     back   identity         93.2 identity         93.2     93.2   f:23/3/0/0 b:5/27/0/0 l:0/0/28/0 r:0/0/0/32
+internal intrinsic     front  identity         95.0 identity         95.0     95.0   f:28/0/0/0 b:0/32/0/0 l:0/0/24/4 r:0/0/2/30
+internal intrinsic     left   identity         88.1 identity         88.1     88.1   f:25/0/3/0 b:0/27/0/3 l:4/0/24/0 r:0/4/0/28
+internal intrinsic     right  identity         87.5 identity         87.5     87.5   f:25/0/0/3 b:0/27/3/0 l:0/5/25/0 r:4/0/0/28
+internal relative      back   swap F/B         98.2 swap F/B         98.2     53.6   f:0/24/0/0 b:27/2/0/0 l:0/0/25/0 r:0/0/0/32
+internal relative      front  swap L/R         96.4 swap L/R         96.4     51.8   f:26/0/0/0 b:0/27/0/0 l:0/0/0/25 r:0/0/28/4
+internal relative      left   F<->L,B<->R      81.7 F<->L,B<->R      81.7     18.3   f:2/0/26/0 b:0/12/0/18 l:23/0/2/0 r:0/27/0/5
+internal relative      right  F<->R,B<->L      91.7 F<->R,B<->L      91.7      8.3   f:0/0/0/27 b:0/4/27/0 l:0/29/2/0 r:28/0/0/4
+
+##### DONE a2 olmo_ext #####

@@ -1,0 +1,28 @@
+# Proposal reviews (OpenReview, Submission 7, 7 reviewers, Nov 5-17 2026): triage against the project record
+
+Ratings: 5, 5, 4, 4, 4, 4, 4. Scope was the common concern (A4 and 3D as stretch goals); every reviewer found the framing
+interesting. Classes: A = already addressed by completed work (report must state it), B = addressed but the report/prose
+must be written to say so, C = new report-writing item, D = another member's part or out of scope (pass along / limitation).
+Record pointers are to `our_code/forest_c_design.md` (design note) unless stated.
+
+| # | Reviewer | Concern | Class | Where it is addressed | Report action |
+|---|---|---|---|---|---|
+| 1 | YuvN | FoR-SALE: relatum->camera conversion is a REFLECTION, not a rotation; eq_err may measure labeling convention | A | design note sec. 10 "The orbits and the gold action"; `forest_orbits.py` M[d], `selfcheck` (0 violations / 94,464 pairs); eq_err uses the gold transport T[d,d2] = M[d2] M[d]^-1 (a rotation) | State in the A1 metric paragraph: every M[d] is a reflection (table), transport is a rotation, metric built on the verified action |
+| 2 | YuvN | Framing is C4 only; reflections need D4 | A | D4 fit (8 elements) in `forest_orbits.py`; results report "best element / gold element / identity" per orientation | Say D4 explicitly; one table row per orientation |
+| 3 | YuvN | No expected outcomes, significance procedure, hypotheses | A | Pre-registered predictions before every job (A1 1-5, follow-ups 1-8, Stage 2 decision gate, Stage 2b rule); paired t-test + item bootstrap, rule p < 0.05 and bootstrap >= 0.95 on most seeds (`paired_compare.py`) | Methods paragraph "pre-registered predictions and decision rule"; score the predictions in the results |
+| 4 | YuvN | Lie Neurons reduce to Vector Neurons on so(3); the 3D head comparison is an ablation of the nonlinearity and the channel mixing | B | Stage 2: lie3 = vn3 everywhere (design note "Stage 2 results, part 2"); Stage 2b: four bracket placements, none beats vn3 (`results/c3lie_66259349_olmo.out`) | Frame Stage 2/2b as that ablation, in the reviewer's words; one paragraph |
+| 5 | YuvN | A3: consistency term adds little when every variant is labelled; restrict labels to a subset | A (A4) / D (A3) | A4 did this: spanning pairs with 10% labels match mlp with 100% (`headfrac`), readout consistency over unlabelled rotations (Lever 1, `canon`), LoRA sup vs sup+cons acc_out 52.8 -> 89.7 (`lora olmo 65647039`) | Report the label-restricted results in A4; forward the comment to Member 3 |
+| 6 | 4Bg2 | The answer-direction probe may just read the direction word in the input | A | On the moving classes gold != input word; relation probe (99.9) and answer probe are separate targets; answer probe 55-72 (OLMo) / 72-87 (Qwen) on moving classes vs 25 for word-reading; probe D4 fit picks the correct reflection | Spell out this control in the probing paragraph (the reviewer's worry is exactly the copy baseline) |
+| 7 | 4Bg2 | How does rotation work for objects with no front (box)? | A | FoREST marks them `obj2_dir: nan`; they are singletons (728 / 608 per camera file), excluded from orbits, scored for accuracy only (A-split Box / Pen rows) | One sentence in the data paragraph |
+| 8 | 4Bg2, nJsj, yzdp, DPFC, HEoC, YuvN | Scope: A4 / 3D as stretch goals, prioritise A1-A3 | A (moot) | A4 Stage 1 (waves 1-5b), Stage 2 SO(3) (gate passed), Stage 2b, and A1 with two follow-ups are complete | State the decision gate and what it decided; no defensive prose |
+| 9 | nJsj, gTGs | How are frozen LLM features projected into VN inputs; do the projections transform equivariantly; measure projected-feature consistency separately from output consistency | B | K-arrow lifts per angle, VN mixing within banks, Gram trust weights (design note waves 4-5); eq_dev / eq_err90 on readouts over orbits, separate from accuracy; Lever 1 | A4 method paragraph + figure: lift -> banks -> readout; report eq_dev next to acc in every table |
+| 10 | nJsj | Do the GPT-4o-era failures persist in newer models? | D + limitation | OLMo-2-7B (2024-11) and Qwen2.5-7B (2024-09) copy on FoREST; Qwen3-8B (2025-04) on FoREST-C: one-word 21.5 -> prompted 87.7; frontier models were A2's (Gemini) | Limitation sentence: 7B open models only on FoREST proper; cite A2's numbers if Member 2 has them |
+| 11 | gTGs | Define the all-correct-orbit rate and the answer mapping under each group element early | B | `orbit_consistent` (`forest_orbits.py:39`), M[d] table printed by `selfcheck` | Definitions in the first A1 paragraph, before any result |
+| 12 | yzdp | Minimum set vs optional extensions; how the four approaches combine into one conclusion | C | - | Intro / conclusion (team): the orbit metric is the shared scorer; unified claim "the state holds the geometry, the answer copies the word" shown on FoREST (A1) and FoREST-C (A4) |
+| 13 | DPFC | Define terms: A- vs C-split, Cow case, spatial-guided prompting; say where this applies | C | - | Glossary paragraph in the background section; one application sentence in the intro |
+| 14 | HEoC | Does the framework generalise to another dataset? | D | FoREST-C is a second, in-house dataset; no third dataset | Limitation sentence |
+| 15 | YuvN | Criteria for "eligible, unambiguous" scenes not specified | A | C-split = one FoR class per item, A-split = two readings; orbits = complete 4-orbits only | One sentence in the data paragraph |
+| 16 | YuvN | Method for selecting lambda (A3) | D | Member 3 | Forward |
+
+Order of writing (B and C only): 11 and 1-2 (A1 definitions), 6 (probe control), 9 (A4 lift paragraph), 4 (Lie ablation framing),
+12-13 (intro / glossary / conclusion), limitations (10, 14). Items 5 (A3) and 16 go to Member 3; 10 (frontier models) to Member 2.
