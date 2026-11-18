@@ -2584,6 +2584,8 @@ reason to expect the up arrow to improve.
 | 66259349 | `run_c3_lie.sh olmo` | `c3lie_66259349.out` (saved as `results/c3lie_66259349_olmo.out`), `c3lie_olmo_lt.txt`, `c3lie_olmo_num.txt`, `dumps/c3lie_olmo_*` | COMPLETED 2 h 55 min, MaxRSS 7.0 GB (2026-11-17): Stage 2b bracket variants lie3a / liefu3 / lied3 / lieonly3 vs vn3 and frame, 5 seeds, paired. No variant passes the rule; liefu3 lowers u_err by 0.9 deg on every seed (p < 0.001) without a significant accuracy gain |
 | 66283019 | `run_qa.sh olmo` | `qa_66283019.out`, `olmo_qa_{C,A}-split_QA_{relatum,camera}_total.jsonl`, `olmo_qa_C-split_*_feats.npy` | FAILED after 1 s (2026-11-17): the self-check asserted on the A-split camera file, whose candidate order is [intrinsic, relative]; fixed in forest_orbits.py (slot_of), no model run happened |
 | 66284489 | `run_qa.sh olmo` | `qa_66284489.out` (saved as `results/qa_66284489_olmo.out`, progress counters stripped), `olmo_qa_{C,A}-split_QA_{relatum,camera}_total.jsonl` (saved under `results/`), `olmo_qa_C-split_*_feats.npy` | COMPLETED 26 min, MaxRSS 16.7 GB (2026-11-17): A1 zero-shot OLMo-2 on the four FoREST QA files (0 unparsed of 25,464), orbit metrics, linear probes. OLMo copies the stated relation: D4 identity at every orientation, eq_err 98 on moving classes / 2-4 on invariant ones; A-split bias flips with the file; answer probe 55-72 on moving classes |
+| 66313163 | `run_qa.sh olmo cot` | `qa_66313163.out` (saved as `results/qa_66313163_olmo_cot.out`), `olmo_cot_{C,A}-split_*.jsonl` (saved under `results/`) | COMPLETED 1 h 15 min (2026-11-17): A1 follow-up, OLMo-2 zero-shot with the paper's CoT instruction. 6 unparsed of 25,464, mean 35-39 generated tokens. CoT LOWERS accuracy (C-split 53.1 / 58.2 vs 61.4 / 65.0 one-word; A-split 69.6 / 82.8 vs 97.0 / 98.7): invariant classes lose 10-25 points, moving classes gain 2-6 (27.5-31.5); eq_err on moving classes 77-94, on invariant classes 24-41 |
+| 66313446 | `run_qa.sh qwen qa` | `qa_66313446.out` (saved as `results/qa_66313446_qwen.out`), `qwen_qa_*.jsonl` (saved under `results/`), `qwen_qa_C-split_*_feats.npy` | COMPLETED 23 min incl. the 15 GB download (2026-11-17; Qwen3-8B blobs, 19 GB, deleted first). Qwen2.5-7B one-word replicates the copy result with more noise: moving classes 27-31, eq_err 82-94, identity best at 15/16 orientations; invariant eq_err 6-18 (OLMo 0-4); answer probe 72-87 on moving classes (OLMo 55-72), probe eq_err 14-20 vs text 46-53 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -3188,3 +3190,182 @@ and answer, as in Stage 1. Open: the same run on a second model
 (Qwen2.5-7B, weights need re-downloading) and on the paper's CoT
 prompt, where the 70B models of the paper do move; The "behind" check is done (above).
 
+
+### A1 follow-ups: CoT prompt and a second model (plan, written 2026-11-17 before the jobs)
+
+Two "other approaches" to the same four FoREST QA files, scored with
+the same orbit metrics (`forest_orbits.py`), so that the copy result
+is compared with the paper's own remedy (chain of thought) and checked
+on a second 7B model.
+
+**Code.** `forest_qa_llm.py` gained `--prompt qa|cot` (the paper's
+`QA_prompt_COT` instruction, verbatim; "Explanation: ... Answer: x";
+the parser takes the LAST "Answer:" because the explanation may itself
+contain the word, otherwise it is the paper's `find_answer`) and
+`--shots 0|4` (the paper's four examples, `QA_few_shot` for qa and
+`QA_COT_ex` for cot, as user/assistant turns before the query; FoREST's
+own open-source runner passes the plain `QA_few_shot` to the CoT
+setting, we use the CoT examples). It also prints the mean number of
+generated tokens. `run_qa.sh olmo|qwen [qa|cot] [0|4]`: cot mode uses
+200 new tokens, batch 32, no features and no probes (the probe story
+is from the one-word run; the last-prompt-token state under the CoT
+instruction is a different object). Output prefixes `olmo_cot`,
+`qwen_qa`. Smoke prints the first four raw outputs so a truncated or
+unparsable explanation shows up before the full run.
+
+**Jobs.** `run_qa.sh olmo cot` (OLMo-2-7B-Instruct, zero-shot CoT) and
+`run_qa.sh qwen qa` (Qwen2.5-7B-Instruct, one-word, with features and
+probes; weights ~15 GB re-download). Each 4 h wall; the account allows
+one GPU at a time so they run one after the other.
+
+**Predictions, OLMo-2 zero-shot CoT** (the paper's 70B models move
+their answers under CoT; the 8B-class models in the paper gain little
+and over-convert):
+1. Unparsed 1-10% (truncated or missing "Answer:"), mean generated
+   tokens 60-150.
+2. Accuracy on the moving classes rises from 25.4 to 35-55; accuracy
+   on the invariant classes falls from 97-100 to 80-95 (spurious
+   conversions, where the explanation "applies" the orientation to a
+   relation that does not need it).
+3. eq_err on the moving classes falls from 98 to 60-90 and on the
+   invariant classes rises from 0-4 to 10-30. The D4 best element is
+   still the identity at most orientations but its agreement drops
+   below 80; at "facing toward the camera" swap L/R appears as best or
+   close second on at least one moving class.
+4. A-split R%/I% leaves the 99/1 corner: the copying reading is chosen
+   on 60-85% of items in both files, so the two files no longer give
+   mirror-image biases.
+5. Departures from copying are no longer confined to "behind" items
+   (the CoT explanation moves "left/right/front" items too).
+
+**Predictions, Qwen2.5-7B one-word** (replication of the copy result):
+6. D4 identity is the best element at every orientation with agreement
+   >= 85; moving-class accuracy 25-40; moving-class eq_err >= 80;
+   invariant-class accuracy >= 90; unparsed < 3%.
+7. A-split bias flips with the file as for OLMo (R% >= 85 camera, I% >=
+   85 relatum).
+8. Probes: relation and orientation >= 98; answer probe on the moving
+   classes 50-80, below the ingredients.
+
+If 2-3 hold, the report gains a paragraph: CoT buys partial movement at
+the price of spurious movement, and the orbit metric separates the two
+where accuracy averages them. If 6-8 hold, the copy result is a
+property of 7B instruction-tuned models on this prompt, not of OLMo.
+
+### A1 follow-up results (2026-11-17, jobs 66313163 `results/qa_66313163_olmo_cot.out` and 66313446 `results/qa_66313446_qwen.out`)
+
+Both runs parsed cleanly: CoT 6 unparsed of 25,464 with 35-39
+generated tokens on average (prediction 1 wrong in the safe direction:
+the explanations are two sentences, not paragraphs); Qwen 0 unparsed.
+
+**OLMo-2-7B zero-shot CoT (paper's `QA_prompt_COT`).** Accuracy by
+class, one-word -> CoT:
+
+| file | moving classes | invariant classes | all |
+|---|---|---|---|
+| C relatum | ext rel 25.4 -> 31.5, int rel 25.4 -> 29.7 | ext intr 97.0 -> 73.5, int intr 100 -> 85.9 | 61.4 -> 53.1 |
+| C camera | ext intr 25.4 -> 30.4, int intr 25.4 -> 27.5 | ext rel 97.0 -> 81.2, int rel 100 -> 89.4 | 65.0 -> 58.2 |
+| A relatum | Car 97 -> 78.7, Cow 97 -> 68.1 (either reading) | | 97.0 -> 69.6 |
+| A camera | Car 99 -> 87.9, Cow 99 -> 80.2 (either reading) | | 98.7 -> 82.8 |
+
+eq_err on the moving classes falls from 98-100 to 77.3 / 82.6
+(relatum) and 86.9 / 94.0 (camera); on the invariant classes it rises
+from 0-4 to 40.7 / 24.9 and 33.2 / 23.6. On the A-split the "either"
+equivariance error, which is 0 for any consistent reading, is 20-39,
+and only 11-47% of orbits are consistent under either reading, so CoT
+answers are often neither the intrinsic nor the relative reading of the
+orbit. The D4 fit keeps the identity as the best element at 29 of 32
+(class, orientation) cells, with agreement falling from 94-100 to
+37-96; the three exceptions are all swap L/R (relatum ext rel at back
+and left, A-relatum Cow at left), not the gold element. Agreement with
+the gold element on the moving classes is 35-56 at front / back and
+10-22 at left / right. Copying alone agrees with the gold reflection at
+front / back on exactly the 50% of items whose relation word is fixed
+by that reflection (front / back at front, left / right at back), so
+CoT's 35-46 at back is BELOW the copy freebie and its 55-56 at front is
+level with it; only at the side orientations, where copying scores 0,
+does CoT gain 10-22 points. The movement CoT buys is therefore mostly
+movement in the wrong direction: the explanation "applies" the facing
+word to the relation by association (smoke item FRCLTEXT000000_left:
+"the box would appear to be to the right because the car is facing
+left"), which lands on the right word in about one case in five.
+Scoring the predictions: (2) moving classes 35-55: wrong, 27.5-31.5;
+invariant 80-95: half right (73.5 / 81.2 / 85.9 / 89.4). (3) moving
+eq_err 60-90: right for three of four classes (int intr 94.0);
+invariant 10-30: right for three of four (ext intr 40.7); identity
+still best with agreement < 80 at most cells: right; swap L/R at
+front as best or close second: right (relatum ext rel front: identity
+58.8, swap L/R 56.1; camera ext intr front: 89.7 / 55.1 so not there).
+(4) copying reading on 60-85%: camera 85.5-90.4 (just above), relatum
+67.7-84.1 (right); the mirror-image bias of the two files survives in
+weakened form (R% 90 / 86 camera, I% 84 / 68 relatum). (5) departures
+no longer confined to "behind": right, the count tables show front /
+left / right items moving at every orientation (verified on the jsonl
+below).
+
+**Qwen2.5-7B-Instruct one-word (replication).** C-split acc 60.9 /
+62.9 (copy baselines 62.5 / 65.5; OLMo 61.4 / 65.0). Moving classes
+27.4 / 27.5 (relatum) and 29.6 / 30.7 (camera), eq_err 82.1 / 93.6 and
+86.9 / 92.2; invariant classes 94.1 / 97.1 and 90.6 / 95.1 with eq_err
+10.8 / 5.6 and 18.1 / 6.0 (OLMo 0-4): Qwen is a noisier copier. The
+identity is the best D4 element at 15 of 16 C-split moving cells and
+at every invariant cell (agreement 85-100 invariant, 53-94 moving); the
+exception is relatum ext rel at back, where swap F/B edges the identity
+56.0 vs 53.2 because "front" items with the relatum facing away are
+answered "back" 171 / 230 times (the correct conversion) while "back"
+items go to "front" only 72 / 230 times (copying 158). The orientation
+sentence at that cell is "facing away from the camera / me / the
+observer", which contains no direction word, so this is an "away ->
+behind" association applied in one direction, not a copy of a word in
+the text and not the inverse-closed reflection either. A-split: acc
+93.0 / 94.6, R% 97.3 / 95.9 on the camera file and I% 91.9 / 87.2 on
+the relatum file, the same flip as OLMo. Predictions: (6) identity best
+everywhere: right at 31 / 32 cells; agreement >= 85: wrong on the
+moving classes (53-94), right on the invariant ones; moving acc 25-40,
+eq_err >= 80, invariant acc >= 90, unparsed < 3: all right. (7) right.
+(8) relation / orientation probes 99.7-99.9: right. Answer probe on
+the moving classes 72.0-87.4 (relatum ext rel 80.6, int rel 72.0;
+camera ext intr 87.4, int intr 85.4): ABOVE the predicted 50-80 on
+three of four, and above OLMo's 55-72 everywhere. Probe eq_err on the
+moving classes 34.6 / 47.3 (relatum) and 23.1 / 26.4 (camera) vs text
+82-94; over all test pairs text 46.0 / 53.0 vs probe 20.3 / 13.8. The
+probe's D4 fit picks the correct reflection at back / left / right
+with agreement 80-96 and at front (camera) 82.8; the identity wins only
+at relatum front (75.3 vs swap L/R 69.7).
+
+**What the two runs add to the A1 story.** (i) The copy result is a
+property of 7B instruction-tuned models on FoREST's one-word prompt,
+not of OLMo: Qwen2.5 copies with more noise and one asymmetric
+association. (ii) Chain of thought, the paper's remedy, does not fix it
+at 7B: it moves answers but mostly not along the gold action, so the
+moving classes gain 2-6 points while the invariant classes lose 10-25
+and total accuracy drops 7-28 points. The orbit metric shows this
+directly (moving-class eq_err 77-94 AND invariant-class eq_err 24-41,
+A-split "either" consistency 11-47%), where accuracy only shows a drop.
+(iii) The representation-answer gap is larger on Qwen: a linear probe
+on its last-token state applies the conversion at 72-87 (eq_err 14-20
+overall) while its text sits at the copy baseline (eq_err 46-53).
+Report: one paragraph each; the CoT paragraph is the strongest
+argument for the orbit metric because accuracy alone would read as
+"CoT hurts" while the metric says "CoT moves the answer, but not by the
+group action".
+
+**Verified on the prediction files (2026-11-17).** OLMo CoT departs
+from copying on 38.6% (relatum) / 18.9% (camera) of C-split items,
+spread over every relation phrase (31-50% relatum, 15-30% camera; the
+one-word run: 22 / 15% for "behind", 0-1% for everything else), so
+prediction 5 holds. The departures concentrate at the side
+orientations (relatum 53.5 / 45.7% at left / right vs 29.1 / 26.0% at
+back / front; camera 33.6 / 29.6 vs 7.6 / 8.9), and the departed answer
+at a side orientation is the OPPOSITE side word 63-66% of the time and
+the facing word 27-32%: "facing left" makes the explanation answer
+"right" whatever the relation, which is the swap-L/R signature the D4
+fit picked up and is the gold conversion for exactly one of the four
+relations. Qwen one-word departs on 19.0 / 14.3% of items, mostly
+"front" (40 / 26%) and "left" (18 / 17%) items, "behind" only 6%: its
+noise is not the missing-word effect that drives OLMo's. At "facing
+away" Qwen answers "back" to 255 / 524 (relatum) and 170 / 524 (camera)
+"front" items but "front" to only 74 / 524 and 73 / 524 "back" items,
+confirming the one-way association. Files: `results/olmo_cot_*.jsonl`,
+`results/qwen_qa_*.jsonl`, `results/qa_66313163_olmo_cot.out`,
+`results/qa_66313446_qwen.out`.
