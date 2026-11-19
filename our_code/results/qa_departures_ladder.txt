@@ -1,0 +1,181 @@
+# qa_departures.py over the six CoT / few-shot C-split runs (2026-11-19). opposite% and facing% overlap at the front/back orientations (the facing word there is front/back); other% is exclusive.
+=== olmo_cot_C-split_QA_relatum_total.jsonl  (8381 parsed items)
+--- moving classes, n=4189
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     39.2 |      80.5     37.2   49.9     8.8
+back      1045     43.4 |      79.1     24.4   30.0    11.2
+left      1048     66.8 |      46.3     26.0   27.1    22.6
+right     1048     59.2 |      42.6     23.1   28.1    23.9
+all       4189     52.2 |      58.5     27.0   32.3    18.0
+--- invariant classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     12.7 |      86.5     33.8    0.0     3.0
+back      1048     14.9 |      74.4     30.1    0.0    12.2
+left      1048     40.2 |      42.3     30.4    0.0    48.9
+right     1048     32.3 |      35.2     29.6    0.0    48.8
+all       4192     25.0 |      50.4     30.5    0.0    37.6
+=== olmo_cot_C-split_QA_camera_total.jsonl  (9111 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      9.5 |      89.0     16.0   74.0     9.0
+back      1048      8.2 |      83.7     29.1   19.8     4.7
+left      1048     32.6 |      42.4     39.5   33.0    14.0
+right     1048     30.6 |      34.0     35.5   29.9    19.3
+all       4192     20.3 |      48.9     34.2   35.3    14.5
+--- invariant classes, n=4919
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      8.3 |      74.7     20.7    0.0    21.8
+back      1048      7.1 |      81.1     21.6    0.0    12.2
+left      1048     34.6 |      40.2     23.7    0.0    50.7
+right     1048     28.5 |      36.8     30.4    0.0    46.2
+all       4919     17.7 |      46.3     24.2    0.0    43.2
+=== qwen_cot_C-split_QA_relatum_total.jsonl  (8384 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     62.3 |      97.2     19.8   47.0     2.5
+back      1048     83.3 |      93.7     27.4   46.4     2.6
+left      1048     73.4 |      47.2     18.5   26.9    25.0
+right     1048     67.6 |      49.6     17.8   26.6    23.3
+all       4192     71.6 |      72.2     21.2   36.9    13.2
+--- invariant classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      5.7 |     100.0     20.0    0.0     0.0
+back      1048     30.5 |      97.8     18.4    0.0     1.2
+left      1048     43.5 |      34.2     20.2    0.0    53.3
+right     1048     34.2 |      22.1     20.7    0.0    63.4
+all       4192     28.5 |      50.9     19.8    0.0    39.7
+=== qwen_cot_C-split_QA_camera_total.jsonl  (9112 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     34.6 |      97.2     23.1   60.1     2.8
+back      1048     74.5 |      93.7     19.8   43.1     6.0
+left      1048     75.6 |      37.5     27.0   38.0    21.1
+right     1048     70.8 |      32.1     29.5   41.8    23.6
+all       4192     63.9 |      60.5     25.1   43.5    14.9
+--- invariant classes, n=4920
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     13.0 |      95.6     16.2    0.0     4.4
+back      1048     28.2 |      87.2     21.6    0.0     5.1
+left      1048     34.4 |      33.3     32.8    0.0    43.6
+right     1048     28.4 |      30.5     24.2    0.0    52.7
+all       4920     22.6 |      55.9     24.8    0.0    30.1
+=== olmo_qa4_C-split_QA_relatum_total.jsonl  (8384 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     20.5 |     100.0     14.0   56.3     0.0
+back      1048     20.9 |      98.2     53.4   58.9     0.0
+left      1048     24.5 |      92.2     17.5    1.6     6.2
+right     1048     17.7 |      96.8     15.1    1.6     1.6
+all       4192     20.9 |      96.6     25.1   29.3     2.2
+--- invariant classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      1.3 |     100.0      0.0    0.0     0.0
+back      1048      0.7 |     100.0     57.1    0.0     0.0
+left      1048      4.4 |     100.0      6.5    0.0     0.0
+right     1048      1.1 |     100.0     16.7    0.0     0.0
+all       4192      1.9 |     100.0     11.4    0.0     0.0
+=== olmo_qa4_C-split_QA_camera_total.jsonl  (9112 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      0.3 |     100.0      0.0   66.7     0.0
+back      1048      0.3 |     100.0    100.0  100.0     0.0
+left      1048      5.2 |      96.4      0.0    0.0     3.6
+right     1048      0.4 |     100.0      0.0    0.0     0.0
+all       4192      1.6 |      96.9      4.6    7.7     3.1
+--- invariant classes, n=4920
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      2.5 |      96.2      0.0    0.0     3.8
+back      1048      0.0 |         -        -      -       -
+left      1048      6.6 |      94.2      5.8    0.0     5.8
+right     1048      1.9 |      95.0     10.0    0.0     5.0
+all       4920      2.3 |      94.8      5.2    0.0     5.2
+=== qwen_qa4_C-split_QA_relatum_total.jsonl  (8384 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     45.1 |      98.5     10.6   64.9     1.5
+back      1048     80.0 |      97.9     26.0   42.2     0.0
+left      1048     67.3 |      62.1     20.6   18.0    19.9
+right     1048     54.8 |      84.5     37.5    7.5     8.0
+all       4192     61.8 |      85.3     24.2   32.1     7.5
+--- invariant classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      5.2 |     100.0      1.8    0.0     0.0
+back      1048     59.8 |      98.2     28.9    0.0     0.0
+left      1048     48.4 |      80.3     34.1    0.0    19.5
+right     1048     25.9 |      88.2     50.2    0.0    11.1
+all       4192     34.8 |      90.2     33.6    0.0     8.8
+=== qwen_qa4_C-split_QA_camera_total.jsonl  (9111 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     11.9 |      95.2     10.4   84.8     4.8
+back      1048     90.5 |      98.3     28.9   45.0     0.0
+left      1048     82.6 |      47.7     21.9   24.4    27.9
+right     1048     47.0 |      56.0     40.0   21.9    22.1
+all       4192     58.0 |      71.5     27.7   35.0    14.7
+--- invariant classes, n=4919
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      4.7 |      61.2      0.0    0.0    38.8
+back      1047     23.7 |      74.2     33.9    0.0     0.0
+left      1048     33.4 |      72.9     23.1    0.0    26.9
+right     1048     15.6 |      69.3     35.6    0.0    30.7
+all       4919     16.5 |      71.9     27.5    0.0    20.1
+=== olmo_cot4_C-split_QA_relatum_total.jsonl  (8296 parsed items)
+--- moving classes, n=4154
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1040     38.8 |      91.8     28.5   55.2     4.0
+back      1021     53.9 |      85.5     42.0   40.0     1.6
+left      1046     69.0 |      47.5     31.3   28.9    20.4
+right     1047     63.5 |      37.1     26.3   35.2    26.2
+all       4154     56.4 |      61.1     31.9   37.8    14.8
+--- invariant classes, n=4142
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1031     16.1 |      98.8      8.4    0.0     0.0
+back      1022     24.8 |      95.3     23.7    0.0     0.4
+left      1046     53.0 |      44.9     45.7    0.0    43.0
+right     1043     42.3 |      41.0     41.5    0.0    48.3
+all       4142     34.1 |      59.1     36.1    0.0    32.0
+=== olmo_cot4_C-split_QA_camera_total.jsonl  (9045 parsed items)
+--- moving classes, n=4178
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1042     19.3 |      95.5      5.5   86.6     2.0
+back      1041     33.2 |      95.1     20.5   21.4     1.4
+left      1047     49.7 |      50.0     53.5   31.3     9.8
+right     1048     40.7 |      38.4     36.1   35.1    22.2
+all       4178     35.8 |      63.3     34.4   37.6    10.4
+--- invariant classes, n=4867
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1030     23.2 |      97.5      7.1    0.0     0.4
+back      1037     28.9 |      96.0     14.0    0.0     1.3
+left      1047     48.5 |      50.8     48.0    0.0    34.3
+right     1048     36.5 |      50.8     30.1    0.0    42.7
+all       4867     30.0 |      68.4     28.6    0.0    23.8
+=== qwen_cot4_C-split_QA_relatum_total.jsonl  (8384 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     73.7 |      89.0     26.6   38.5     7.0
+back      1048     88.9 |      84.2     31.2   51.1    10.0
+left      1048     82.7 |      38.4     13.4   29.6    31.7
+right     1048     83.6 |      37.9     16.8   34.2    27.7
+all       4192     82.2 |      62.0     22.0   38.6    19.3
+--- invariant classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048      7.5 |      79.7     20.3    0.0    17.7
+back      1048     44.1 |      78.4     33.8    0.0    13.0
+left      1048     31.7 |      28.3     13.0    0.0    67.2
+right     1048     26.1 |      17.9     17.9    0.0    77.0
+all       4192     27.4 |      49.5     23.0    0.0    44.3
+=== qwen_cot4_C-split_QA_camera_total.jsonl  (9112 parsed items)
+--- moving classes, n=4192
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     32.6 |      97.7     24.3   66.1     2.3
+back      1048     94.4 |      87.2     27.3   49.7     9.7
+left      1048     81.7 |      38.4     14.1   32.5    29.0
+right     1048     79.6 |      31.7     19.7   38.6    29.7
+all       4192     72.1 |      59.2     21.1   43.6    19.9
+--- invariant classes, n=4920
+orient       n  depart% | of departures: opposite%  facing%  gold%  other%
+front     1048     26.4 |      85.9     33.2    0.0     7.9
+back      1048     48.0 |      78.3     29.0    0.0    13.7
+left      1048     45.2 |      35.4     11.2    0.0    62.9
+right     1048     44.8 |      23.2     12.4    0.0    74.6
+all       4920     35.5 |      53.4     20.0    0.0    42.3

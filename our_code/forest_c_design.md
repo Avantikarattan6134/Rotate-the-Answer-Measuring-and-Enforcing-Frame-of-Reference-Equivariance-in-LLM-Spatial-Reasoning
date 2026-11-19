@@ -4195,8 +4195,44 @@ Pre-registered ladder predictions: 3 of 3 original (four-shot copier
 for OLMo; CoT <= +10 on moving and still losing on invariant, for both
 models; Qwen CoT like OLMo CoT) hold or mostly hold; the one added
 prediction that failed is Qwen four-shot one-word as a copier (rung 3).
-To be verified on the jsonl: departure rates per orientation for the
-four new runs and the opposite-word share of Qwen's departures.
+**Verified on the jsonl (2026-11-19, `qa_departures.py`, output in
+`results/qa_departures_ladder.txt`).** For every C-split item: did the
+answer depart from the stated relation word, and if so is it the
+opposite word, the facing word (obj2_dir), the gold answer, or
+something else (the first two overlap at the front / back orientations,
+where the facing word is itself front or back; "other" is exclusive).
+Departure rate on the moving classes, relatum / camera file, and the
+share of departures that are the opposite word:
+
+| run | depart % (moving) | opposite % of departures | depart % (invariant) | opposite % |
+|---|---|---|---|---|
+| OLMo one-word 4-shot | 20.9 / 1.6 | 96.6 / 96.9 | 1.9 / 2.3 | 100 / 94.8 |
+| OLMo CoT 0-shot | 52.2 / 20.3 | 58.5 / 48.9 | 25.0 / 17.7 | 50.4 / 46.3 |
+| OLMo CoT 4-shot | 56.4 / 35.8 | 61.1 / 63.3 | 34.1 / 30.0 | 59.1 / 68.4 |
+| Qwen one-word 4-shot | 61.8 / 58.0 | 85.3 / 71.5 | 34.8 / 16.5 | 90.2 / 71.9 |
+| Qwen CoT 0-shot | 71.6 / 63.9 | 72.2 / 60.5 | 28.5 / 22.6 | 50.9 / 55.9 |
+| Qwen CoT 4-shot | 82.2 / 72.1 | 62.0 / 59.2 | 27.4 / 35.5 | 49.5 / 53.4 |
+
+By orientation the pattern is the same in every run: at "facing away"
+(back) and "facing toward" (front) 78-100% of the departures are the
+opposite word (Qwen one-word 4-shot: 80 / 90% of moving items depart
+at back, 98% of them to the opposite word; Qwen CoT 0-shot 94-97%), and
+at left / right the departures scatter (opposite 18-62%, facing 11-54%,
+other 20-77%). The gold answer is 39-59% of the departures at front /
+back, which is what negating every word earns there (it is the gold
+conversion for half the relations), and 2-42% at the sides. So: (i)
+OLMo's four one-word examples do move it on a fifth of the relatum
+file's moving items, always to the opposite word, which is why its
+accuracy did not change (56-59% of those land on gold at front / back,
+1.6% at the sides) and the identity still fits best; (ii) the Qwen
+four-shot rule is confirmed item by item (opposite word at 85-90% of
+all departures, 98% at back); (iii) the worked CoT examples raise the
+departure rate of both models (OLMo 52 -> 56 and 20 -> 36, Qwen 72 ->
+82 and 64 -> 72) without changing what the departed answer is. The
+earlier OLMo CoT figure "opposite side word 63-66% at the side
+orientations" (A1 follow-up section) counted left / right relation
+items only; over all four relations at the side orientations the
+opposite word is 34-46% and the facing word 23-40%.
 
 **What the two rungs add.** Four demonstrations of the conversion, two
 of them explicit, leave the one-word answer exactly where zero-shot put
