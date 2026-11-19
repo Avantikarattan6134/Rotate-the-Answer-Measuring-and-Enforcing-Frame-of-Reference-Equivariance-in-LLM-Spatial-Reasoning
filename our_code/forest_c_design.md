@@ -2594,6 +2594,7 @@ reason to expect the up arrow to improve.
 | 66381682 | `run_qa.sh qwen cot` | `qa_66381682.out` (saved as `results/qa_66381682_qwen_cot.out`), `qwen_cot_*.jsonl` (saved under `results/`) | COMPLETED 1 h 04 min (2026-11-18): ladder, Qwen2.5-7B zero-shot CoT. 0 unparsed, 48-55 generated tokens. C-split 52.0 / 59.7 (one-word 60.9 / 62.9): moving classes 32.3 / 33.6 (relatum) and 38.6 / 41.4 (camera), invariant classes down 13-23 points; moving eq_err 64-76, invariant eq_err 40-47; A-split 70.3 / 82.9 (OLMo CoT 69.6 / 82.8). D4 best element rot180 (the OPPOSITE word) at 7 of 16 moving cells |
 | 66381683 | `run_qa.sh olmo qa 4` | `qa_66381683.out` (saved as `results/qa_66381683_olmo_qa4.out`), `olmo_qa4_*.jsonl` (saved under `results/`), `olmo_qa4_C-split_*_feats.npy` | COMPLETED 43 min (2026-11-18): ladder, OLMo-2 one-word with the paper's four examples. 0 unparsed. C-split 62.4 / 64.3 (zero-shot 61.4 / 65.0, copy baseline 62.5 / 65.5): moving classes 25.1-26.9, identity best at all 32 C-split cells, moving eq_err 90-100; A-split 96.1 / 89.7 with R% 100 / I% 96 (the bias flip sharpens; either-accuracy drops because of front->back and left->right departures that fit neither reading). Answer probe 85.2 / 87.2 (zero-shot 80.2 / 84.5), probe eq_err 25.3 / 23.8 vs text 46.2 / 52.5 |
 | 66387547 | `run_qa.sh qwen qa 4` | `qa_66387547.out` (saved as `results/qa_66387547_qwen_qa4.out`), `qwen_qa4_*.jsonl` (saved under `results/`), `qwen_qa4_C-split_*_feats.npy` | COMPLETED 39 min (2026-11-18): ladder, Qwen2.5-7B one-word with the paper's four examples. 1 unparsed. PREDICTION FAILED: not a copier. C-split 47.3 / 60.1 (zero-shot 60.9 / 62.9, copy baseline 62.5 / 65.5): moving classes 21-33 (no gain), invariant classes ext intr 94.1 -> 61.9, ext rel 90.6 -> 81.9; A-split 58.9 / 71.4 (zero-shot 93.0 / 94.6). D4: rot180 (opposite word) at the "facing away" orientation of 7 cells (agreement 69-91), swap L/R at the side orientations of 12 cells; identity survives only at "facing toward" and the internal invariant cells. Probes unchanged (answer 88.3 / 94.4 vs 88.7 / 93.1 zero-shot; probe eq_err 21.2 / 11.3 vs text 59.5 / 49.0) |
+| 66387548 | `run_qa.sh olmo cot 4` | `qa_66387548.out` (saved as `results/qa_66387548_olmo_cot4.out`), `olmo_cot4_*.jsonl` (saved under `results/`) | COMPLETED 3 h 00 min (2026-11-18; 69-73 generated tokens, twice the zero-shot CoT's): ladder, OLMo-2 CoT with the paper's four worked explanations. 261 unparsed of 25,464 (zero-shot CoT: 6). C-split 49.6 / 51.8 (zero-shot CoT 53.1 / 58.2, one-word 61.4 / 65.0): moving classes 33.8 / 37.1 (relatum) and 30.5 / 36.9 (camera), +0 to +9 over zero-shot CoT; invariant classes 60-70, another 8-25 below zero-shot CoT; A-split 67.4 / 78.9. Moving eq_err 74-83, invariant 40-58 (zero-shot CoT 24-41). Identity still best at 23 of 32 C-split cells, swap L/R at 8, rot180 at 1; gold agreement at moving cells 19-62 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4042,6 +4043,51 @@ state the rule "the car's left is the camera's back" explicitly, so the
 rot180 / swap L/R substitution should persist rather than vanish), and
 rot180 remains the best element at the back orientation of >= 4 moving
 cells.
+
+### Prompting ladder, rung 4: OLMo-2-7B four-shot CoT (2026-11-18, job 66387548, `results/qa_66387548_olmo_cot4.out`)
+
+The paper's four worked explanations (`QA_COT_ex`) double the output
+length (69-73 tokens against 35-39 zero-shot) and the job took 3 h 00,
+one hour under the wall limit. Unparsed 88 / 67 / 57 / 49 (zero-shot
+CoT 6 in total): the longer explanations more often end without an
+"Answer:" line within 200 tokens. Accuracy by class, zero-shot CoT ->
+four-shot CoT (one-word in brackets):
+
+| file | moving classes | invariant classes | all |
+|---|---|---|---|
+| C relatum | ext rel 31.5 -> 33.8, int rel 29.7 -> 37.1 (25.4) | ext intr 73.5 -> 65.7, int intr 85.9 -> 60.4 (97 / 100) | 53.1 -> 49.6 (61.4) |
+| C camera | ext intr 30.4 -> 30.5, int intr 27.5 -> 36.9 (25.4) | ext rel 81.2 -> 70.0, int rel 89.4 -> 64.2 (97 / 100) | 58.2 -> 51.8 (65.0) |
+| A relatum | Car 78.7 -> 75.8, Cow 68.1 -> 66.0 (either); I% 67.0 / 59.7 | | 69.6 -> 67.4 (97.0) |
+| A camera | Car 87.9 -> 78.7, Cow 80.2 -> 76.2 (either); R% 80.5 / 78.6 | | 82.8 -> 78.9 (98.7) |
+
+eq_err on the moving classes 76.7 / 77.4 (relatum) and 82.7 / 74.1
+(camera), against 77.3 / 82.6 and 86.9 / 94.0 zero-shot; on the
+invariant classes 47.3 / 56.2 and 40.1 / 58.3, against 40.7 / 24.9 and
+33.2 / 23.6: the worked examples make OLMo's answers LESS consistent
+on the classes where consistency is the whole task. A-split "either"
+eq_err 29-39 with 10-28% of orbits consistent. The D4 fit keeps the
+identity at 23 of the 32 C-split cells (agreement 39-88, down from
+37-96), swap L/R at 8 (relatum ext intr left 49.8, ext rel back / left
+/ right 53.0 / 45.0 / 37.5, int intr left; camera int intr back / left,
+int rel back) and rot180 at 1 (relatum int rel left, 38.3). Gold
+agreement at the moving cells is 19-62, within the zero-shot CoT range
+(35-56 at front / back, 10-22 at the sides) at front / back and
+somewhat higher at the sides (19-29 vs 10-22), which is where the
+0-9 point moving-class gains come from. The smoke outputs show what the
+examples teach: on FRCLTEXT000000 the explanation now writes a
+conversion sentence in the examples' form ("The right side of the car,
+from the observer's perspective, is the left side of the car from the
+car's perspective") and gets the facing-toward item right, then at
+"facing away" writes "the right side ... is also the back side" and
+answers back, and at "facing left" and "facing right" copies. The form
+of the reasoning is learned; its content is not the group action.
+
+**Scored predictions.** Section-11 ladder: "4-shot CoT improves on
+0-shot CoT by <= 10 points on the moving classes and still loses on the
+invariant ones": HOLDS, gains +2.3 / +7.4 (relatum) and +0.1 / +9.4
+(camera), invariant classes 60-70 against 97-100 one-word and 74-89
+zero-shot CoT. Revised prediction from rung 3 ("moving classes 30-40,
+invariant still below one-word"): HOLDS, 30.5-37.1.
 
 **What the two rungs add.** Four demonstrations of the conversion, two
 of them explicit, leave the one-word answer exactly where zero-shot put
