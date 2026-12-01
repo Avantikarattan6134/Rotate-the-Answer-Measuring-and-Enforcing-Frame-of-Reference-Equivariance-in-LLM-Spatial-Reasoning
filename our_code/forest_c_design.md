@@ -4525,10 +4525,9 @@ rot180 "opposite word" model, and the A2 model whose context-only extraction rea
 
 **Gemini status 2026-11-30 23:40.** The 3.5 Flash Lite no-thinking run reached 492 rows (one recorded API error after the
 retries) before the per-day per-model free-tier quota (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`) stopped it,
-so the daily allowance of this model is about 500 requests (today's ~20 smoke requests included). Running accuracy
-drifted from 78 at 100 items to 52-58 after 350 as the relatum-file orbits (listed first in the subset) gave way to...
-no: the subset lists each file's ids in class order, so the running accuracy is a class-mix artefact and means nothing
-until the file is complete. Of the 484 rows inspected, 73 are reasoning preambles cut by the 16-token limit (pred
+so the daily allowance of this model is about 500 requests (today's ~20 smoke requests included). The running
+accuracy printed by the runner (78 at 100 items, 52-58 after 350) is a class-mix artefact, because the subset lists each
+file's ids in class order; it means nothing until a file is complete. Of the 484 rows inspected, 73 are reasoning preambles cut by the 16-token limit (pred
 None) and 55 echo the context (scored by the paper's first-word fallback, 19 of 55 right by accident): 26% non-answers.
 Plan: Dec 1 finish rows 493-1000 (same command, resumable); Dec 2 the rescue pass (`--redo-nonanswer --max-tokens 128`,
 ~130 requests) and the first ~370 items of the thinking-on run (`--thinking low --max-tokens 1024`, output
