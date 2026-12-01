@@ -2598,6 +2598,7 @@ reason to expect the up arrow to improve.
 | 66411230 | `run_qa.sh qwen cot 4` | `qa_66411230.out` (saved as `results/qa_66411230_qwen_cot4.out`), `qwen_cot4_*.jsonl` (saved under `results/`) | COMPLETED 2 h 09 min (2026-11-18; 59-62 generated tokens): ladder, last rung, Qwen2.5-7B CoT with the paper's four worked explanations. 0 unparsed. C-split 54.6 / 54.2 (zero-shot CoT 52.0 / 59.7, one-word 60.9 / 62.9): moving classes 36.7 / 35.7 (relatum) and 41.7 / 44.3 (camera), +2 to +3 over zero-shot CoT, the highest end-to-end text numbers of the ladder; invariant classes 72.6 / 72.7 and 65.4 / 58.5 (camera file down 12-17 from zero-shot CoT); A-split 61.0 / 74.5. rot180 (opposite word) best at the back orientation of all 4 C-split moving cells (74.9-85.9) and of all 4 A-split cells; the gold element is best at camera ext intr / int intr right (30.0 / 35.9) |
 | 2358 | `run_a3.sh olmo A` | `a3_2358.out`, `a3_olmo_{base,sup,sup+cons}.json`, `a3_olmo_<mode>_preds.jsonl` | submitted 2026-11-30 (job counter reset after cluster maintenance); A3 on FoREST, base / sup / sup+cons; predictions P1-P4 in section 12 |
 | 2359 | `run_a3.sh olmo B` | `a3_2359.out`, `a3_olmo_{cons,supall,supall+cons}.json` | submitted 2026-11-30, pending (AssocGrpGRES: one GPU job at a time on the class account today); cons / supall / supall+cons; predictions P4-P5 |
+| 3348, 3349 | `HF_HOME=<class scratch>/hf run_qa.sh qwen3`, `run_a2.sh qwen3 ctx` | - | submitted and CANCELLED 2026-11-30: the class scratch allocation is full (mkdir: No space left on device), home has 1.4 GiB free, and both resident models (OLMo for A3, Qwen2.5 for the A3 replication) are still needed. Qwen3 dropped; the report states the storage block |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4318,8 +4319,10 @@ against a smaller gap.
 `lora_consistency.py` already did; the kwarg is ignored by the OLMo and Qwen2.5 templates). Thinking ON is not run: the
 proposal's "thinking on/off" reduces to off, as on FoREST-C. Jobs, once the weights have a home (HF_HOME on scratch, or
 ~16 GB freed): `run_qa.sh qwen3` (one-word zero-shot + probes) and `run_a2.sh qwen3 ctx` (context-only extraction).
+**Outcome 2026-11-30:** the class scratch is full and home has 1.4 GiB free with both resident models still needed, so the
+Qwen3 jobs (3348, 3349) were cancelled before running. Q1 and Q2 stay unscored unless storage appears.
 
-**Gemini** (proposal: Flash / Pro, thinking on / off, free tier) on `results/gemini_subset.json`: 250 complete orbits,
+**Gemini** (proposal: Flash / Pro, thinking on / off, free tier; key check 2026-11-30: the 2.5 names are retired for new accounts, Gemini 4 is outside the free tier (429), Gemini 3.6 Flash answers with thinking off and on, Gemma 4 through the same API rejects any thinking config; so the runs are 3.6 Flash thinking off / on, no Pro tier) on `results/gemini_subset.json`: 250 complete orbits,
 1,000 items, 62 orbits per relatum file and 63 per camera file, allocated to classes in proportion (`gemini_subset.py`,
 seed 0). Runner `gemini_qa.py` (key from the environment only; temperature 0; resumable across the daily quota; rows in
 the `forest_qa_llm.py` format, scored with `forest_orbits.py --subset --preds`). Subset check against the full files:
