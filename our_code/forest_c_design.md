@@ -4608,7 +4608,7 @@ seven conditions. For the report: the models learn a lexical gate on the frame p
 and the orbit term makes the gate sharper where labels alone left it soft.
 
 **A3 result files** (all in `results/`): condensed logs `a3_2358_olmo_A.out`, `a3_2359_olmo_B.out`,
-`a3_4099_olmo_C_labfront.out` (Qwen logs `a3_12536_qwen_C_labfront.out`, `a3_12537_qwen_A.out` pending a second scp);
+`a3_4099_olmo_C_labfront.out`, `a3_12536_qwen_C_labfront.out`, `a3_12537_qwen_A.out`;
 summaries `a3_{olmo,qwen}_<mode>.json`; predictions `a3_{olmo,qwen}_<mode>_preds.jsonl` (id, data, pred, partition),
 re-scorable with `python -I forest_orbits.py --data ../FoREST/Dataset --no-selfcheck --subset [--partition ...] --preds`.
 
