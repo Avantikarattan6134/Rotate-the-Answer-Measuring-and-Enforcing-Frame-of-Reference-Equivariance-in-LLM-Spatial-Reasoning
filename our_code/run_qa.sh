@@ -10,17 +10,18 @@
 # A1 on FoREST proper: answers of an open LLM on the four FoREST QA files (C/A split x relatum/camera perspective),
 # then the orbit metrics (forest_orbits.py). Mode qa (one-word, 8 new tokens) also stores last-token features on the
 # two C-split files and runs the linear probes (probe_qa.py); mode cot (paper's CoT instruction, 200 new tokens) does not.
-#   sbatch run_qa.sh olmo|qwen [qa|cot] [0|4]      needs ~/cse595/forest_qa/{A,C}-split_QA_{camera,relatum}_total.json
+#   sbatch run_qa.sh olmo|qwen|qwen3 [qa|cot] [0|4]      needs ~/cse595/forest_qa/{A,C}-split_QA_{camera,relatum}_total.json
 # Output prefix: <model>_qa (qa, 0 shots), <model>_cot, <model>_qa4, <model>_cot4.
 set -e -o pipefail
 cd ~/cse595
 source ~/cse595/venv/bin/activate
-export HF_HOME=~/hf
+export HF_HOME=${HF_HOME:-~/hf}        # override with  HF_HOME=/scratch/... sbatch run_qa.sh ...  (weights on scratch)
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 case $1 in
   olmo)  M=allenai/OLMo-2-1124-7B-Instruct ;;
   qwen)  M=Qwen/Qwen2.5-7B-Instruct ;;
-  *) echo "usage: sbatch run_qa.sh olmo|qwen [qa|cot] [0|4]"; exit 1 ;;
+  qwen3) M=Qwen/Qwen3-8B ;;                  # thinking block disabled (enable_thinking=False)
+  *) echo "usage: sbatch run_qa.sh olmo|qwen|qwen3 [qa|cot] [0|4]"; exit 1 ;;
 esac
 MODE=${2:-qa}; SHOTS=${3:-0}
 P=$1_$MODE; [ "$SHOTS" = 0 ] || P=$P$SHOTS

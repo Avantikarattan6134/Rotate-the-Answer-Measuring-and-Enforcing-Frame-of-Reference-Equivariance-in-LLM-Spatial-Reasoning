@@ -17,7 +17,7 @@
 set -e -o pipefail
 cd ~/cse595
 source ~/cse595/venv/bin/activate
-export HF_HOME=~/hf
+export HF_HOME=${HF_HOME:-~/hf}
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 case $1 in
   olmo)  M=allenai/OLMo-2-1124-7B-Instruct ;;

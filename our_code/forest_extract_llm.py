@@ -99,7 +99,7 @@ def main():
     rows, correct, ntok = [], 0, 0
     for i in range(0, len(items), a.batch_size):
         batch = items[i: i + a.batch_size]
-        prompts = [tok.apply_chat_template(build_messages(it, a.context_only), tokenize=False, add_generation_prompt=True) for it in batch]
+        prompts = [tok.apply_chat_template(build_messages(it, a.context_only), tokenize=False, add_generation_prompt=True, enable_thinking=False) for it in batch]
         enc = tok(prompts, return_tensors="pt", padding=True).to("cuda")
         with torch.no_grad():
             out = model.generate(**enc, max_new_tokens=a.max_new_tokens, do_sample=False, pad_token_id=tok.pad_token_id)

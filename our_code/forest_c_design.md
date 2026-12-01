@@ -2596,6 +2596,8 @@ reason to expect the up arrow to improve.
 | 66387547 | `run_qa.sh qwen qa 4` | `qa_66387547.out` (saved as `results/qa_66387547_qwen_qa4.out`), `qwen_qa4_*.jsonl` (saved under `results/`), `qwen_qa4_C-split_*_feats.npy` | COMPLETED 39 min (2026-11-18): ladder, Qwen2.5-7B one-word with the paper's four examples. 1 unparsed. PREDICTION FAILED: not a copier. C-split 47.3 / 60.1 (zero-shot 60.9 / 62.9, copy baseline 62.5 / 65.5): moving classes 21-33 (no gain), invariant classes ext intr 94.1 -> 61.9, ext rel 90.6 -> 81.9; A-split 58.9 / 71.4 (zero-shot 93.0 / 94.6). D4: rot180 (opposite word) at the "facing away" orientation of 7 cells (agreement 69-91), swap L/R at the side orientations of 12 cells; identity survives only at "facing toward" and the internal invariant cells. Probes unchanged (answer 88.3 / 94.4 vs 88.7 / 93.1 zero-shot; probe eq_err 21.2 / 11.3 vs text 59.5 / 49.0) |
 | 66387548 | `run_qa.sh olmo cot 4` | `qa_66387548.out` (saved as `results/qa_66387548_olmo_cot4.out`), `olmo_cot4_*.jsonl` (saved under `results/`) | COMPLETED 3 h 00 min (2026-11-18; 69-73 generated tokens, twice the zero-shot CoT's): ladder, OLMo-2 CoT with the paper's four worked explanations. 261 unparsed of 25,464 (zero-shot CoT: 6). C-split 49.6 / 51.8 (zero-shot CoT 53.1 / 58.2, one-word 61.4 / 65.0): moving classes 33.8 / 37.1 (relatum) and 30.5 / 36.9 (camera), +0 to +9 over zero-shot CoT; invariant classes 60-70, another 8-25 below zero-shot CoT; A-split 67.4 / 78.9. Moving eq_err 74-83, invariant 40-58 (zero-shot CoT 24-41). Identity still best at 23 of 32 C-split cells, swap L/R at 8, rot180 at 1; gold agreement at moving cells 19-62 |
 | 66411230 | `run_qa.sh qwen cot 4` | `qa_66411230.out` (saved as `results/qa_66411230_qwen_cot4.out`), `qwen_cot4_*.jsonl` (saved under `results/`) | COMPLETED 2 h 09 min (2026-11-18; 59-62 generated tokens): ladder, last rung, Qwen2.5-7B CoT with the paper's four worked explanations. 0 unparsed. C-split 54.6 / 54.2 (zero-shot CoT 52.0 / 59.7, one-word 60.9 / 62.9): moving classes 36.7 / 35.7 (relatum) and 41.7 / 44.3 (camera), +2 to +3 over zero-shot CoT, the highest end-to-end text numbers of the ladder; invariant classes 72.6 / 72.7 and 65.4 / 58.5 (camera file down 12-17 from zero-shot CoT); A-split 61.0 / 74.5. rot180 (opposite word) best at the back orientation of all 4 C-split moving cells (74.9-85.9) and of all 4 A-split cells; the gold element is best at camera ext intr / int intr right (30.0 / 35.9) |
+| 2358 | `run_a3.sh olmo A` | `a3_2358.out`, `a3_olmo_{base,sup,sup+cons}.json`, `a3_olmo_<mode>_preds.jsonl` | submitted 2026-11-30 (job counter reset after cluster maintenance); A3 on FoREST, base / sup / sup+cons; predictions P1-P4 in section 12 |
+| 2359 | `run_a3.sh olmo B` | `a3_2359.out`, `a3_olmo_{cons,supall,supall+cons}.json` | submitted 2026-11-30, pending (AssocGrpGRES: one GPU job at a time on the class account today); cons / supall / supall+cons; predictions P4-P5 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4308,3 +4310,38 @@ sup+cons, cons, supall, supall+cons; job A = the first three, job B = the last t
 Failure of P3 would say the output-level term does not transfer from a continuous to a discrete orbit; failure of P2
 would say the model generalizes to the unlabelled orientation from language alone, and the term is then measured
 against a smaller gap.
+
+## 13. Extra baselines: Qwen3-8B and Gemini on a stratified subset (planned 2026-11-30)
+
+**Qwen3-8B** (ungated, ~16 GB; the only third open model reachable without an HF token on the cluster). `run_qa.sh` gained a
+`qwen3` case and `forest_qa_llm.py` / `forest_extract_llm.py` now pass `enable_thinking=False` (as `forest_c_llm.py` and
+`lora_consistency.py` already did; the kwarg is ignored by the OLMo and Qwen2.5 templates). Thinking ON is not run: the
+proposal's "thinking on/off" reduces to off, as on FoREST-C. Jobs, once the weights have a home (HF_HOME on scratch, or
+~16 GB freed): `run_qa.sh qwen3` (one-word zero-shot + probes) and `run_a2.sh qwen3 ctx` (context-only extraction).
+
+**Gemini** (proposal: Flash / Pro, thinking on / off, free tier) on `results/gemini_subset.json`: 250 complete orbits,
+1,000 items, 62 orbits per relatum file and 63 per camera file, allocated to classes in proportion (`gemini_subset.py`,
+seed 0). Runner `gemini_qa.py` (key from the environment only; temperature 0; resumable across the daily quota; rows in
+the `forest_qa_llm.py` format, scored with `forest_orbits.py --subset --preds`). Subset check against the full files:
+
+| run | file | full | subset | moving full | moving subset |
+|---|---|---|---|---|---|
+| OLMo one-word 0-shot | C relatum | 61.4 | 60.9 | 25.3 | 25.0 |
+| OLMo one-word 0-shot | C camera | 65.0 | 63.1 | 25.4 | 25.0 |
+| Qwen2.5 CoT 4-shot | C relatum | 54.6 | 56.0 | 36.5 | 37.9 |
+| Qwen2.5 CoT 4-shot | C camera | 54.2 | 42.9 | 42.0 | 31.5 |
+
+The last row shows the sampling error of 63 orbits (items within an orbit are correlated, so the effective n is the
+orbit count): about +-5 points per file, more for a configuration whose answers vary within an orbit. Rule for the
+report: Gemini is compared with the open models ON THE SAME SUBSET (their rows re-scored with `--subset`), never with
+full-file numbers.
+
+**Predictions (before any run).**
+- Q1. Qwen3-8B one-word zero-shot is a copier like Qwen2.5: moving classes 25-33 on both C files, invariant >= 88;
+  identity the best D4 element at >= 12 of the 16 moving cells.
+- Q2. Qwen3-8B context-only extract+rotate: moving classes >= 85 on both C files (Qwen2.5: 87.5-98.7).
+- G1. Gemini 2.5 Flash, thinking off, one-word: moving classes 30-55 on the subset, invariant >= 85; the best D4
+  element at the "facing away" orientation is rot180 (the opposite word) in at least 2 of the 4 moving cells.
+- G2. Gemini 2.5 Flash, thinking on: moving classes rise by >= 15 points over thinking off on the relatum file, and the
+  camera-file invariant classes drop by >= 5 (FoREST's own finding on reasoning modes).
+- G3. No Gemini configuration reaches the Qwen2.5 extract+rotate pipeline on the moving classes (subset re-score).
