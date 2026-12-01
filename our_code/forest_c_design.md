@@ -4633,3 +4633,12 @@ re-run as `--max-tokens 512 --retries 500` (poll until a slot opens rather than 
 follows with the same `--retries 500`. Expected: rescue complete tonight when yesterday's slots free (from ~21:30),
 thinking run ~300 items tonight, the rest Dec 2-3. The strict rows carry `thinking: auto` with `thought_tokens` None on
 all 1,017 rows, so "auto" on 3.5 Flash Lite is no thinking, which is why the no-thinking run used it.
+
+**Correction, 2026-12-01 17:45.** The full 429 body (seen when the first rescue run was interrupted at 12:50) reads
+`generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite ... Please retry in 12h9m32s`
+(`retryDelay 43772s`), so the per-day quota resets at a fixed time, about 01:00 local on Dec 2, and is not a rolling
+window; the few requests that got through during the day (one per 10-40 polls) are a small refill, not aged-out slots.
+Revised schedule: the rescue (184 rows) and the first ~310 items of the thinking run on Dec 2 after 01:00; the thinking
+run stalls again until Dec 3 01:00 and finishes that morning. The chained command keeps polling every 65 s (500 polls
+= 9 h, so at most one or two items hit the limit before the reset and are written as ERROR rows; a plain resume of the
+rescue command after the thinking run picks them up).
