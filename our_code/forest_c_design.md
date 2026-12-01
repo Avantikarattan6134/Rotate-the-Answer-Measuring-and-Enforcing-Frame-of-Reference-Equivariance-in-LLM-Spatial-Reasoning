@@ -2596,9 +2596,10 @@ reason to expect the up arrow to improve.
 | 66387547 | `run_qa.sh qwen qa 4` | `qa_66387547.out` (saved as `results/qa_66387547_qwen_qa4.out`), `qwen_qa4_*.jsonl` (saved under `results/`), `qwen_qa4_C-split_*_feats.npy` | COMPLETED 39 min (2026-11-18): ladder, Qwen2.5-7B one-word with the paper's four examples. 1 unparsed. PREDICTION FAILED: not a copier. C-split 47.3 / 60.1 (zero-shot 60.9 / 62.9, copy baseline 62.5 / 65.5): moving classes 21-33 (no gain), invariant classes ext intr 94.1 -> 61.9, ext rel 90.6 -> 81.9; A-split 58.9 / 71.4 (zero-shot 93.0 / 94.6). D4: rot180 (opposite word) at the "facing away" orientation of 7 cells (agreement 69-91), swap L/R at the side orientations of 12 cells; identity survives only at "facing toward" and the internal invariant cells. Probes unchanged (answer 88.3 / 94.4 vs 88.7 / 93.1 zero-shot; probe eq_err 21.2 / 11.3 vs text 59.5 / 49.0) |
 | 66387548 | `run_qa.sh olmo cot 4` | `qa_66387548.out` (saved as `results/qa_66387548_olmo_cot4.out`), `olmo_cot4_*.jsonl` (saved under `results/`) | COMPLETED 3 h 00 min (2026-11-18; 69-73 generated tokens, twice the zero-shot CoT's): ladder, OLMo-2 CoT with the paper's four worked explanations. 261 unparsed of 25,464 (zero-shot CoT: 6). C-split 49.6 / 51.8 (zero-shot CoT 53.1 / 58.2, one-word 61.4 / 65.0): moving classes 33.8 / 37.1 (relatum) and 30.5 / 36.9 (camera), +0 to +9 over zero-shot CoT; invariant classes 60-70, another 8-25 below zero-shot CoT; A-split 67.4 / 78.9. Moving eq_err 74-83, invariant 40-58 (zero-shot CoT 24-41). Identity still best at 23 of 32 C-split cells, swap L/R at 8, rot180 at 1; gold agreement at moving cells 19-62 |
 | 66411230 | `run_qa.sh qwen cot 4` | `qa_66411230.out` (saved as `results/qa_66411230_qwen_cot4.out`), `qwen_cot4_*.jsonl` (saved under `results/`) | COMPLETED 2 h 09 min (2026-11-18; 59-62 generated tokens): ladder, last rung, Qwen2.5-7B CoT with the paper's four worked explanations. 0 unparsed. C-split 54.6 / 54.2 (zero-shot CoT 52.0 / 59.7, one-word 60.9 / 62.9): moving classes 36.7 / 35.7 (relatum) and 41.7 / 44.3 (camera), +2 to +3 over zero-shot CoT, the highest end-to-end text numbers of the ladder; invariant classes 72.6 / 72.7 and 65.4 / 58.5 (camera file down 12-17 from zero-shot CoT); A-split 61.0 / 74.5. rot180 (opposite word) best at the back orientation of all 4 C-split moving cells (74.9-85.9) and of all 4 A-split cells; the gold element is best at camera ext intr / int intr right (30.0 / 35.9) |
-| 2358 | `run_a3.sh olmo A` | `a3_2358.out`, `a3_olmo_{base,sup,sup+cons}.json`, `a3_olmo_<mode>_preds.jsonl` | submitted 2026-11-30 (job counter reset after cluster maintenance); A3 on FoREST, base / sup / sup+cons; predictions P1-P4 in section 12 |
-| 2359 | `run_a3.sh olmo B` | `a3_2359.out`, `a3_olmo_{cons,supall,supall+cons}.json` | submitted 2026-11-30, pending (AssocGrpGRES: one GPU job at a time on the class account today); cons / supall / supall+cons; predictions P4-P5 |
+| 2358 | `run_a3.sh olmo A` | `results/a3_2358_olmo_A.out`, `results/a3_olmo_{base,sup,sup+cons}.json`, `results/a3_olmo_<mode>_preds.jsonl` | COMPLETED 2026-11-30, 1:07:25; A3 on FoREST, base / sup / sup+cons; P1 holds, P2 fails, P3 partial (section 12) |
+| 2359 | `run_a3.sh olmo B` | `results/a3_2359_olmo_B.out`, `results/a3_olmo_{cons,supall,supall+cons}.json` | COMPLETED 2026-11-30, 1:28:53; cons / supall / supall+cons; P4 and P5 FAIL (section 12) |
 | 3348, 3349 | `HF_HOME=<class scratch>/hf run_qa.sh qwen3`, `run_a2.sh qwen3 ctx` | - | submitted and CANCELLED 2026-11-30: the class scratch allocation is full (mkdir: No space left on device), home has 1.4 GiB free, and both resident models (OLMo for A3, Qwen2.5 for the A3 replication) are still needed. Qwen3 dropped; the report states the storage block |
+| 4099 | `run_a3.sh olmo C front` | `a3_4099.out`, `a3_olmo_labfront_{sup,sup+cons}.json` | submitted 2026-11-30, running 23:xx after 2359; labels at the front orientation only (2299 items); predictions P8-P10 in section 12 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4390,3 +4391,80 @@ the camera-file singletons). At front the conversion is swap L/R; the model must
 - P9. sup+cons (front only), indist: moving accuracy at the unlabelled orientations >= sup + 15 and >= 90; moving eq_err
   <= 10; invariant classes >= 95; gold element best at all 16 moving cells.
 - P10. Same ordering on the object and template partitions (within 5 and 10 of indist, as P6).
+
+### Jobs A and B complete (2026-11-30, jobs 2358 `results/a3_2358_olmo_A.out` and 2359 `results/a3_2359_olmo_B.out`; both COMPLETED, 1:07 and 1:29)
+
+Training loss reaches 0.000 by step 250-350 in every supervised condition; `cons` alone reaches 0.001 by step 50.
+Per trained condition: sup 19 min, supall 20, cons 29, sup+cons 38, supall+cons 39 (train + 10 min eval), so the two
++cons conditions exceed the 35-min budget line by ~4 min; both jobs are inside their job budgets.
+
+**Moving-class accuracy at the never-labelled RIGHT orientation and moving eq_err, by condition and partition** (relatum /
+camera files; the template and both partitions have moving items only in the relatum file):
+
+| condition | indist right | indist eq_err | object right | object eq_err | template right (rel) | both right (rel) |
+|---|---|---|---|---|---|---|
+| base | 1.3 / 3.7 | 98.9 / 98.4 | 2.9 / 1.7 | 97.8 / 98.5 | 0.0 | 0.0 |
+| sup (F/L/B labels) | 86.7 / 95.6 | 6.7 / 2.2 | 90.1 / 91.9 | 4.9 / 4.0 | 89.9 | 90.6 |
+| sup+cons | 100 / 100 | 0.0 / 0.0 | 100 / 100 | 0.0 / 0.0 | 100 | 100 |
+| cons | 30.7 / 21.5 | 76.2 / 75.8 | 25.5 / 28.6 | 77.5 / 79.1 | 24.9 | 19.7 |
+| supall | 100 / 100 | 0.0 / 0.4 | 100 / 100 | 0.4 / 0.1 | 100 | 100 |
+| supall+cons | 100 / 100 | 0.0 / 0.0 | 100 / 100 | 0.0 / 0.0 | 100 | 100 |
+
+**Invariant-class accuracy (camera-perspective question, relative context: the answer must be COPIED) on the two
+first-person-wording partitions, camera file**, with the invariant eq_err:
+
+| condition | indist invariant | template camera acc | template eq_err | both camera acc | both eq_err |
+|---|---|---|---|---|---|
+| base | 98.1 / 100 | 99.7 | 0.6 | 98.9 | 1.9 |
+| sup | 100 / 100 | 93.3 | 11.7 | 93.6 | 11.3 |
+| sup+cons | 100 / 100 | **39.5** | **87.1** | **36.1** | **89.9** |
+| cons | 20.2 / 20.3 | 22.3 | 69.1 | 21.6 | 67.7 |
+| supall | 100 / 100 | 100 | 0.0 | 100 | 0.0 |
+| supall+cons | 100 / 100 | **73.5** | **44.0** | **75.4** | **40.7** |
+
+A-split bias (R% relatum file / R% camera file): base 1.1 / 99.3; sup 38.0 / 8.4; sup+cons 69.1 / 0.3; cons 59.5 / 42.4
+(chance-level answers); supall 32.4 / 0.0; supall+cons 83.4 / 0.0. A-split accuracy stays 95.5-100 for every supervised
+condition (either reading is accepted there).
+
+**Scoring.**
+
+- **P3 PARTIAL.** As re-read after P2's failure: on indist and object the consistency term takes the residual to zero
+  (right 86.7 / 95.6 -> 100 / 100, eq_err 6.7 / 2.2 -> 0.0 / 0.0, every one of the 16 moving cells gold-consistent at
+  100), and on the relatum file of the template and both partitions as well (89.9 / 90.6 -> 100). The ">= 20 points"
+  clause cannot hold because the gap was 13 / 4; the "within 10 of the labelled orientations" and "eq_err <= 15" clauses
+  hold everywhere. The clause "invariant classes stay >= 95 ... same pattern on the template partition" FAILS: on the
+  first-person-wording partitions the camera-perspective items, which must be copied, fall from 93.3 (sup) to 39.5 and
+  from 93.6 to 36.1, with invariant eq_err 87-90 and 0.9% of orbits consistent. The term closes a 7-point residual at
+  seen wording and opens a 54-point hole at unseen wording.
+- **P4 FAILS as written, mechanism confirmed in a stronger form.** `cons` alone was predicted to change nothing
+  (uniform distributions satisfy the loss). The loss does reach the trivial solution (0.001 at step 50), but the argmax
+  of a near-uniform four-way distribution is noise: every class on every partition drops to 18-31 (chance 25), including
+  the invariant classes the copier had at 97-100, and eq_err is 60-80. So the trivial solution is real and it destroys
+  the base behaviour rather than leaving it; the "within 5 of base" clause fails on every partition.
+- **P5 FAILS.** supall vs supall+cons: within 0.4 on indist, object, both-relatum and template-relatum, but template
+  camera 100 -> 73.5, both camera 100 -> 75.4 (eq_err 0 -> 44 / 41), and the A-split relatum bias 32.4 -> 83.4. The term
+  is not inert when every item is labelled: with labels at all four orientations it still changes what the model does
+  on the held-out wording and on the ambiguous A-split, in the same direction as in sup+cons and about half as far.
+- **P6 HOLDS for sup and supall, FAILS for sup+cons and supall+cons.** Object is within 5 of indist for every condition
+  (the cons collapse included, trivially). Template is within 10 of indist for sup (92.4 vs 100 on ext rel) and supall
+  (100), and fails for the two +cons conditions on the camera file (38.6 and 75.5 vs 100). The held-out OBJECTS cost
+  nothing; the held-out WORDING of the frame phrase is where the term fails.
+- **P7 recorded.** Both files move by more than 10 from base after sup+cons (relatum R% 1.1 -> 69.1, camera R% 99.3 ->
+  0.3). Direction: the term pushes the ambiguous relatum-perspective question toward the relative reading (rotate) and the
+  camera-perspective question entirely to the intrinsic reading (copy), i.e. toward the conversion each perspective
+  received in training. supall+cons goes further on the relatum file (83.4) than sup+cons (69.1).
+
+**Reading.** The consistency term does exactly what it was built to do on the orbit it was trained on, and generalizes
+across objects, but it generalizes the WRONG rule across the frame wording. The training pairs say: relatum question +
+relative context -> rotate, camera question + relative context -> copy, both with the "camera" / "observer" wording.
+With "relative to me" / "facing toward me" (never seen in training, the template partition), the +cons models rotate the
+camera-perspective items too, as if "me" were a third observer distinct from the camera, while sup alone keeps copying
+them (93). A hypothesis to test on the downloaded predictions (D4 fit restricted to the template partition): if the
+best element at each orientation is the gold reflection of the RELATUM question, the model has learned "unfamiliar frame
+phrase -> apply the relatum conversion"; if it is rot180 or a swap, the pattern is something else. This is the
+reviewer's "does the term buy anything that labels do not" question answered in two parts: at seen wording it buys the
+last 7-13 points at the unlabelled orientation (sup+cons = supall there, with 24% fewer labels); at unseen wording it
+costs 25-54 points on the invariant classes, and the fully-labelled supall without the term is the only condition at
+100 on every partition. Job C (labels at one orientation) tests whether the gain side grows when the label gap is 3
+orientations rather than 1.
+

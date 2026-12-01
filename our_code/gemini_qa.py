@@ -10,6 +10,9 @@ ids already in <out>.jsonl are skipped, so a run cut by the daily quota continue
 at most --rpm requests per minute (default 4; the free tier's per-minute cap on 3.6 Flash is below 8); a 429 (quota) sleeps --backoff seconds, a 503 (high demand) --backoff-503 seconds, up to
 --retries times per item, then the error is recorded in `raw` with pred None (re-run to retry those). Rows have the same fields as forest_qa_llm.py (id, data, pred, raw, cands,
 label, relation, obj2_dir) so forest_orbits.py --subset and qa_departures.py score them unchanged.
+Observed 2026-11-30 on 3.5 Flash Lite with the 16-token limit: about a quarter of the replies echo the context or start a
+reasoning preamble instead of "Answer: X" (the first number is the paper protocol; a rescue pass re-queries those rows):
+  python gemini_qa.py ... --out results/gemini35lite_nothink --redo-nonanswer --max-tokens 128
 """
 import argparse, json, os, sys, time
 
@@ -24,6 +27,8 @@ def main():
     ap.add_argument("--rpm", type=float, default=4); ap.add_argument("--backoff", type=float, default=65); ap.add_argument("--backoff-503", type=float, default=20)
     ap.add_argument("--retries", type=int, default=8)
     ap.add_argument("--n", type=int, default=None, help="stop after n new items (smoke)")
+    ap.add_argument("--redo-nonanswer", action="store_true",
+                    help="rescue pass: rows whose raw text does not start with 'Answer' (a context echo or a reasoning preamble cut by the token limit) are removed from the file and re-queried, normally with a larger --max-tokens")
     a = ap.parse_args()
     key = os.environ.get("GEMINI_API_KEY")
     if not key: sys.exit("GEMINI_API_KEY is not set in this terminal (token check: no token)")
@@ -44,9 +49,15 @@ def main():
     out_path = a.out + ".jsonl"
     done = set()
     if os.path.exists(out_path):
+        keep = []
         for line in open(out_path, encoding="utf-8"):
-            r = json.loads(line)
-            if r["pred"] is not None or not str(r.get("raw", "")).startswith("ERROR"): done.add((r["data"], r["id"]))
+            r = json.loads(line); raw = str(r.get("raw", "") or "")
+            final = r["pred"] is not None or not raw.startswith("ERROR")
+            if a.redo_nonanswer and not raw.startswith("ERROR") and not raw.strip().lower().startswith("answer"): final = False
+            if final: done.add((r["data"], r["id"])); keep.append(line)
+        if a.redo_nonanswer:                                   # drop the rows to redo so the file never holds two rows for one id
+            print(f"redo-nonanswer: keeping {len(keep)} rows, re-querying the rest", flush=True)
+            open(out_path, "w", encoding="utf-8").writelines(keep)
     todo = []
     for f, ids in subset.items():
         items = {it["id"]: it for it in json.load(open(os.path.join(a.data, f), encoding="utf-8"))["data"]}
