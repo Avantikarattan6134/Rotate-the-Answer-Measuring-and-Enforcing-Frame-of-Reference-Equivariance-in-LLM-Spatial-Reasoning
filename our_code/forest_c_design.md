@@ -2599,7 +2599,7 @@ reason to expect the up arrow to improve.
 | 2358 | `run_a3.sh olmo A` | `results/a3_2358_olmo_A.out`, `results/a3_olmo_{base,sup,sup+cons}.json`, `results/a3_olmo_<mode>_preds.jsonl` | COMPLETED 2026-11-30, 1:07:25; A3 on FoREST, base / sup / sup+cons; P1 holds, P2 fails, P3 partial (section 12) |
 | 2359 | `run_a3.sh olmo B` | `results/a3_2359_olmo_B.out`, `results/a3_olmo_{cons,supall,supall+cons}.json` | COMPLETED 2026-11-30, 1:28:53; cons / supall / supall+cons; P4 and P5 FAIL (section 12) |
 | 3348, 3349 | `HF_HOME=<class scratch>/hf run_qa.sh qwen3`, `run_a2.sh qwen3 ctx` | - | submitted and CANCELLED 2026-11-30: the class scratch allocation is full (mkdir: No space left on device), home has 1.4 GiB free, and both resident models (OLMo for A3, Qwen2.5 for the A3 replication) are still needed. Qwen3 dropped; the report states the storage block |
-| 4099 | `run_a3.sh olmo C front` | `a3_4099.out`, `a3_olmo_labfront_{sup,sup+cons}.json` | submitted 2026-11-30, running 23:xx after 2359; labels at the front orientation only (2299 items); predictions P8-P10 in section 12 |
+| 4099 | `run_a3.sh olmo C front` | `results/a3_4099_olmo_C_labfront.out`, `results/a3_olmo_labfront_{sup,sup+cons}.json`, `results/a3_olmo_labfront_<mode>_preds.jsonl` | COMPLETED 2026-11-30, 0:59:13; labels at the front orientation only (2299 items); P8 and P9 HOLD, P10 fails on the template camera file (section 12) |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4467,4 +4467,46 @@ last 7-13 points at the unlabelled orientation (sup+cons = supall there, with 24
 costs 25-54 points on the invariant classes, and the fully-labelled supall without the term is the only condition at
 100 on every partition. Job C (labels at one orientation) tests whether the gain side grows when the label gap is 3
 orientations rather than 1.
+
+### Job C complete: labels at ONE orientation (2026-11-30, job 4099 `results/a3_4099_olmo_C_labfront.out`, COMPLETED 0:59:13)
+
+2299 of 7753 training items labelled (front-facing + camera singletons); sup loss 0.000 from step 100; sup+cons loss
+fluctuates (cons 0.03-0.45 through step 450) and reaches 0.000 at step 550, i.e. the two terms compete for longer than
+with three labelled orientations. sup 19 min, sup+cons 38 min.
+
+| condition | indist: moving at front (labelled) | moving at left/back/right (never labelled) | moving eq_err | invariant | best element at the unlabelled cells |
+|---|---|---|---|---|---|
+| sup (front only) | 100 / 100 | **0.4 / 0.0** | 99.8 / 99.8 | 100 / 100 | swap L/R at all 12 (relatum ext rel 100, int rel 91-100; camera 93.8-100) |
+| sup+cons (front only) | 100 / 100 | **100 / 100** | 0.0 / 0.0 | 100 / 100 | gold at all 16 moving cells, 100 agreement |
+
+Other partitions: sup, object: unlabelled 0.3 / 0.3, template-relatum 0.0, both-relatum 0.0; template camera (invariant)
+96.7, both camera 97.0 (eq_err 5). sup+cons, object: 100 / 100 everywhere; template-relatum and both-relatum moving
+100; template camera **61.5** (eq_err 61.6, 19% of orbits consistent), both camera **59.6** (eq_err 64). A-split bias
+R%: sup 8.3 / 83.2, sup+cons 53.1 / 0.0 (base 1.1 / 99.3); A-split accuracy sup 67.7 / 88.9, sup+cons 99.9 / 100.
+
+**Scoring.**
+- **P8 HOLDS**, beyond its wording. Labels at front alone give 0.4 / 0.0 at the three unlabelled orientations (predicted
+  <= 70), eq_err 99.8 (>= 20), and the best element is NOT the gold one at 12 of 12 unlabelled cells (>= 3 of 6 per
+  orientation): it is swap L/R everywhere. The model learned "relatum question + relative context -> swap left and
+  right" as a rule about the FRAME PHRASE and ignores the orientation sentence entirely; with three orientations
+  labelled (job A) it had to read the sentence and then extrapolated to the fourth.
+- **P9 HOLDS.** sup+cons at the unlabelled orientations 100 / 100 (>= sup + 15 and >= 90), eq_err 0.0 (<= 10), invariant
+  100 (>= 95), gold element best at all 16 moving cells. The pairs carry the three conversions the labels never showed
+  (swap F/B at back, the two 90-degree reflections at left and right): a 100-point gain from the term at 30% of the labels.
+- **P10 PARTIAL, same failure as P3/P6.** Object within 0 of indist for both conditions; template and both within 10
+  on the relatum file (moving: 0 vs 0.4 for sup, 100 vs 100 for sup+cons). The camera file of the first-person
+  partitions fails again for sup+cons (61.5 and 59.6 vs 100), while sup alone keeps them at 96.7 / 97.0. The hole is
+  smaller than with three labelled orientations (39.5 / 36.1 in job A), not larger, so it is not a function of how
+  much the term had to supply.
+
+**Reading of A3 so far (OLMo-2-7B, one seed).** Job C is the clean version of the proposal's claim: when the labels
+cover one orientation, a model trained on them answers the other three with the one conversion it saw (0 / 0), and the
+same model with the orbit-consistency term answers all four with the gold conversion (100 / 100), on seen and on
+held-out objects. Job A shows the ceiling of that claim: when labels cover three orientations, language alone already
+gives 87-96 at the fourth and the term adds the last 4-13 points. Both jobs show the same cost: the term makes the
+camera-perspective answer at an unseen frame wording ("relative to me") rotate when it should copy, 93-97 -> 36-62,
+which labels alone never do. The reviewer's "what does the term buy over labels" has a quantitative answer in each
+regime, and the limitations section has its first entry: the term generalizes the conversion over objects and
+orientations, and over-generalizes it over frame wording. Qwen2.5 replication (`run_a3.sh qwen A|C front`) if the GPU
+queue allows; otherwise the report states one model, one seed.
 
