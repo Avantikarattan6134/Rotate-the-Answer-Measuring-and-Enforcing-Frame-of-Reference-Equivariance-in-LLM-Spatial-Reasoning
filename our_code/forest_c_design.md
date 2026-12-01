@@ -4246,3 +4246,65 @@ and accuracy alone would not. To be verified on the jsonl once
 downloaded: Qwen CoT's departure rate from copying per orientation and
 the share of departures that are the opposite word, against OLMo CoT's
 63-66% opposite-side-word at the side orientations.
+
+## 12. A3: equivariance-regularized LoRA on FoREST proper (taken on 2026-11-30)
+
+### Design and pre-registered predictions (written 2026-11-30, before any job)
+
+The proposal's A3 (Member 3's part, never delivered) is LoRA fine-tuning of a 7B model with the answer loss plus a
+consistency term on orbit pairs, with held-out objects and templates. The recipe was already run on FoREST-C in wave 3
+(`lora_consistency.py`, job 65647039: sup 79.6 / 0.290 -> sup+cons 92.2 / 0.126 on the out-of-range quarter). This
+section moves it to FoREST itself, where the orbit is the C4 orbit of the two C-split QA files and the action is the
+gold D4 element per orientation of section 10. Code: `lora_forest.py`, job `run_a3.sh <model> A|B|all`.
+
+**Data and partitions** (one scene = 4 orientations x 2 perspectives; the two C-split files share every scene id and
+context, so a scene is held out in both files at once; checked by the script). Partitions by scene, fixed before training:
+
+| partition | rule | items relatum / camera | classes present |
+|---|---|---|---|
+| train | the rest | 3636 / 4117 | all four |
+| indist | scene number % 5 == 0, seen objects and wording | 840 / 975 | all four |
+| object | obj1 or obj2 in {sheep, chair, horse}, camera/observer wording | 2412 / 2524 | all four (internal: 24 + 24 scenes) |
+| template | first-person wording ("from my perspective", "The X is facing toward me"), no held-out object | 1028 / 1028 | the two relative classes only (first-person wording occurs only in camera-relative contexts) |
+| both | held-out object and first-person wording | 468 / 468 | relative classes only |
+
+The A-split files are evaluated whole (accuracy, R% / I%); nothing is trained on them.
+
+**Labels.** Modes `sup` and `sup+cons`: training items whose relatum faces RIGHT are never labelled (5935 of 7753
+training items labelled; the camera-file singletons without an orientation sentence count as labelled). Modes `supall`
+and `supall+cons`: all 7753 labelled. Consistency pairs: the 6 pairs of every training orbit per perspective, 10908
+pairs (5454 moving, 5454 invariant), all orientations including right. Pair target: P(pred_b = w) = P(pred_a = T[d_b,
+d_a] w) for a moving class, identity for an invariant one; the gather direction is asserted against the gold words on
+every pair at start-up. The action of a pair is read from the item's frame class, i.e. from the frame phrase and the
+question's perspective, never from the answer; this is the same information the A2 rotator needs and is stated as such.
+
+**Model and training.** OLMo-2-7B-Instruct first (the A1 copier), Qwen2.5-7B-Instruct as replication if time allows.
+Prompt = the paper's QA instruction + Context/Question (`forest_qa_llm.build_messages`, zero-shot) + the answer
+format's own prefix "Answer:", so the next token is the word; restricted argmax over the four words. LoRA r 16 on
+q/k/v/o, lr 1e-4, 600 steps of 8 labelled items + 8 pairs, consistency weight 1.0 FIXED a priori (the FoREST-C value;
+no tuning, which answers reviewer item 16 by not selecting lambda at all), one seed. Six conditions: base, sup,
+sup+cons, cons, supall, supall+cons; job A = the first three, job B = the last three; ~30 min per trained condition.
+
+**Predictions (scored when the jobs return):**
+
+- P1 (link to A1). `base` with the restricted argmax is within 3 points of A1's generated zero-shot accuracy on the
+  C-split files (OLMo 61.4 / 65.0; Qwen 60.9 / 62.9), i.e. the copier shows as moving classes ~25, invariant ~97-100.
+- P2 (labels alone do not reach the unlabelled orientation). `sup`, indist: moving classes >= 90 at the labelled
+  orientations, <= 60 at right; equivariance error of the moving classes >= 30 because the right-facing item breaks
+  every orbit it is in.
+- P3 (the term extends the labels). `sup+cons`, indist: moving-class accuracy at right rises by >= 20 points over `sup`
+  and lands within 10 of the labelled orientations; moving eq_err <= 15; invariant classes stay >= 95. Same pattern on
+  the object and template partitions.
+- P4 (trivial solution). `cons` alone changes nothing: every partition within 5 points of `base` (uniform answer
+  distributions are perfectly consistent, as on FoREST-C).
+- P5 (the reviewer's point). `supall` vs `supall+cons`: within 3 points on every partition and metric; the term only
+  matters where labels are missing.
+- P6 (generalization). For every trained condition, the object partition is within 5 points of indist on every class
+  and the template partition within 10 (held-out wording of the frame phrase and orientation sentence).
+- P7 (exploratory, no direction). The A-split R% / I% bias moves by more than 10 points from `base` in at least one
+  file after `sup+cons`; recorded, not scored.
+- Budget: each trained condition <= 35 min; job A <= 1 h 20, job B <= 1 h 45.
+
+Failure of P3 would say the output-level term does not transfer from a continuous to a discrete orbit; failure of P2
+would say the model generalizes to the unlabelled orientation from language alone, and the term is then measured
+against a smaller gap.

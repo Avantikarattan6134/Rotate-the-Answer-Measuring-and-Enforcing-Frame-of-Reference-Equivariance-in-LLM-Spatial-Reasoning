@@ -89,7 +89,8 @@ def load_items(path):
         d = suf if suf in DIRS else None
         cls = it["label"][0] if split == "C" else CASE[" ".join(sorted(it["label"])).lower()]
         out.append(dict(id=it["id"], scene=scene if d else it["id"], dir=d, split=split, perspective=persp, cls=cls,
-                        relation=it["relation"], cands=list(it["candidate_answer"]), context=it["context"], question=it["question"]))
+                        relation=it["relation"], cands=list(it["candidate_answer"]), context=it["context"], question=it["question"],
+                        obj1=it["obj1"], obj2=it["obj2"]))
     return out
 
 def rotates(perspective, reading):
@@ -212,6 +213,7 @@ def main():
     ap.add_argument("--data", required=True, help="FoREST/Dataset directory")
     ap.add_argument("--preds", nargs="*", default=[], help="jsonl files with {id, pred, data} per line (data = QA json basename)")
     ap.add_argument("--no-selfcheck", action="store_true")
+    ap.add_argument("--subset", action="store_true", help="score only the items that have a prediction entry (partial runs, A3 held-out partitions)")
     a = ap.parse_args()
     if not a.no_selfcheck: selfcheck(a.data)
     by_data = collections.defaultdict(dict)
@@ -220,7 +222,8 @@ def main():
             r = json.loads(line); by_data[r["data"]][r["id"]] = r.get("pred")
     for data_name, pred in sorted(by_data.items()):
         items = load_items(os.path.join(a.data, data_name))
-        report(evaluate(items, pred), f"predictions on {data_name}")
+        if a.subset: items = [it for it in items if it["id"] in pred]
+        report(evaluate(items, pred), f"predictions on {data_name}" + (f" ({len(items)} items with predictions)" if a.subset else ""))
 
 if __name__ == "__main__":
     main()

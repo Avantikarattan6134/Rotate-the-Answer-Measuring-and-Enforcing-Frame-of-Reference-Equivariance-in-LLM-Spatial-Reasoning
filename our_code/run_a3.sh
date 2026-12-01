@@ -1,0 +1,46 @@
+#!/bin/bash
+#SBATCH --job-name=a3
+#SBATCH --account=cse595f26_class
+#SBATCH --partition=spgpu
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=48G
+#SBATCH --time=04:00:00
+#SBATCH --output=a3_%j.out
+# A3 on FoREST proper: LoRA with the consistency loss on the C4 orbits of the C-split QA files (lora_forest.py).
+#   sbatch run_a3.sh olmo|qwen|qwen3 A|B|all
+#   A   = base, sup, sup+cons            (labels at front/left/back only; right never labelled)
+#   B   = cons, supall, supall+cons      (cons alone; every orientation labelled, with and without the term)
+#   all = the six in a row (~3 h)
+# Needs ~/cse595/forest_qa/*.json and peft in the venv. Output prefix a3_<model>; per mode a3_<model>_<mode>.json and
+# a3_<model>_<mode>_preds.jsonl (scorable locally with  python -I forest_orbits.py --data forest_qa --no-selfcheck --subset --preds ...).
+set -e -o pipefail
+cd ~/cse595
+source ~/cse595/venv/bin/activate
+export HF_HOME=~/hf
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+case $1 in
+  olmo)  M=allenai/OLMo-2-1124-7B-Instruct ;;
+  qwen)  M=Qwen/Qwen2.5-7B-Instruct ;;
+  qwen3) M=Qwen/Qwen3-8B ;;
+  *) echo "usage: sbatch run_a3.sh olmo|qwen|qwen3 A|B|all"; exit 1 ;;
+esac
+case ${2:-A} in
+  A)   MODES="base sup sup+cons" ;;
+  B)   MODES="cons supall supall+cons" ;;
+  all) MODES="base sup sup+cons cons supall supall+cons" ;;
+  *) echo "usage: sbatch run_a3.sh olmo|qwen|qwen3 A|B|all"; exit 1 ;;
+esac
+for f in C-split_QA_relatum_total C-split_QA_camera_total A-split_QA_relatum_total A-split_QA_camera_total; do
+  [ -f "forest_qa/$f.json" ] || { echo "missing forest_qa/$f.json"; exit 1; }; done
+python -c "import peft; print('peft', peft.__version__)" || { echo "peft missing: run  pip install peft  in the venv"; exit 1; }
+P=a3_$1
+echo "##### A3 $P ${2:-A}  model=$M  modes=$MODES #####"
+echo "=== smoke (sup+cons, 5 steps, 64 items per partition, no A-split) ==="
+python lora_forest.py --model $M --data forest_qa --mode sup+cons --steps 5 --max-eval 64 --no-a-split --out smoke_$P
+echo "=== smoke ok ==="
+for MODE in $MODES; do
+  echo "=== $P: $MODE ==="
+  python lora_forest.py --model $M --data forest_qa --mode $MODE --steps 600 --out $P
+done
+echo "##### DONE a3 $P ${2:-A} #####"
