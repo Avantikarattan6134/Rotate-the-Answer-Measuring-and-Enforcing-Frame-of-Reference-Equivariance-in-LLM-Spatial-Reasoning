@@ -28,7 +28,6 @@ dumps/
 .idea/
 Thumbs.db
 .DS_Store
-our_code/gemini_smoke_test.py
 our_code/score_forest.py
 our_code/orbit_test.jsonl
 proposal/acl.sty
