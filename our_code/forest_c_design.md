@@ -2600,6 +2600,8 @@ reason to expect the up arrow to improve.
 | 2359 | `run_a3.sh olmo B` | `results/a3_2359_olmo_B.out`, `results/a3_olmo_{cons,supall,supall+cons}.json` | COMPLETED 2026-11-30, 1:28:53; cons / supall / supall+cons; P4 and P5 FAIL (section 12) |
 | 3348, 3349 | `HF_HOME=<class scratch>/hf run_qa.sh qwen3`, `run_a2.sh qwen3 ctx` | - | submitted and CANCELLED 2026-11-30: the class scratch allocation is full (mkdir: No space left on device), home has 1.4 GiB free, and both resident models (OLMo for A3, Qwen2.5 for the A3 replication) are still needed. Qwen3 dropped; the report states the storage block |
 | 4099 | `run_a3.sh olmo C front` | `results/a3_4099_olmo_C_labfront.out`, `results/a3_olmo_labfront_{sup,sup+cons}.json`, `results/a3_olmo_labfront_<mode>_preds.jsonl` | COMPLETED 2026-11-30, 0:59:13; labels at the front orientation only (2299 items); P8 and P9 HOLD, P10 fails on the template camera file (section 12) |
+| 12536 | `run_a3.sh qwen C front` | `a3_12536.out`, `a3_qwen_labfront_{sup,sup+cons}.json` | submitted 2026-11-30 23:50, pending (Priority); Qwen2.5-7B replication of job C; predictions P11-P12 in section 12 |
+| 12537 | `run_a3.sh qwen A` | `a3_12537.out`, `a3_qwen_{base,sup,sup+cons}.json` | submitted 2026-11-30 23:50, queued behind 12536; Qwen2.5-7B replication of job A; P11-P12 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4509,4 +4511,26 @@ which labels alone never do. The reviewer's "what does the term buy over labels"
 regime, and the limitations section has its first entry: the term generalizes the conversion over objects and
 orientations, and over-generalizes it over frame wording. Qwen2.5 replication (`run_a3.sh qwen A|C front`) if the GPU
 queue allows; otherwise the report states one model, one seed.
+
+### Qwen2.5-7B-Instruct replication (pre-registered 2026-11-30 23:50, jobs 12536 `run_a3.sh qwen C front` and 12537 `run_a3.sh qwen A`, both pending)
+
+Same code, same partitions, same hyper-parameters, one seed. Qwen2.5 is the A1 copier that CoT turned into a
+rot180 "opposite word" model, and the A2 model whose context-only extraction reached 95.6 / 96.6.
+- P11 (the positive result replicates). Job C, indist: sup (front only) at the three unlabelled orientations <= 10 and
+  sup+cons >= 95, moving eq_err <= 5 for sup+cons; gold element best at all 16 moving cells. Job A: sup at right
+  >= 80 (Qwen also extrapolates from three orientations), sup+cons >= 98.
+- P12 (the cost replicates with the same sign). On the template and both partitions, camera file, sup+cons is at least
+  15 points below sup in both jobs (OLMo: 93.3 -> 39.5 and 96.7 -> 61.5).
+- Budget: job C <= 1 h 05, job A <= 1 h 20 (Qwen2.5-7B is the same size as OLMo-2-7B).
+
+**Gemini status 2026-11-30 23:40.** The 3.5 Flash Lite no-thinking run reached 492 rows (one recorded API error after the
+retries) before the per-day per-model free-tier quota (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`) stopped it,
+so the daily allowance of this model is about 500 requests (today's ~20 smoke requests included). Running accuracy
+drifted from 78 at 100 items to 52-58 after 350 as the relatum-file orbits (listed first in the subset) gave way to...
+no: the subset lists each file's ids in class order, so the running accuracy is a class-mix artefact and means nothing
+until the file is complete. Of the 484 rows inspected, 73 are reasoning preambles cut by the 16-token limit (pred
+None) and 55 echo the context (scored by the paper's first-word fallback, 19 of 55 right by accident): 26% non-answers.
+Plan: Dec 1 finish rows 493-1000 (same command, resumable); Dec 2 the rescue pass (`--redo-nonanswer --max-tokens 128`,
+~130 requests) and the first ~370 items of the thinking-on run (`--thinking low --max-tokens 1024`, output
+`results/gemini35lite_think`); Dec 3-4 the rest. Both the strict-protocol and the rescued numbers go in the report.
 
