@@ -4348,3 +4348,45 @@ full-file numbers.
 - G2. Gemini 2.5 Flash, thinking on: moving classes rise by >= 15 points over thinking off on the relatum file, and the
   camera-file invariant classes drop by >= 5 (FoREST's own finding on reasoning modes).
 - G3. No Gemini configuration reaches the Qwen2.5 extract+rotate pipeline on the moving classes (subset re-score).
+
+### Job A, first two conditions (2026-11-30, job 2358 running; base and sup read from the live log)
+
+**base** (restricted argmax after "Answer:", no training), indist partition, per class: relatum ext intr 97.3 / ext rel
+25.4 / int intr 100 / int rel 25.0; camera 26.3 / 98.1 / 25.0 / 100. Identity the best D4 element at all 16 moving cells
+(92-100). Object, template and both partitions the same picture (moving 24.8-25.9, invariant 96.7-100). A-split R% 1.1
+(relatum) / 99.3 (camera), the A1 bias flip. **P1 HOLDS on the per-class reading** (A1 generated: moving 25.4 / 25.4,
+invariant 97.0 / 100). The partition totals (71.8 / 58.4) are not comparable with the full-file totals (61.4 / 65.0)
+because the indist partition has a different class mix (57% ext intr vs 44%); P1 is scored on classes.
+
+**sup** (labels at front / left / back, 5935 items, 600 steps, loss 0.000 from step 250), indist:
+
+| file | moving acc at labelled dirs | moving acc at RIGHT (never labelled) | moving eq_err | invariant acc | best element at right |
+|---|---|---|---|---|---|
+| relatum | 100.0 | 86.7 | 6.7 | 100 / 100 | gold (F<->R,B<->L) 89.1 ext rel, 72.7 int rel |
+| camera | 100.0 | 95.6 | 2.2 | 100 / 100 | gold 95.8 ext intr, 93.8 int intr |
+
+Object partition: right 90.1 / 91.9, eq_err 4.9 / 4.0, totals 99.0 / 98.9. Template (first-person wording): relatum
+moving right 89.9, eq_err 5.1; camera invariant 92.4 ext rel with eq_err 13.1 (the model sometimes converts a
+camera-relative answer it should copy when the wording is "from my perspective", the one partition where sup loses
+more than 5). A-split bias: relatum R% 1.1 -> 38.0, camera R% 99.3 -> 8.4 (P7 recorded: both files move by > 10).
+
+**P2 FAILS.** Predicted <= 60 at the unlabelled orientation and moving eq_err >= 30; observed 86.7 / 95.6 and 6.7 / 2.2,
+with the gold reflection the best-fitting element at all four right-facing cells. Labels at three orientations teach
+OLMo the fourth conversion by language alone ("facing right" by analogy with "facing left"); FoREST's orbit is not the
+clamp that FoREST-C's out-of-range quarter was (52.8 there). As pre-registered for this failure: the consistency term is
+measured against a gap of 13 (relatum) / 4 (camera) points, so P3's ">= 20" cannot hold as written; what sup+cons can
+show is whether the residual goes to ~0 (eq_err 6.7 -> <= 2) and whether the first-person template loss (92.4) closes.
+P6 so far HOLDS for sup (object within 1 of indist; template within 8).
+
+### Follow-up, job C (pre-registered 2026-11-30 before submission): labels at ONE orientation
+
+Since three labelled orientations already give the fourth, the label-poor case is the informative one: `run_a3.sh olmo C
+front` = sup and sup+cons with `--label-dirs front` (2299 of 7753 training items labelled: the front-facing items and
+the camera-file singletons). At front the conversion is swap L/R; the model must infer swap F/B (back) and the two
+90-degree reflections (left, right) from pairs alone.
+- P8. sup (front only), indist: moving accuracy at the three unlabelled orientations <= 70 (front itself ~100); moving
+  eq_err >= 20; the best element at back / left / right is not the gold one in at least 3 of the 6 relatum+camera cells
+  per orientation (the model over-applies swap L/R or copies).
+- P9. sup+cons (front only), indist: moving accuracy at the unlabelled orientations >= sup + 15 and >= 90; moving eq_err
+  <= 10; invariant classes >= 95; gold element best at all 16 moving cells.
+- P10. Same ordering on the object and template partitions (within 5 and 10 of indist, as P6).

@@ -8,10 +8,11 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=a3_%j.out
 # A3 on FoREST proper: LoRA with the consistency loss on the C4 orbits of the C-split QA files (lora_forest.py).
-#   sbatch run_a3.sh olmo|qwen|qwen3 A|B|all
+#   sbatch run_a3.sh olmo|qwen|qwen3 A|B|C|all [label-dirs]
 #   A   = base, sup, sup+cons            (labels at front/left/back only; right never labelled)
 #   B   = cons, supall, supall+cons      (cons alone; every orientation labelled, with and without the term)
-#   all = the six in a row (~3 h)
+#   C   = sup, sup+cons with --label-dirs <third arg>, e.g.  run_a3.sh olmo C front  (one orientation in four labelled)
+#   all = the six of A and B in a row (~3 h)
 # Needs ~/cse595/forest_qa/*.json and peft in the venv. Output prefix a3_<model>; per mode a3_<model>_<mode>.json and
 # a3_<model>_<mode>_preds.jsonl (scorable locally with  python -I forest_orbits.py --data forest_qa --no-selfcheck --subset --preds ...).
 set -e -o pipefail
@@ -28,19 +29,21 @@ esac
 case ${2:-A} in
   A)   MODES="base sup sup+cons" ;;
   B)   MODES="cons supall supall+cons" ;;
+  C)   MODES="sup sup+cons" ;;
   all) MODES="base sup sup+cons cons supall supall+cons" ;;
-  *) echo "usage: sbatch run_a3.sh olmo|qwen|qwen3 A|B|all"; exit 1 ;;
+  *) echo "usage: sbatch run_a3.sh olmo|qwen|qwen3 A|B|C|all [label-dirs]"; exit 1 ;;
 esac
+OPTS=""; P=a3_$1
+if [ -n "$3" ]; then OPTS="--label-dirs $3"; P=${P}_lab$(echo $3 | tr -d ,); fi
 for f in C-split_QA_relatum_total C-split_QA_camera_total A-split_QA_relatum_total A-split_QA_camera_total; do
   [ -f "forest_qa/$f.json" ] || { echo "missing forest_qa/$f.json"; exit 1; }; done
 python -c "import peft; print('peft', peft.__version__)" || { echo "peft missing: run  pip install peft  in the venv"; exit 1; }
-P=a3_$1
-echo "##### A3 $P ${2:-A}  model=$M  modes=$MODES #####"
+echo "##### A3 $P ${2:-A}  model=$M  modes=$MODES  opts=$OPTS #####"
 echo "=== smoke (sup+cons, 5 steps, 64 items per partition, no A-split) ==="
-python lora_forest.py --model $M --data forest_qa --mode sup+cons --steps 5 --max-eval 64 --no-a-split --out smoke_$P
+python lora_forest.py --model $M --data forest_qa --mode sup+cons --steps 5 --max-eval 64 --no-a-split $OPTS --out smoke_$P
 echo "=== smoke ok ==="
 for MODE in $MODES; do
   echo "=== $P: $MODE ==="
-  python lora_forest.py --model $M --data forest_qa --mode $MODE --steps 600 --out $P
+  python lora_forest.py --model $M --data forest_qa --mode $MODE --steps 600 $OPTS --out $P
 done
 echo "##### DONE a3 $P ${2:-A} #####"

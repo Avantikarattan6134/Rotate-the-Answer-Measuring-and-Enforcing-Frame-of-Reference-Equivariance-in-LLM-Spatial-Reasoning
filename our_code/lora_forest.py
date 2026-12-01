@@ -16,8 +16,8 @@ Scenes (one scene = 4 orientations x 2 perspectives, same context in both files)
   template  first-person wording ("from my perspective", "facing toward me"), no held-out object          -> test
   indist    remaining scenes with scene number % 5 == 0                                                    -> test
   train     the rest. Camera-file singletons (no orientation sentence) follow the same rules.
-Labels: in modes sup / sup+cons the training items whose relatum faces --unlabelled-dir (default right) are never
-labelled; the pairs still include them. In modes supall / supall+cons every training item is labelled (the check the
+Labels: in modes sup / sup+cons only the training items whose relatum faces one of --label-dirs (default front,left,back,
+i.e. right is never labelled; --label-dirs front labels one orientation in four) are labelled; the pairs include all four. In modes supall / supall+cons every training item is labelled (the check the
 proposal reviewer asked for: does the consistency term add anything when every variant is labelled?).
 Evaluation: restricted argmax over the four words on every test partition of both C-split files (accuracy per class,
 accuracy at labelled vs unlabelled orientations for the moving and invariant classes, equivariance error, D4 fit on
@@ -50,7 +50,7 @@ p.add_argument("--pair-batch", type=int, default=8, help="orbit pairs per step")
 p.add_argument("--lr", type=float, default=1e-4)
 p.add_argument("--rank", type=int, default=16)
 p.add_argument("--cons-weight", type=float, default=1.0)
-p.add_argument("--unlabelled-dir", default="right", choices=DIRS)
+p.add_argument("--label-dirs", default="front,left,back", help="orientations whose training items are labelled in modes sup / sup+cons (comma list); the others are never labelled")
 p.add_argument("--held-objects", default="sheep,chair,horse")
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--eval-batch", type=int, default=32)
@@ -60,7 +60,9 @@ p.add_argument("--out", default="a3")
 args = p.parse_args()
 torch.manual_seed(args.seed); rng = np.random.default_rng(args.seed)
 HELD = set(args.held_objects.split(","))
-UNL = args.unlabelled_dir
+LAB_DIRS = set(args.label_dirs.split(","))
+assert LAB_DIRS <= set(DIRS) and LAB_DIRS, LAB_DIRS
+UNL = "/".join(d for d in DIRS if d not in LAB_DIRS)        # the unlabelled orientations, for the printed split
 
 # ------------------------------------------------------------------------------------------------------ data, partitions
 def scene_num(scene): return int(re.sub(r"\D", "", scene))
@@ -85,10 +87,10 @@ for f in C_FILES:
         assert part_of_scene.setdefault(it["scene"], it["part"]) == it["part"], it["id"]
 train = [it for f in C_FILES for it in items[f] if it["part"] == "train"]
 if args.mode.startswith("supall"): lab = train
-else: lab = [it for it in train if it["dir"] != UNL]            # singletons (dir None) are labelled
+else: lab = [it for it in train if it["dir"] is None or it["dir"] in LAB_DIRS]   # singletons (dir None) are labelled
 counts = collections.Counter((it["part"], f) for f in C_FILES for it in items[f])
 print("partition sizes (items):", {k: {("relatum" if "relatum" in f else "camera"): counts[(k, f)] for f in C_FILES} for k in ("train", "indist", "object", "template", "both")})
-print(f"labelled {len(lab)} of {len(train)} training items (mode {args.mode}, unlabelled orientation {UNL})")
+print(f"labelled {len(lab)} of {len(train)} training items (mode {args.mode}, labelled orientations {sorted(LAB_DIRS)}, unlabelled {UNL})")
 
 # pairs: same scene, same perspective, different orientation; the index map says how p(x_a) is transported to x_b
 pairs = []                                                      # (a_item, b_item, idx_b_from_a, idx_a_from_b)
@@ -165,8 +167,8 @@ def summarize(subset, preds, title, d4):
     S = {"n": len(subset), "acc": pct([preds[it["id"]] in it["cands"] for it in subset])}
     if subset[0]["split"] == "C":
         for name, grp in (("mov", [it for it in subset if moving(it)]), ("inv", [it for it in subset if not moving(it)])):
-            S[f"acc_{name}_lab"] = pct([preds[it["id"]] == gold(it) for it in grp if it["dir"] and it["dir"] != UNL])
-            S[f"acc_{name}_unl"] = pct([preds[it["id"]] == gold(it) for it in grp if it["dir"] == UNL])
+            S[f"acc_{name}_lab"] = pct([preds[it["id"]] == gold(it) for it in grp if it["dir"] in LAB_DIRS])
+            S[f"acc_{name}_unl"] = pct([preds[it["id"]] == gold(it) for it in grp if it["dir"] and it["dir"] not in LAB_DIRS])
             S[f"acc_{name}_single"] = pct([preds[it["id"]] == gold(it) for it in grp if it["dir"] is None])
             e = [R["eq"][(c, h, k)] for (c, h, k) in R["eq"] if rotates(subset[0]["perspective"], h) == (name == "mov")]
             S[f"eq_{name}"] = round(100 * sum(x[0] for x in e) / max(1, sum(x[1] for x in e)), 1)
