@@ -1,0 +1,455 @@
+peft 0.21.2
+##### A3 a3_olmo_labfront C  model=allenai/OLMo-2-1124-7B-Instruct  modes=sup sup+cons  opts=--label-dirs front #####
+=== smoke (sup+cons, 5 steps, 64 items per partition, no A-split) ===
+partition sizes (items): {'train': {'relatum': 3636, 'camera': 4117}, 'indist': {'relatum': 840, 'camera': 975}, 'object': {'relatum': 2412, 'camera': 2524}, 'template': {'relatum': 1028, 'camera': 1028}, 'both': {'relatum': 468, 'camera': 468}}
+labelled 2299 of 7753 training items (mode sup+cons, labelled orientations ['front'], unlabelled left/back/right)
+pairs 10908 (5454 moving, 5454 invariant); gather direction checked on every pair
+answer tokens: {'front': ' front', 'back': ' back', 'left': ' left', 'right': ' right'} mass on them: 0.993
+trainable params: 16,777,216 || all params: 7,315,394,560 || trainable%: 0.2293
+step    0  sup=1.316  cons=2.301  (3s)
+step    4  sup=1.218  cons=0.065  (15s)
+=== sup+cons: indist / C-split_QA_relatum_total.json: C-split, relatum perspective, 64 items, 0 unparsed ===
+class                       n    acc
+external intrinsic         36   58.3
+external relative          20   25.0
+internal relative           8   37.5
+all                        64   45.3
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     44.4    44.4    44.4    108     33.3 of 9
+external relative      relative      90.0    80.0    86.7     60      0.0 of 5
+internal relative      relative     100.0    50.0    83.3     24      0.0 of 2
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         55.6 identity         55.6     55.6   f:1/1/0/0 b:0/2/2/0 l:0/0/1/0 r:0/0/1/1
+external intrinsic     front  identity         88.9 identity         88.9     88.9   f:2/0/0/0 b:0/3/0/1 l:0/0/1/0 r:0/0/0/2
+external intrinsic     left   identity         44.4 identity         44.4     44.4   f:1/0/1/0 b:0/1/3/0 l:0/0/1/0 r:0/0/1/1
+external intrinsic     right  identity         44.4 identity         44.4     44.4   f:0/0/1/1 b:0/2/1/1 l:0/0/1/0 r:0/0/1/1
+external relative      back   identity         60.0 swap F/B         40.0     60.0   f:1/0/0/0 b:0/0/0/0 l:0/0/2/1 r:0/0/1/0
+external relative      front  identity         80.0 swap L/R         40.0     80.0   f:1/0/0/0 b:0/0/0/0 l:0/0/3/0 r:0/0/1/0
+external relative      left   identity         80.0 F<->L,B<->R      20.0     80.0   f:0/0/1/0 b:0/0/0/0 l:0/0/3/0 r:0/0/0/1
+external relative      right  identity         60.0 F<->R,B<->L       0.0     60.0   f:0/0/1/0 b:0/0/0/0 l:0/0/3/0 r:0/0/1/0
+internal relative      back   identity        100.0 swap F/B        100.0    100.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/0/2
+internal relative      front  identity         50.0 swap L/R         50.0     50.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/1/1
+internal relative      left   identity         50.0 F<->L,B<->R       0.0     50.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/1/1
+internal relative      right  identity        100.0 F<->R,B<->L       0.0    100.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/0/2
+  moving: acc at labelled orientations 42.9  at left/back/right 23.8  eq_err 85.7   |   invariant: labelled 88.9  at left/back/right 48.1  singletons nan  eq_err 44.4
+=== sup+cons: indist / C-split_QA_camera_total.json: C-split, camera perspective, 64 items, 0 unparsed ===
+class                       n    acc
+external intrinsic         30   33.3
+external relative          26   76.9
+internal relative           8   37.5
+all                        64   51.6
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     89.3    92.9    90.5     84      0.0 of 7
+external relative      relative      12.5    12.5    12.5     48     75.0 of 4
+internal relative      relative      25.0    25.0    25.0     24     50.0 of 2
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         71.4 swap F/B         14.3     71.4   f:2/0/0/0 b:0/2/2/0 l:0/0/0/0 r:0/0/0/1
+external intrinsic     front  swap L/R         62.5 swap L/R         62.5     37.5   f:1/0/1/0 b:0/2/2/0 l:0/0/0/0 r:0/0/2/0
+external intrinsic     left   swap L/R         50.0 F<->L,B<->R      12.5     25.0   f:1/0/1/0 b:0/1/3/0 l:0/0/0/0 r:0/0/2/0
+external intrinsic     right  swap L/R         57.1 F<->R,B<->L      42.9     42.9   f:2/0/0/0 b:0/1/3/0 l:0/0/0/0 r:0/0/1/0
+external relative      back   identity         75.0 identity         75.0     75.0   f:1/0/0/0 b:0/0/0/0 l:0/0/2/0 r:0/0/1/0
+external relative      front  identity         75.0 identity         75.0     75.0   f:1/0/0/0 b:0/0/0/0 l:0/0/2/0 r:0/0/1/0
+external relative      left   identity         75.0 identity         75.0     75.0   f:1/0/0/0 b:0/0/0/0 l:0/0/2/0 r:0/0/1/0
+external relative      right  identity         50.0 identity         50.0     50.0   f:0/0/1/0 b:0/0/0/0 l:0/0/2/0 r:0/0/1/0
+internal relative      back   identity         50.0 identity         50.0     50.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/1/1
+internal relative      front  identity         50.0 identity         50.0     50.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/1/1
+internal relative      left   identity         50.0 identity         50.0     50.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/1/1
+internal relative      right  rot180          100.0 identity          0.0      0.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/2/0
+  moving: acc at labelled orientations 62.5  at left/back/right 22.7  eq_err 90.5   |   invariant: labelled 66.7  at left/back/right 55.6  singletons 90.0  eq_err 16.7
+=== sup+cons: object / C-split_QA_relatum_total.json: C-split, relatum perspective, 64 items, 0 unparsed ===
+class                       n    acc
+external intrinsic         36   61.1
+external relative          28   42.9
+all                        64   53.1
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     11.1    11.1    11.1    108     77.8 of 9
+external relative      relative      75.0    92.9    81.0     84      0.0 of 7
+  moving: acc at labelled orientations 85.7  at left/back/right 28.6  eq_err 81.0   |   invariant: labelled 66.7  at left/back/right 59.3  singletons nan  eq_err 11.1
+=== sup+cons: object / C-split_QA_camera_total.json: C-split, camera perspective, 64 items, 0 unparsed ===
+class                       n    acc
+external intrinsic         34   23.5
+external relative          30   63.3
+all                        64   42.2
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic    100.0    93.8    97.9     96      0.0 of 8
+external relative      relative      14.3    21.4    16.7     84     71.4 of 7
+  moving: acc at labelled orientations 55.6  at left/back/right 12.0  eq_err 97.9   |   invariant: labelled 57.1  at left/back/right 61.9  singletons 100.0  eq_err 16.7
+=== sup+cons: template / C-split_QA_relatum_total.json: C-split, relatum perspective, 64 items, 0 unparsed ===
+class                       n    acc
+external relative          60   25.0
+internal relative           4   25.0
+all                        64   25.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative      91.7    90.0    91.1    180      0.0 of 15
+internal relative      relative      75.0   100.0    83.3     12      0.0 of 1
+  moving: acc at labelled orientations 56.2  at left/back/right 14.6  eq_err 90.6   |   invariant: labelled nan  at left/back/right nan  singletons nan  eq_err 0.0
+=== sup+cons: template / C-split_QA_camera_total.json: C-split, camera perspective, 64 items, 0 unparsed ===
+class                       n    acc
+external relative          60   83.3
+internal relative           4   75.0
+all                        64   82.8
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative      10.0    13.3    11.1    180     80.0 of 15
+internal relative      relative      50.0    50.0    50.0     12      0.0 of 1
+  moving: acc at labelled orientations nan  at left/back/right nan  eq_err 0.0   |   invariant: labelled 87.5  at left/back/right 81.2  singletons nan  eq_err 13.5
+=== sup+cons: both / C-split_QA_relatum_total.json: C-split, relatum perspective, 64 items, 0 unparsed ===
+class                       n    acc
+external relative          56   28.6
+internal relative           8   25.0
+all                        64   28.1
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative      94.6    75.0    88.1    168      0.0 of 14
+internal relative      relative     100.0    75.0    91.7     24      0.0 of 2
+  moving: acc at labelled orientations 43.8  at left/back/right 22.9  eq_err 88.5   |   invariant: labelled nan  at left/back/right nan  singletons nan  eq_err 0.0
+=== sup+cons: both / C-split_QA_camera_total.json: C-split, camera perspective, 64 items, 0 unparsed ===
+class                       n    acc
+external relative          56   58.9
+internal relative           8   50.0
+all                        64   57.8
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative      17.9    25.0    20.2    168     64.3 of 14
+internal relative      relative       0.0     0.0     0.0     24    100.0 of 2
+  moving: acc at labelled orientations nan  at left/back/right nan  eq_err 0.0   |   invariant: labelled 56.2  at left/back/right 58.3  singletons nan  eq_err 17.7
+##### DONE a3 sup+cons train 15s eval 17s #####
+=== smoke ok ===
+=== a3_olmo_labfront: sup ===
+partition sizes (items): {'train': {'relatum': 3636, 'camera': 4117}, 'indist': {'relatum': 840, 'camera': 975}, 'object': {'relatum': 2412, 'camera': 2524}, 'template': {'relatum': 1028, 'camera': 1028}, 'both': {'relatum': 468, 'camera': 468}}
+labelled 2299 of 7753 training items (mode sup, labelled orientations ['front'], unlabelled left/back/right)
+pairs 10908 (5454 moving, 5454 invariant); gather direction checked on every pair
+answer tokens: {'front': ' front', 'back': ' back', 'left': ' left', 'right': ' right'} mass on them: 0.993
+trainable params: 16,777,216 || all params: 7,315,394,560 || trainable%: 0.2293
+step    0  sup=1.316  (1s)
+step   50  sup=0.291  (49s)
+step  100  sup=0.000  (97s)
+step  150  sup=0.001  (146s)
+step  200  sup=0.000  (194s)
+step  250  sup=0.000  (242s)
+step  300  sup=0.000  (291s)
+step  350  sup=0.000  (339s)
+step  400  sup=0.000  (387s)
+step  450  sup=0.000  (436s)
+step  500  sup=0.000  (485s)
+step  550  sup=0.000  (533s)
+step  599  sup=0.000  (580s)
+=== sup: indist / C-split_QA_relatum_total.json: C-split, relatum perspective, 840 items, 0 unparsed ===
+class                       n    acc
+external intrinsic        476  100.0
+external relative         256   25.0
+internal intrinsic         64  100.0
+internal relative          44   27.3
+all                       840   73.3
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0   1428    100.0 of 119
+external relative      relative     100.0   100.0   100.0    768      0.0 of 64
+internal intrinsic     intrinsic      0.0     0.0     0.0    192    100.0 of 16
+internal relative      relative      97.7   100.0    98.5    132      0.0 of 11
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity        100.0 identity        100.0    100.0   f:27/0/0/0 b:0/35/0/0 l:0/0/33/0 r:0/0/0/24
+external intrinsic     front  identity        100.0 identity        100.0    100.0   f:27/0/0/0 b:0/35/0/0 l:0/0/33/0 r:0/0/0/24
+external intrinsic     left   identity        100.0 identity        100.0    100.0   f:27/0/0/0 b:0/35/0/0 l:0/0/33/0 r:0/0/0/24
+external intrinsic     right  identity        100.0 identity        100.0    100.0   f:27/0/0/0 b:0/35/0/0 l:0/0/33/0 r:0/0/0/24
+external relative      back   swap L/R        100.0 swap F/B          0.0     43.8   f:16/0/0/0 b:0/12/0/0 l:0/0/0/18 r:0/0/18/0
+external relative      front  swap L/R        100.0 swap L/R        100.0     43.8   f:16/0/0/0 b:0/12/0/0 l:0/0/0/18 r:0/0/18/0
+external relative      left   swap L/R        100.0 F<->L,B<->R       0.0     43.8   f:16/0/0/0 b:0/12/0/0 l:0/0/0/18 r:0/0/18/0
+external relative      right  swap L/R        100.0 F<->R,B<->L       0.0     43.8   f:16/0/0/0 b:0/12/0/0 l:0/0/0/18 r:0/0/18/0
+internal intrinsic     back   identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/5
+internal intrinsic     front  identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/5
+internal intrinsic     left   identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/5
+internal intrinsic     right  identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/5
+internal relative      back   swap L/R        100.0 swap F/B          0.0     36.4   f:1/0/0/0 b:0/3/0/0 l:0/0/0/2 r:0/0/5/0
+internal relative      front  swap L/R        100.0 swap L/R        100.0     36.4   f:1/0/0/0 b:0/3/0/0 l:0/0/0/2 r:0/0/5/0
+internal relative      left   swap L/R        100.0 F<->L,B<->R       0.0     36.4   f:1/0/0/0 b:0/3/0/0 l:0/0/0/2 r:0/0/5/0
+internal relative      right  swap L/R         90.9 F<->R,B<->L       9.1     27.3   f:1/0/0/0 b:0/2/1/0 l:0/0/0/2 r:0/0/5/0
+  moving: acc at labelled orientations 100.0  at left/back/right 0.4  eq_err 99.8   |   invariant: labelled 100.0  at left/back/right 100.0  singletons nan  eq_err 0.0
+=== sup: indist / C-split_QA_camera_total.json: C-split, camera perspective, 975 items, 0 unparsed ===
+class                       n    acc
+external intrinsic        476   25.0
+external relative         371  100.0
+internal intrinsic         64   25.0
+internal relative          64  100.0
+all                       975   58.5
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic    100.0    99.6    99.9   1428      0.0 of 119
+external relative      relative       0.0     0.0     0.0    768    100.0 of 64
+internal intrinsic     intrinsic     98.4   100.0    99.0    192      0.0 of 16
+internal relative      relative       0.0     0.0     0.0    132    100.0 of 11
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   swap L/R        100.0 swap F/B          0.0     52.1   f:27/0/0/0 b:0/35/0/0 l:0/0/0/33 r:0/0/24/0
+external intrinsic     front  swap L/R        100.0 swap L/R        100.0     52.1   f:27/0/0/0 b:0/35/0/0 l:0/0/0/33 r:0/0/24/0
+external intrinsic     left   swap L/R         99.2 F<->L,B<->R       0.0     52.9   f:27/0/0/0 b:0/35/0/0 l:0/0/1/32 r:0/0/24/0
+external intrinsic     right  swap L/R        100.0 F<->R,B<->L       0.0     52.1   f:27/0/0/0 b:0/35/0/0 l:0/0/0/33 r:0/0/24/0
+external relative      back   identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/18/0 r:0/0/0/18
+external relative      front  identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/18/0 r:0/0/0/18
+external relative      left   identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/18/0 r:0/0/0/18
+external relative      right  identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/18/0 r:0/0/0/18
+internal intrinsic     back   swap L/R        100.0 swap F/B          0.0     37.5   f:2/0/0/0 b:0/4/0/0 l:0/0/0/5 r:0/0/5/0
+internal intrinsic     front  swap L/R        100.0 swap L/R        100.0     37.5   f:2/0/0/0 b:0/4/0/0 l:0/0/0/5 r:0/0/5/0
+internal intrinsic     left   swap L/R         93.8 F<->L,B<->R       0.0     31.2   f:2/0/0/0 b:0/3/1/0 l:0/0/0/5 r:0/0/5/0
+internal intrinsic     right  swap L/R        100.0 F<->R,B<->L       0.0     37.5   f:2/0/0/0 b:0/4/0/0 l:0/0/0/5 r:0/0/5/0
+internal relative      back   identity        100.0 identity        100.0    100.0   f:1/0/0/0 b:0/3/0/0 l:0/0/2/0 r:0/0/0/5
+internal relative      front  identity        100.0 identity        100.0    100.0   f:1/0/0/0 b:0/3/0/0 l:0/0/2/0 r:0/0/0/5
+internal relative      left   identity        100.0 identity        100.0    100.0   f:1/0/0/0 b:0/3/0/0 l:0/0/2/0 r:0/0/0/5
+internal relative      right  identity        100.0 identity        100.0    100.0   f:1/0/0/0 b:0/3/0/0 l:0/0/2/0 r:0/0/0/5
+  moving: acc at labelled orientations 100.0  at left/back/right 0.0  eq_err 99.8   |   invariant: labelled 100.0  at left/back/right 100.0  singletons 100.0  eq_err 0.0
+=== sup: object / C-split_QA_relatum_total.json: C-split, relatum perspective, 2412 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       1344  100.0
+external relative         920   25.2
+internal intrinsic         96  100.0
+internal relative          52   25.0
+all                      2412   69.9
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0   4032    100.0 of 336
+external relative      relative      99.7    99.8    99.7   2760      0.0 of 230
+internal intrinsic     intrinsic      0.0     0.0     0.0    288    100.0 of 24
+internal relative      relative     100.0   100.0   100.0    156      0.0 of 13
+  moving: acc at labelled orientations 100.0  at left/back/right 0.3  eq_err 99.7   |   invariant: labelled 100.0  at left/back/right 100.0  singletons nan  eq_err 0.0
+=== sup: object / C-split_QA_camera_total.json: C-split, camera perspective, 2524 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       1344   25.2
+external relative        1016  100.0
+internal intrinsic         96   25.0
+internal relative          68  100.0
+all                      2524   57.3
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     99.1    99.6    99.3   4032      0.0 of 336
+external relative      relative       0.0     0.0     0.0   2760    100.0 of 230
+internal intrinsic     intrinsic    100.0   100.0   100.0    288      0.0 of 24
+internal relative      relative       0.0     0.0     0.0    156    100.0 of 13
+  moving: acc at labelled orientations 100.0  at left/back/right 0.3  eq_err 99.3   |   invariant: labelled 100.0  at left/back/right 100.0  singletons 100.0  eq_err 0.0
+=== sup: template / C-split_QA_relatum_total.json: C-split, relatum perspective, 1028 items, 0 unparsed ===
+class                       n    acc
+external relative         872   25.0
+internal relative         156   25.0
+all                      1028   25.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative     100.0   100.0   100.0   2616      0.0 of 218
+internal relative      relative     100.0   100.0   100.0    468      0.0 of 39
+  moving: acc at labelled orientations 100.0  at left/back/right 0.0  eq_err 100.0   |   invariant: labelled nan  at left/back/right nan  singletons nan  eq_err 0.0
+=== sup: template / C-split_QA_camera_total.json: C-split, camera perspective, 1028 items, 0 unparsed ===
+class                       n    acc
+external relative         872   96.7
+internal relative         156   96.8
+all                      1028   96.7
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative       5.0     4.8     5.0   2616     90.4 of 218
+internal relative      relative       5.1     6.4     5.6    468     89.7 of 39
+  moving: acc at labelled orientations nan  at left/back/right nan  eq_err 0.0   |   invariant: labelled 97.3  at left/back/right 96.5  singletons nan  eq_err 5.1
+=== sup: both / C-split_QA_relatum_total.json: C-split, relatum perspective, 468 items, 0 unparsed ===
+class                       n    acc
+external relative         424   25.0
+internal relative          44   25.0
+all                       468   25.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative     100.0    99.5    99.8   1272      0.0 of 106
+internal relative      relative     100.0   100.0   100.0    132      0.0 of 11
+  moving: acc at labelled orientations 100.0  at left/back/right 0.0  eq_err 99.9   |   invariant: labelled nan  at left/back/right nan  singletons nan  eq_err 0.0
+=== sup: both / C-split_QA_camera_total.json: C-split, camera perspective, 468 items, 0 unparsed ===
+class                       n    acc
+external relative         424   96.7
+internal relative          44  100.0
+all                       468   97.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative       4.7     4.7     4.7   1272     91.5 of 106
+internal relative      relative       0.0     0.0     0.0    132    100.0 of 11
+  moving: acc at labelled orientations nan  at left/back/right nan  eq_err 0.0   |   invariant: labelled 95.7  at left/back/right 97.4  singletons nan  eq_err 4.3
+=== sup: A-split / A-split_QA_relatum_total.json: A-split, relatum perspective, 3680 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Car                       512   69.7     8.4   91.6
+Cow                      3168   67.4     8.3   91.7
+all                      3680   67.7
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either        27.0     0.0    18.0   1536     60.2 of 128
+Car                    intrinsic     27.0    14.5    22.8   1536     60.2 of 128
+Car                    relative     100.0    85.5    95.2   1536      0.0 of 128
+Cow                    either        25.6     0.0    17.0   9504     60.9 of 792
+Cow                    intrinsic     25.6    13.8    21.6   9504     60.9 of 792
+Cow                    relative     100.0    86.2    95.4   9504      0.0 of 792
+  A-split bias: R% 8.3  I% 91.7
+=== sup: A-split / A-split_QA_camera_total.json: A-split, camera perspective, 4288 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Box                       120  100.0       -      -
+Car                       512   86.3    83.1   16.9
+Cow                      3168   87.2    83.2   16.8
+Pen                       488  100.0       -      -
+all                      4288   88.9
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either        47.7     0.0    31.8   1536     50.0 of 128
+Car                    intrinsic    100.0    97.7    99.2   1536      0.0 of 128
+Car                    relative      47.7     2.3    32.6   1536     50.0 of 128
+Cow                    either        48.5     0.0    32.3   9504     50.0 of 792
+Cow                    intrinsic    100.0    98.5    99.5   9504      0.0 of 792
+Cow                    relative      48.5     1.5    32.8   9504     50.0 of 792
+  A-split bias: R% 83.2  I% 16.8
+##### DONE a3 sup train 580s eval 578s #####
+=== a3_olmo_labfront: sup+cons ===
+partition sizes (items): {'train': {'relatum': 3636, 'camera': 4117}, 'indist': {'relatum': 840, 'camera': 975}, 'object': {'relatum': 2412, 'camera': 2524}, 'template': {'relatum': 1028, 'camera': 1028}, 'both': {'relatum': 468, 'camera': 468}}
+labelled 2299 of 7753 training items (mode sup+cons, labelled orientations ['front'], unlabelled left/back/right)
+pairs 10908 (5454 moving, 5454 invariant); gather direction checked on every pair
+answer tokens: {'front': ' front', 'back': ' back', 'left': ' left', 'right': ' right'} mass on them: 0.993
+trainable params: 16,777,216 || all params: 7,315,394,560 || trainable%: 0.2293
+step    0  sup=1.316  cons=2.301  (3s)
+step   50  sup=0.277  cons=0.184  (145s)
+step  100  sup=0.320  cons=0.242  (288s)
+step  150  sup=0.099  cons=0.454  (431s)
+step  200  sup=0.258  cons=0.027  (573s)
+step  250  sup=0.102  cons=0.105  (717s)
+step  300  sup=0.057  cons=0.170  (860s)
+step  350  sup=0.129  cons=0.088  (1003s)
+step  400  sup=0.018  cons=0.065  (1146s)
+step  450  sup=0.004  cons=0.111  (1289s)
+step  500  sup=0.005  cons=0.019  (1432s)
+step  550  sup=0.000  cons=0.000  (1575s)
+step  599  sup=0.000  cons=0.000  (1715s)
+=== sup+cons: indist / C-split_QA_relatum_total.json: C-split, relatum perspective, 840 items, 0 unparsed ===
+class                       n    acc
+external intrinsic        476  100.0
+external relative         256  100.0
+internal intrinsic         64  100.0
+internal relative          44  100.0
+all                       840  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0   1428    100.0 of 119
+external relative      relative       0.0     0.0     0.0    768    100.0 of 64
+internal intrinsic     intrinsic      0.0     0.0     0.0    192    100.0 of 16
+internal relative      relative       0.0     0.0     0.0    132    100.0 of 11
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity        100.0 identity        100.0    100.0   f:27/0/0/0 b:0/35/0/0 l:0/0/33/0 r:0/0/0/24
+external intrinsic     front  identity        100.0 identity        100.0    100.0   f:27/0/0/0 b:0/35/0/0 l:0/0/33/0 r:0/0/0/24
+external intrinsic     left   identity        100.0 identity        100.0    100.0   f:27/0/0/0 b:0/35/0/0 l:0/0/33/0 r:0/0/0/24
+external intrinsic     right  identity        100.0 identity        100.0    100.0   f:27/0/0/0 b:0/35/0/0 l:0/0/33/0 r:0/0/0/24
+external relative      back   swap F/B        100.0 swap F/B        100.0     56.2   f:0/16/0/0 b:12/0/0/0 l:0/0/18/0 r:0/0/0/18
+external relative      front  swap L/R        100.0 swap L/R        100.0     43.8   f:16/0/0/0 b:0/12/0/0 l:0/0/0/18 r:0/0/18/0
+external relative      left   F<->L,B<->R     100.0 F<->L,B<->R     100.0      0.0   f:0/0/16/0 b:0/0/0/12 l:18/0/0/0 r:0/18/0/0
+external relative      right  F<->R,B<->L     100.0 F<->R,B<->L     100.0      0.0   f:0/0/0/16 b:0/0/12/0 l:0/18/0/0 r:18/0/0/0
+internal intrinsic     back   identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/5
+internal intrinsic     front  identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/5
+internal intrinsic     left   identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/5
+internal intrinsic     right  identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/5
+internal relative      back   swap F/B        100.0 swap F/B        100.0     63.6   f:0/1/0/0 b:3/0/0/0 l:0/0/2/0 r:0/0/0/5
+internal relative      front  swap L/R        100.0 swap L/R        100.0     36.4   f:1/0/0/0 b:0/3/0/0 l:0/0/0/2 r:0/0/5/0
+internal relative      left   F<->L,B<->R     100.0 F<->L,B<->R     100.0      0.0   f:0/0/1/0 b:0/0/0/3 l:2/0/0/0 r:0/5/0/0
+internal relative      right  F<->R,B<->L     100.0 F<->R,B<->L     100.0      0.0   f:0/0/0/1 b:0/0/3/0 l:0/2/0/0 r:5/0/0/0
+  moving: acc at labelled orientations 100.0  at left/back/right 100.0  eq_err 0.0   |   invariant: labelled 100.0  at left/back/right 100.0  singletons nan  eq_err 0.0
+=== sup+cons: indist / C-split_QA_camera_total.json: C-split, camera perspective, 975 items, 0 unparsed ===
+class                       n    acc
+external intrinsic        476  100.0
+external relative         371  100.0
+internal intrinsic         64  100.0
+internal relative          64  100.0
+all                       975  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0   1428    100.0 of 119
+external relative      relative       0.0     0.0     0.0    768    100.0 of 64
+internal intrinsic     intrinsic      0.0     0.0     0.0    192    100.0 of 16
+internal relative      relative       0.0     0.0     0.0    132    100.0 of 11
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   swap F/B        100.0 swap F/B        100.0     47.9   f:0/27/0/0 b:35/0/0/0 l:0/0/33/0 r:0/0/0/24
+external intrinsic     front  swap L/R        100.0 swap L/R        100.0     52.1   f:27/0/0/0 b:0/35/0/0 l:0/0/0/33 r:0/0/24/0
+external intrinsic     left   F<->L,B<->R     100.0 F<->L,B<->R     100.0      0.0   f:0/0/27/0 b:0/0/0/35 l:33/0/0/0 r:0/24/0/0
+external intrinsic     right  F<->R,B<->L     100.0 F<->R,B<->L     100.0      0.0   f:0/0/0/27 b:0/0/35/0 l:0/33/0/0 r:24/0/0/0
+external relative      back   identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/18/0 r:0/0/0/18
+external relative      front  identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/18/0 r:0/0/0/18
+external relative      left   identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/18/0 r:0/0/0/18
+external relative      right  identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/18/0 r:0/0/0/18
+internal intrinsic     back   swap F/B        100.0 swap F/B        100.0     62.5   f:0/2/0/0 b:4/0/0/0 l:0/0/5/0 r:0/0/0/5
+internal intrinsic     front  swap L/R        100.0 swap L/R        100.0     37.5   f:2/0/0/0 b:0/4/0/0 l:0/0/0/5 r:0/0/5/0
+internal intrinsic     left   F<->L,B<->R     100.0 F<->L,B<->R     100.0      0.0   f:0/0/2/0 b:0/0/0/4 l:5/0/0/0 r:0/5/0/0
+internal intrinsic     right  F<->R,B<->L     100.0 F<->R,B<->L     100.0      0.0   f:0/0/0/2 b:0/0/4/0 l:0/5/0/0 r:5/0/0/0
+internal relative      back   identity        100.0 identity        100.0    100.0   f:1/0/0/0 b:0/3/0/0 l:0/0/2/0 r:0/0/0/5
+internal relative      front  identity        100.0 identity        100.0    100.0   f:1/0/0/0 b:0/3/0/0 l:0/0/2/0 r:0/0/0/5
+internal relative      left   identity        100.0 identity        100.0    100.0   f:1/0/0/0 b:0/3/0/0 l:0/0/2/0 r:0/0/0/5
+internal relative      right  identity        100.0 identity        100.0    100.0   f:1/0/0/0 b:0/3/0/0 l:0/0/2/0 r:0/0/0/5
+  moving: acc at labelled orientations 100.0  at left/back/right 100.0  eq_err 0.0   |   invariant: labelled 100.0  at left/back/right 100.0  singletons 100.0  eq_err 0.0
+=== sup+cons: object / C-split_QA_relatum_total.json: C-split, relatum perspective, 2412 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       1344  100.0
+external relative         920  100.0
+internal intrinsic         96  100.0
+internal relative          52  100.0
+all                      2412  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0   4032    100.0 of 336
+external relative      relative       0.0     0.0     0.0   2760    100.0 of 230
+internal intrinsic     intrinsic      0.0     0.0     0.0    288    100.0 of 24
+internal relative      relative       0.0     0.0     0.0    156    100.0 of 13
+  moving: acc at labelled orientations 100.0  at left/back/right 100.0  eq_err 0.0   |   invariant: labelled 100.0  at left/back/right 100.0  singletons nan  eq_err 0.0
+=== sup+cons: object / C-split_QA_camera_total.json: C-split, camera perspective, 2524 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       1344  100.0
+external relative        1016  100.0
+internal intrinsic         96  100.0
+internal relative          68  100.0
+all                      2524  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0   4032    100.0 of 336
+external relative      relative       0.0     0.0     0.0   2760    100.0 of 230
+internal intrinsic     intrinsic      0.0     0.0     0.0    288    100.0 of 24
+internal relative      relative       0.0     0.0     0.0    156    100.0 of 13
+  moving: acc at labelled orientations 100.0  at left/back/right 100.0  eq_err 0.0   |   invariant: labelled 100.0  at left/back/right 100.0  singletons 100.0  eq_err 0.0
+=== sup+cons: template / C-split_QA_relatum_total.json: C-split, relatum perspective, 1028 items, 0 unparsed ===
+class                       n    acc
+external relative         872  100.0
+internal relative         156  100.0
+all                      1028  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative       0.0     0.0     0.0   2616    100.0 of 218
+internal relative      relative       0.0     0.0     0.0    468    100.0 of 39
+  moving: acc at labelled orientations 100.0  at left/back/right 100.0  eq_err 0.0   |   invariant: labelled nan  at left/back/right nan  singletons nan  eq_err 0.0
+=== sup+cons: template / C-split_QA_camera_total.json: C-split, camera perspective, 1028 items, 0 unparsed ===
+class                       n    acc
+external relative         872   61.9
+internal relative         156   59.0
+all                      1028   61.5
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative      58.3    65.6    60.7   2616     19.3 of 218
+internal relative      relative      63.5    73.1    66.7    468     10.3 of 39
+  moving: acc at labelled orientations nan  at left/back/right nan  eq_err 0.0   |   invariant: labelled 52.1  at left/back/right 64.6  singletons nan  eq_err 61.6
+=== sup+cons: both / C-split_QA_relatum_total.json: C-split, relatum perspective, 468 items, 0 unparsed ===
+class                       n    acc
+external relative         424  100.0
+internal relative          44  100.0
+all                       468  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative       0.0     0.0     0.0   1272    100.0 of 106
+internal relative      relative       0.0     0.0     0.0    132    100.0 of 11
+  moving: acc at labelled orientations 100.0  at left/back/right 100.0  eq_err 0.0   |   invariant: labelled nan  at left/back/right nan  singletons nan  eq_err 0.0
+=== sup+cons: both / C-split_QA_camera_total.json: C-split, camera perspective, 468 items, 0 unparsed ===
+class                       n    acc
+external relative         424   59.9
+internal relative          44   56.8
+all                       468   59.6
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external relative      relative      61.8    67.5    63.7   1272     14.2 of 106
+internal relative      relative      63.6    72.7    66.7    132     18.2 of 11
+  moving: acc at labelled orientations nan  at left/back/right nan  eq_err 0.0   |   invariant: labelled 47.9  at left/back/right 63.5  singletons nan  eq_err 64.0
+=== sup+cons: A-split / A-split_QA_relatum_total.json: A-split, relatum perspective, 3680 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Car                       512  100.0    54.4   45.6
+Cow                      3168   99.9    52.9   47.1
+all                      3680   99.9
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either        28.5    21.1    26.0   1536     21.9 of 128
+Car                    intrinsic     72.9    56.6    67.4   1536      5.5 of 128
+Car                    relative      55.7    64.5    58.6   1536     16.4 of 128
+Cow                    either        22.8    20.2    21.9   9504     34.5 of 792
+Cow                    intrinsic     67.6    56.3    63.9   9504     12.9 of 792
+Cow                    relative      55.1    63.9    58.1   9504     21.6 of 792
+  A-split bias: R% 53.1  I% 46.9
+=== sup+cons: A-split / A-split_QA_camera_total.json: A-split, camera perspective, 4288 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Box                       120  100.0       -      -
+Car                       512  100.0     0.0  100.0
+Cow                      3168  100.0     0.0  100.0
+Pen                       488  100.0       -      -
+all                      4288  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0   1536    100.0 of 128
+Car                    intrinsic      0.0     0.0     0.0   1536    100.0 of 128
+Car                    relative     100.0   100.0   100.0   1536      0.0 of 128
+Cow                    either         0.0     0.0     0.0   9504    100.0 of 792
+Cow                    intrinsic      0.0     0.0     0.0   9504    100.0 of 792
+Cow                    relative     100.0   100.0   100.0   9504      0.0 of 792
+  A-split bias: R% 0.0  I% 100.0
+##### DONE a3 sup+cons train 1715s eval 578s #####
+##### DONE a3 a3_olmo_labfront C #####

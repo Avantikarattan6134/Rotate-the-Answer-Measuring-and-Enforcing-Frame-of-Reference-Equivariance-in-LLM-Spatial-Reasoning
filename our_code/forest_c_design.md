@@ -4582,3 +4582,40 @@ models. The report states (3) as the main limitation and as a property of fine-t
 the D4 fit on the downloaded predictions (template partition only) will say which element the models apply there.
 The reviewer's "one model, one seed" point is answered for the model axis; the seed axis stays at one.
 
+### Which conversion the collapsed models apply at the first-person wording (2026-12-01, downloaded `results/a3_*_preds.jsonl`, `forest_orbits.py --partition template,both`)
+
+D4 fit on the camera file of the template + both partitions (1,296 ext rel + 200 int rel items; gold = identity, the
+answer is copied), best element per orientation and its agreement:
+
+| condition | first-person camera acc | back | front | left | right |
+|---|---|---|---|---|---|
+| OLMo sup | 92.7 | identity 89.8 | identity 91.4 | identity 92.0 | identity 97.8 |
+| OLMo sup+cons | 37.6 | swap F/B 98.5 | swap L/R 99.4 | F<->L,B<->R 85.2 | F<->R,B<->L 63.9 |
+| OLMo supall+cons | 75.6 | identity 79.0 | swap L/R 77.5 | identity 77.5 | identity 73.5 |
+| OLMo labfront sup+cons | 61.3 | swap F/B 79.6 | swap L/R 100 | identity 60.2 | identity 64.5 |
+| Qwen sup | 29.6 | swap F/B 100 | swap L/R 100 | F<->L,B<->R 89.5 | F<->R,B<->L 89.5 |
+| Qwen sup+cons | 48.1 | identity 76.2 | swap L/R 95.7 | F<->L,B<->R 66.0 | F<->R,B<->L 71.6 |
+| Qwen labfront sup+cons | 53.0 | swap F/B 76.2 | swap L/R 100 | identity 51.2 | F<->R,B<->L 59.0 |
+
+The two fully collapsed models (OLMo sup+cons, Qwen sup) apply, at each orientation, exactly the gold reflection of the
+RELATUM-perspective question (swap F/B when the relatum faces back, swap L/R at front, the two 90-degree reflections at
+left and right), at 85-100 agreement. They have not learned "rotate when the perspective changes"; they have learned
+"frame phrase is camera/observer -> copy, anything else -> apply the relatum's conversion", and "relative to me" / "from
+my perspective" falls into the else branch. The partially collapsed models are mixtures of that rule and identity, with
+the front cell (swap L/R, the conversion seen in every condition's labels) always the most converted. The hypothesis
+written before the download (relatum conversion vs rot180/swap) is settled in favour of the relatum conversion for all
+seven conditions. For the report: the models learn a lexical gate on the frame phrase, not the perspective relation,
+and the orbit term makes the gate sharper where labels alone left it soft.
+
+**A3 result files** (all in `results/`): condensed logs `a3_2358_olmo_A.out`, `a3_2359_olmo_B.out`,
+`a3_4099_olmo_C_labfront.out` (Qwen logs `a3_12536_qwen_C_labfront.out`, `a3_12537_qwen_A.out` pending a second scp);
+summaries `a3_{olmo,qwen}_<mode>.json`; predictions `a3_{olmo,qwen}_<mode>_preds.jsonl` (id, data, pred, partition),
+re-scorable with `python -I forest_orbits.py --data ../FoREST/Dataset --no-selfcheck --subset [--partition ...] --preds`.
+
+**Gemini 3.5 Flash Lite, no thinking, strict paper protocol** (`results/gemini35lite_nothink_strict.jsonl`, score in
+`results/gemini35lite_nothink_strict_score.txt`; 1,000 items, 16-token limit, 197 non-answers of which 110 unparsed):
+C relatum ext intr 78.7 / ext rel 33.3 / int intr 93.8 / int rel 31.2 (35 unparsed); C camera 29.6 / 90.2 / 18.8 /
+75.0 (38 unparsed); A-split relatum 77.4 (41 unparsed), camera 97.6. The copier pattern of the open models, with the
+invariant classes pulled down by the non-answers. G1 is scored on the rescued file (`--redo-nonanswer --max-tokens
+128`, running 2026-12-01), which replaces the 197 non-answer rows; the strict file stays as the protocol number.
+

@@ -214,12 +214,17 @@ def main():
     ap.add_argument("--preds", nargs="*", default=[], help="jsonl files with {id, pred, data} per line (data = QA json basename)")
     ap.add_argument("--no-selfcheck", action="store_true")
     ap.add_argument("--subset", action="store_true", help="score only the items that have a prediction entry (partial runs, A3 held-out partitions)")
+    ap.add_argument("--partition", default=None, help="comma list: keep only prediction rows whose 'partition' field is listed (A3 preds; implies --subset)")
     a = ap.parse_args()
     if not a.no_selfcheck: selfcheck(a.data)
     by_data = collections.defaultdict(dict)
+    parts = set(a.partition.split(",")) if a.partition else None
+    if parts: a.subset = True
     for pf in a.preds:
         for line in open(pf, encoding="utf-8"):
-            r = json.loads(line); by_data[r["data"]][r["id"]] = r.get("pred")
+            r = json.loads(line)
+            if parts and r.get("partition") not in parts: continue
+            by_data[r["data"]][r["id"]] = r.get("pred")
     for data_name, pred in sorted(by_data.items()):
         items = load_items(os.path.join(a.data, data_name))
         if a.subset: items = [it for it in items if it["id"] in pred]
