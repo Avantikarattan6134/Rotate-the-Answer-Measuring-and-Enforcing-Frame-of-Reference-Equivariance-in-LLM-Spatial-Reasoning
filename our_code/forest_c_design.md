@@ -2600,8 +2600,8 @@ reason to expect the up arrow to improve.
 | 2359 | `run_a3.sh olmo B` | `results/a3_2359_olmo_B.out`, `results/a3_olmo_{cons,supall,supall+cons}.json` | COMPLETED 2026-11-30, 1:28:53; cons / supall / supall+cons; P4 and P5 FAIL (section 12) |
 | 3348, 3349 | `HF_HOME=<class scratch>/hf run_qa.sh qwen3`, `run_a2.sh qwen3 ctx` | - | submitted and CANCELLED 2026-11-30: the class scratch allocation is full (mkdir: No space left on device), home has 1.4 GiB free, and both resident models (OLMo for A3, Qwen2.5 for the A3 replication) are still needed. Qwen3 dropped; the report states the storage block |
 | 4099 | `run_a3.sh olmo C front` | `results/a3_4099_olmo_C_labfront.out`, `results/a3_olmo_labfront_{sup,sup+cons}.json`, `results/a3_olmo_labfront_<mode>_preds.jsonl` | COMPLETED 2026-11-30, 0:59:13; labels at the front orientation only (2299 items); P8 and P9 HOLD, P10 fails on the template camera file (section 12) |
-| 12536 | `run_a3.sh qwen C front` | `a3_12536.out`, `a3_qwen_labfront_{sup,sup+cons}.json` | submitted 2026-11-30 23:50, pending (Priority); Qwen2.5-7B replication of job C; predictions P11-P12 in section 12 |
-| 12537 | `run_a3.sh qwen A` | `a3_12537.out`, `a3_qwen_{base,sup,sup+cons}.json` | submitted 2026-11-30 23:50, queued behind 12536; Qwen2.5-7B replication of job A; P11-P12 |
+| 12536 | `run_a3.sh qwen C front` | `results/a3_12536_qwen_C_labfront.out`, `results/a3_qwen_labfront_{sup,sup+cons}.json` | COMPLETED 2026-12-01, 0:50:21; Qwen2.5-7B replication of job C; P11 holds, P12 holds here (section 12) |
+| 12537 | `run_a3.sh qwen A` | `results/a3_12537_qwen_A.out`, `results/a3_qwen_{base,sup,sup+cons}.json` | COMPLETED 2026-12-01, 0:59:14; Qwen2.5-7B replication of job A; P11 holds, P12 FAILS with the opposite sign: Qwen sup alone collapses the first-person camera items (section 12) |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4532,4 +4532,53 @@ None) and 55 echo the context (scored by the paper's first-word fallback, 19 of 
 Plan: Dec 1 finish rows 493-1000 (same command, resumable); Dec 2 the rescue pass (`--redo-nonanswer --max-tokens 128`,
 ~130 requests) and the first ~370 items of the thinking-on run (`--thinking low --max-tokens 1024`, output
 `results/gemini35lite_think`); Dec 3-4 the rest. Both the strict-protocol and the rescued numbers go in the report.
+
+### Qwen2.5-7B replication results (2026-12-01, jobs 12536 `results/a3_12536_qwen_C_labfront.out` and 12537 `results/a3_12537_qwen_A.out`; COMPLETED 0:50 and 0:59, inside budget)
+
+Answer-token mass 1.000 (OLMo 0.993); LoRA 10.1M params (Qwen's q/k/v/o are narrower). Training loss 0.000 by step
+100-200 in every supervised condition.
+
+**Qwen base** (restricted argmax, no training), indist: moving classes 27.3-27.7 / 31.2-31.3, invariant 95.0-98.4 /
+93.0-95.3; identity the best element at 15 of 16 moving cells (one cell swap F/B at 59.4 vs identity 56.2), with lower
+agreement than OLMo (65-100): the A1 copier with more noise. A-split R% 11.5 / 96.2 (OLMo 1.1 / 99.3).
+
+| job, condition | indist: moving at the unlabelled orientation(s) | moving eq_err | best element there | template camera (invariant) | both camera |
+|---|---|---|---|---|---|
+| C sup (front only) | 1.3 / 2.7 | 98.2 / 97.9 | swap L/R at 12 of 12 (92-100) | 87.7 | 89.1 |
+| C sup+cons (front only) | 100 / 100 | 0.0 / 0.0 | gold at 16 of 16 (100) | **52.7** | **54.7** |
+| A sup (F/L/B) | 100 / 100 | 0.0 / 0.0 | gold at 16 of 16 (100) | **28.6** (eq_err 96.4) | **29.9** (96.0) |
+| A sup+cons (F/L/B) | 100 / 100 | 0.0 / 0.0 | gold at 16 of 16 (100) | 47.9 (73.3) | 49.6 (70.8) |
+
+Object partition: 100 everywhere for the three conditions that reach 100 on indist; C sup 1.0 / 2.8 at the unlabelled
+orientations. Template-relatum and both-relatum (moving): C sup 1.7 / 1.4, all others 99.4-100. A-split bias R%: C sup
+17.2 / 81.1, C sup+cons 88.3 / 4.8, A sup 89.7 / 11.9, A sup+cons 96.7 / 19.7 (base 11.5 / 96.2).
+
+**Scoring.**
+- **P11 HOLDS.** Job C: sup 1.3 / 2.7 at the three unlabelled orientations (<= 10), sup+cons 100 / 100 (>= 95), eq_err
+  0.0, gold best at all 16 cells; the swap-L/R-everywhere rule of OLMo's sup replicates at 12 of 12 cells. Job A: sup at
+  right 100 / 100 (>= 80; OLMo 86.7 / 95.6), sup+cons 100. With three labelled orientations Qwen already reaches the
+  fourth perfectly from language alone, so on Qwen the term has nothing left to add in the three-orientation regime,
+  and the one-orientation regime (0 -> 100) is the only one where it is measurable.
+- **P12 HOLDS in job C, FAILS in job A with the opposite sign.** Job C: sup+cons 35 points below sup on both
+  first-person camera partitions (87.7 -> 52.7, 89.1 -> 54.7). Job A: Qwen's sup ALONE collapses them to 28.6 / 29.9
+  with invariant eq_err 96 and 0 orbits consistent, i.e. the fully-supervised model rotates every camera-perspective
+  first-person item, and sup+cons is 19-20 points HIGHER (47.9 / 49.6), not lower. The pre-registered mechanism
+  ("the term over-generalizes the conversion over frame wording") is therefore wrong as stated: the over-generalization
+  comes from learning the conversion thoroughly, whichever signal teaches it. On OLMo the labels at three orientations
+  do not teach it thoroughly (86.7 / 95.6 at right) and the term does, so the hole appears with the term; on Qwen the
+  labels alone teach it (100 at right) and the hole appears without the term. Across the four (model, labels) cells the
+  first-person camera accuracy is lowest wherever the unlabelled-orientation accuracy is highest without the term.
+- Both +cons conditions on Qwen land at 48-55 on the first-person camera items, OLMo's at 40-62; no condition of either
+  model recovers the base copier's 90-100 there except OLMo supall (100) and the three sup conditions that do not
+  fully learn the conversion (OLMo sup 93 and sup-front 97, Qwen sup-front 88).
+
+**Revised reading of A3 (two models, one seed each).** (1) Labels at one orientation teach one lexical rule (swap
+L/R for every relative question) and the orbit-consistency term turns it into the full gold action at all four
+orientations, on seen and held-out objects, on both models (0 -> 100). (2) Labels at three orientations already give
+the fourth on both models (87-100), so the term's gain there is 0-13 points. (3) Every model that fully learns the
+conversion, by labels or by the term, applies it to the camera-perspective question when the frame phrase is the
+unseen first-person wording, where the gold answer is a copy; accuracy there falls from 88-100 to 29-62, on both
+models. The report states (3) as the main limitation and as a property of fine-tuning on this data, not of the term;
+the D4 fit on the downloaded predictions (template partition only) will say which element the models apply there.
+The reviewer's "one model, one seed" point is answered for the model axis; the seed axis stays at one.
 
