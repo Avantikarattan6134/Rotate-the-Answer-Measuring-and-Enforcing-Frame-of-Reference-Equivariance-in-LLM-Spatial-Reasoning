@@ -4619,3 +4619,17 @@ C relatum ext intr 78.7 / ext rel 33.3 / int intr 93.8 / int rel 31.2 (35 unpars
 invariant classes pulled down by the non-answers. G1 is scored on the rescued file (`--redo-nonanswer --max-tokens
 128`, running 2026-12-01), which replaces the 197 non-answer rows; the strict file stays as the protocol number.
 
+
+**Gemini status 2026-12-01 12:50.** The rescue pass (`--redo-nonanswer --max-tokens 128`, started about 12:00) kept 803
+rows and re-queried the rest, then met the daily window at once: the per-day quota behaves as a rolling 24-hour window,
+so until yesterday's ~490 requests (21:30-23:40) age out only a few slots an hour open, and each took 1-7 polls of 65 s
+(3 items hit the 9-attempt limit and were written as ERROR rows, which a resume re-queries). Of the 15 rows that came
+back at 128 tokens: 4 context echoes now end in `Answer: X` and parse correctly; 11 are reasoning chains, 7 reaching
+`Answer: X` and 4 still cut, where the paper's fallback takes the first direction word of the chain (the context's
+word, not an answer). Two fixes in `gemini_qa.py`, picked up by the next run: the redo criterion is now "no `answer:`
+anywhere in the reply" (the old "does not start with Answer" would have re-queried every valid echo-plus-answer row on
+a resume), and a malformed last line (Ctrl+C mid-write) is dropped instead of crashing the resume. The rescue is
+re-run as `--max-tokens 512 --retries 500` (poll until a slot opens rather than write ERROR rows); the thinking run
+follows with the same `--retries 500`. Expected: rescue complete tonight when yesterday's slots free (from ~21:30),
+thinking run ~300 items tonight, the rest Dec 2-3. The strict rows carry `thinking: auto` with `thought_tokens` None on
+all 1,017 rows, so "auto" on 3.5 Flash Lite is no thinking, which is why the no-thinking run used it.

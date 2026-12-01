@@ -10,9 +10,12 @@ ids already in <out>.jsonl are skipped, so a run cut by the daily quota continue
 at most --rpm requests per minute (default 4; the free tier's per-minute cap on 3.6 Flash is below 8); a 429 (quota) sleeps --backoff seconds, a 503 (high demand) --backoff-503 seconds, up to
 --retries times per item, then the error is recorded in `raw` with pred None (re-run to retry those). Rows have the same fields as forest_qa_llm.py (id, data, pred, raw, cands,
 label, relation, obj2_dir) so forest_orbits.py --subset and qa_departures.py score them unchanged.
-Observed 2026-11-30 on 3.5 Flash Lite with the 16-token limit: about a quarter of the replies echo the context or start a
-reasoning preamble instead of "Answer: X" (the first number is the paper protocol; a rescue pass re-queries those rows):
-  python gemini_qa.py ... --out results/gemini35lite_nothink --redo-nonanswer --max-tokens 128
+Observed 2026-11-30 on 3.5 Flash Lite with the 16-token limit: about a fifth of the replies echo the context or start a
+reasoning preamble instead of "Answer: X" (the first number is the paper protocol; a rescue pass re-queries those rows).
+With more tokens the echo and the reasoning both end in "Answer: X", so the rescue criterion is "no 'answer:' anywhere in
+the reply" (2026-12-01: at 128 tokens 4 of 11 reasoning chains were still cut, hence 512). When the daily window is full a
+large --retries keeps polling every --backoff seconds instead of writing ERROR rows:
+  python gemini_qa.py ... --out results/gemini35lite_nothink --redo-nonanswer --max-tokens 512 --retries 500
 """
 import argparse, json, os, sys, time
 
@@ -28,7 +31,7 @@ def main():
     ap.add_argument("--retries", type=int, default=8)
     ap.add_argument("--n", type=int, default=None, help="stop after n new items (smoke)")
     ap.add_argument("--redo-nonanswer", action="store_true",
-                    help="rescue pass: rows whose raw text does not start with 'Answer' (a context echo or a reasoning preamble cut by the token limit) are removed from the file and re-queried, normally with a larger --max-tokens")
+                    help="rescue pass: rows whose raw text contains no 'answer:' (a context echo or a reasoning chain cut by the token limit) are removed from the file and re-queried, normally with a larger --max-tokens")
     a = ap.parse_args()
     key = os.environ.get("GEMINI_API_KEY")
     if not key: sys.exit("GEMINI_API_KEY is not set in this terminal (token check: no token)")
@@ -49,14 +52,16 @@ def main():
     out_path = a.out + ".jsonl"
     done = set()
     if os.path.exists(out_path):
-        keep = []
+        keep = []; bad = 0
         for line in open(out_path, encoding="utf-8"):
-            r = json.loads(line); raw = str(r.get("raw", "") or "")
+            try: r = json.loads(line)
+            except ValueError: bad += 1; continue                 # a line cut by Ctrl+C mid-write: dropped, re-queried
+            raw = str(r.get("raw", "") or "")
             final = r["pred"] is not None or not raw.startswith("ERROR")
-            if a.redo_nonanswer and not raw.startswith("ERROR") and not raw.strip().lower().startswith("answer"): final = False
+            if a.redo_nonanswer and not raw.startswith("ERROR") and "answer:" not in raw.lower(): final = False
             if final: done.add((r["data"], r["id"])); keep.append(line)
-        if a.redo_nonanswer:                                   # drop the rows to redo so the file never holds two rows for one id
-            print(f"redo-nonanswer: keeping {len(keep)} rows, re-querying the rest", flush=True)
+        if a.redo_nonanswer or bad:                           # rewrite so the file never holds two rows for one id
+            print(f"keeping {len(keep)} rows ({bad} malformed dropped), re-querying the rest", flush=True)
             open(out_path, "w", encoding="utf-8").writelines(keep)
     todo = []
     for f, ids in subset.items():
@@ -85,7 +90,7 @@ def main():
                         if "429" in msg and not seen429[0]:          # print the quota detail once: which limit (per minute / per day), which metric
                             seen429[0] = True; det = " ".join(w for w in full.replace(",", " ").split() if any(k in w for k in ("Per", "quota", "limit", "Quota", "retry", "model")))
                             print(f"  first 429 detail: {det[:400]}", flush=True)
-                        print(f"  {msg[:60]} -> sleeping {wait_s:.0f}s (attempt {attempt + 1}/{a.retries})", flush=True)
+                        print(f"  {msg[:60]} -> sleeping {wait_s:.0f}s (attempt {attempt + 1}/{a.retries + 1})", flush=True)
                         time.sleep(wait_s); raw = "ERROR " + msg
                     else:
                         raw = "ERROR " + msg; break
