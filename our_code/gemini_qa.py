@@ -7,7 +7,7 @@ The key is read from the environment variable GEMINI_API_KEY (never from a file 
 thinking_budget 0 (accepted by 3.6 Flash on 2026-11-30), low / high set thinking_level (Gemini 3 API), auto sends no
 thinking config (the model's default; the only option for the Gemma models, which reject both). Temperature 0. Resumable:
 ids already in <out>.jsonl are skipped, so a run cut by the daily quota continues the next day with the same command. Rate:
-at most --rpm requests per minute; a 429 (quota) sleeps --backoff seconds, a 503 (high demand) --backoff-503 seconds, up to
+at most --rpm requests per minute (default 4; the free tier's per-minute cap on 3.6 Flash is below 8); a 429 (quota) sleeps --backoff seconds, a 503 (high demand) --backoff-503 seconds, up to
 --retries times per item, then the error is recorded in `raw` with pred None (re-run to retry those). Rows have the same fields as forest_qa_llm.py (id, data, pred, raw, cands,
 label, relation, obj2_dir) so forest_orbits.py --subset and qa_departures.py score them unchanged.
 """
@@ -21,7 +21,7 @@ def main():
     ap.add_argument("--data", required=True); ap.add_argument("--subset", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--model", default="gemini-2.5-flash"); ap.add_argument("--thinking", choices=("off", "low", "high", "auto"), default="off")
     ap.add_argument("--prompt", choices=("qa", "cot"), default="qa"); ap.add_argument("--max-tokens", type=int, default=None)
-    ap.add_argument("--rpm", type=float, default=8); ap.add_argument("--backoff", type=float, default=65); ap.add_argument("--backoff-503", type=float, default=20)
+    ap.add_argument("--rpm", type=float, default=4); ap.add_argument("--backoff", type=float, default=65); ap.add_argument("--backoff-503", type=float, default=20)
     ap.add_argument("--retries", type=int, default=8)
     ap.add_argument("--n", type=int, default=None, help="stop after n new items (smoke)")
     a = ap.parse_args()
@@ -53,7 +53,7 @@ def main():
         todo += [(f, items[i]) for i in ids if (f, i) not in done]
     print(f"{len(done)} done, {len(todo)} to do, model {a.model}, thinking {a.thinking}, prompt {a.prompt}", flush=True)
     todo = todo[: a.n]
-    correct = n = 0; t_last = 0.0
+    correct = n = 0; t_last = 0.0; seen429 = [False]
     with open(out_path, "a", encoding="utf-8") as fh:
         for f, it in todo:
             prompt = instr + "\n\n" + f"Context: {it['context']} Question: {it['question']}"
@@ -68,9 +68,12 @@ def main():
                     u = r.usage_metadata; thought = getattr(u, "thoughts_token_count", None) if u else None
                     break
                 except Exception as e:  # noqa: BLE001  (quota, transient server errors)
-                    msg = f"{type(e).__name__}: {str(e)[:200]}"
+                    full = str(e); msg = f"{type(e).__name__}: {full[:200]}"
                     if "429" in msg or "RESOURCE_EXHAUSTED" in msg or "503" in msg or "UNAVAILABLE" in msg:
                         wait_s = a.backoff if ("429" in msg or "RESOURCE_EXHAUSTED" in msg) else a.backoff_503
+                        if "429" in msg and not seen429[0]:          # print the quota detail once: which limit (per minute / per day), which metric
+                            seen429[0] = True; det = " ".join(w for w in full.replace(",", " ").split() if any(k in w for k in ("Per", "quota", "limit", "Quota", "retry", "model")))
+                            print(f"  first 429 detail: {det[:400]}", flush=True)
                         print(f"  {msg[:60]} -> sleeping {wait_s:.0f}s (attempt {attempt + 1}/{a.retries})", flush=True)
                         time.sleep(wait_s); raw = "ERROR " + msg
                     else:
