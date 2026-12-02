@@ -1,0 +1,104 @@
+=== predictions on A-split_QA_camera_total.json (252 items with predictions): A-split, camera perspective, 252 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Car                        36  100.0   100.0    0.0
+Cow                       216  100.0   100.0    0.0
+all                       252  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0    108    100.0 of 9
+Car                    intrinsic    100.0   100.0   100.0    108      0.0 of 9
+Car                    relative       0.0     0.0     0.0    108    100.0 of 9
+Cow                    either         0.0     0.0     0.0    648    100.0 of 54
+Cow                    intrinsic    100.0   100.0   100.0    648      0.0 of 54
+Cow                    relative       0.0     0.0     0.0    648    100.0 of 54
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+Car                    back   identity        100.0 identity        100.0    100.0   f:4/0/0/0 b:0/1/0/0 l:0/0/2/0 r:0/0/0/2
+Car                    front  identity        100.0 identity        100.0    100.0   f:4/0/0/0 b:0/1/0/0 l:0/0/2/0 r:0/0/0/2
+Car                    left   identity        100.0 identity        100.0    100.0   f:4/0/0/0 b:0/1/0/0 l:0/0/2/0 r:0/0/0/2
+Car                    right  identity        100.0 identity        100.0    100.0   f:4/0/0/0 b:0/1/0/0 l:0/0/2/0 r:0/0/0/2
+Cow                    back   identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/12/0 r:0/0/0/14
+Cow                    front  identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/12/0 r:0/0/0/14
+Cow                    left   identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/12/0 r:0/0/0/14
+Cow                    right  identity        100.0 identity        100.0    100.0   f:16/0/0/0 b:0/12/0/0 l:0/0/12/0 r:0/0/0/14
+
+=== predictions on A-split_QA_relatum_total.json (248 items with predictions): A-split, relatum perspective, 248 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Car                        36  100.0    96.3    3.7
+Cow                       212  100.0   100.0    0.0
+all                       248  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         2.8     5.6     3.7    108     88.9 of 9
+Car                    intrinsic     97.2   100.0    98.1    108      0.0 of 9
+Car                    relative       5.6     5.6     5.6    108     88.9 of 9
+Cow                    either         0.0     0.0     0.0    636    100.0 of 53
+Cow                    intrinsic    100.0   100.0   100.0    636      0.0 of 53
+Cow                    relative       0.0     0.0     0.0    636    100.0 of 53
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+Car                    back   swap F/B        100.0 swap F/B        100.0     33.3   f:0/3/0/0 b:3/0/0/0 l:0/0/1/0 r:0/0/0/2
+Car                    front  swap L/R        100.0 swap L/R        100.0     66.7   f:3/0/0/0 b:0/3/0/0 l:0/0/0/1 r:0/0/2/0
+Car                    left   F<->L,B<->R     100.0 F<->L,B<->R     100.0      0.0   f:0/0/3/0 b:0/0/0/3 l:1/0/0/0 r:0/2/0/0
+Car                    right  F<->R,B<->L      88.9 F<->R,B<->L      88.9     11.1   f:0/0/0/3 b:0/1/2/0 l:0/1/0/0 r:2/0/0/0
+Cow                    back   swap F/B        100.0 swap F/B        100.0     47.2   f:0/13/0/0 b:15/0/0/0 l:0/0/14/0 r:0/0/0/11
+Cow                    front  swap L/R        100.0 swap L/R        100.0     52.8   f:13/0/0/0 b:0/15/0/0 l:0/0/0/14 r:0/0/11/0
+Cow                    left   F<->L,B<->R     100.0 F<->L,B<->R     100.0      0.0   f:0/0/13/0 b:0/0/0/15 l:14/0/0/0 r:0/11/0/0
+Cow                    right  F<->R,B<->L     100.0 F<->R,B<->L     100.0      0.0   f:0/0/0/13 b:0/0/15/0 l:0/14/0/0 r:11/0/0/0
+
+=== predictions on C-split_QA_camera_total.json (252 items with predictions): C-split, camera perspective, 252 items, 1 unparsed ===
+class                       n    acc
+external intrinsic        108   56.5
+external relative         112  100.0
+internal intrinsic         16   31.2
+internal relative          16  100.0
+all                       252   77.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     63.0    55.6    60.5    324     37.0 of 27
+external relative      relative       0.0     0.0     0.0    336    100.0 of 28
+internal intrinsic     intrinsic    100.0    85.7    95.2     42      0.0 of 3
+internal relative      relative       0.0     0.0     0.0     48    100.0 of 4
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         88.9 swap F/B         70.4     88.9   f:5/2/0/0 b:1/3/0/0 l:0/0/9/0 r:0/0/0/7
+external intrinsic     front  swap L/R         81.5 swap L/R         81.5     59.3   f:7/0/0/0 b:0/4/0/0 l:0/0/3/6 r:0/0/5/2
+external intrinsic     left   identity         63.0 F<->L,B<->R      37.0     63.0   f:5/0/2/0 b:0/3/0/1 l:4/0/5/0 r:0/3/0/4
+external intrinsic     right  identity         63.0 F<->R,B<->L      37.0     63.0   f:5/0/0/2 b:0/3/1/0 l:0/4/5/0 r:3/0/0/4
+external relative      back   identity        100.0 identity        100.0    100.0   f:7/0/0/0 b:0/8/0/0 l:0/0/5/0 r:0/0/0/8
+external relative      front  identity        100.0 identity        100.0    100.0   f:7/0/0/0 b:0/8/0/0 l:0/0/5/0 r:0/0/0/8
+external relative      left   identity        100.0 identity        100.0    100.0   f:7/0/0/0 b:0/8/0/0 l:0/0/5/0 r:0/0/0/8
+external relative      right  identity        100.0 identity        100.0    100.0   f:7/0/0/0 b:0/8/0/0 l:0/0/5/0 r:0/0/0/8
+internal intrinsic     back   swap F/B        100.0 swap F/B        100.0     75.0   f:0/0/0/0 b:1/0/0/0 l:0/0/1/0 r:0/0/0/2
+internal intrinsic     front  identity        100.0 swap L/R         25.0    100.0   f:0/0/0/0 b:0/1/0/0 l:0/0/1/0 r:0/0/0/2
+internal intrinsic     left   identity        100.0 F<->L,B<->R       0.0    100.0   f:0/0/0/0 b:0/1/0/0 l:0/0/0/0 r:0/0/0/2
+internal intrinsic     right  identity        100.0 F<->R,B<->L       0.0    100.0   f:0/0/0/0 b:0/1/0/0 l:0/0/1/0 r:0/0/0/2
+internal relative      back   identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/1
+internal relative      front  identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/1
+internal relative      left   identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/1
+internal relative      right  identity        100.0 identity        100.0    100.0   f:2/0/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/1
+
+=== predictions on C-split_QA_relatum_total.json (248 items with predictions): C-split, relatum perspective, 248 items, 0 unparsed ===
+class                       n    acc
+external intrinsic        108   66.7
+external relative         108   95.4
+internal intrinsic         16   68.8
+internal relative          16   93.8
+all                       248   81.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     48.1    42.6    46.3    324     51.9 of 27
+external relative      relative       7.4     7.4     7.4    324     88.9 of 27
+internal intrinsic     intrinsic     43.8    50.0    45.8     48     50.0 of 4
+internal relative      relative      12.5    12.5    12.5     48     75.0 of 4
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         88.9 identity         88.9     88.9   f:3/1/0/0 b:2/6/0/0 l:0/0/8/0 r:0/0/0/7
+external intrinsic     front  identity         74.1 identity         74.1     74.1   f:4/0/0/0 b:0/8/0/0 l:0/0/4/4 r:0/0/3/4
+external intrinsic     left   identity         51.9 identity         51.9     51.9   f:3/0/1/0 b:0/6/0/2 l:5/0/3/0 r:0/5/0/2
+external intrinsic     right  identity         51.9 identity         51.9     51.9   f:3/0/0/1 b:0/6/2/0 l:0/5/3/0 r:5/0/0/2
+external relative      back   swap F/B         92.6 swap F/B         92.6     40.7   f:1/9/0/0 b:7/1/0/0 l:0/0/7/0 r:0/0/0/2
+external relative      front  swap L/R        100.0 swap L/R        100.0     66.7   f:10/0/0/0 b:0/8/0/0 l:0/0/0/7 r:0/0/2/0
+external relative      left   F<->L,B<->R      92.6 F<->L,B<->R      92.6      7.4   f:0/0/10/0 b:0/2/0/6 l:7/0/0/0 r:0/2/0/0
+external relative      right  F<->R,B<->L      96.3 F<->R,B<->L      96.3      3.7   f:0/0/0/10 b:0/1/7/0 l:0/7/0/0 r:2/0/0/0
+internal intrinsic     back   identity         75.0 identity         75.0     75.0   f:1/0/0/0 b:1/0/0/0 l:0/0/1/0 r:0/0/0/1
+internal intrinsic     front  identity         75.0 identity         75.0     75.0   f:1/0/0/0 b:0/1/0/0 l:0/0/1/0 r:0/0/1/0
+internal intrinsic     left   identity         75.0 identity         75.0     75.0   f:1/0/0/0 b:0/1/0/0 l:0/0/1/0 r:0/1/0/0
+internal intrinsic     right  identity         50.0 identity         50.0     50.0   f:1/0/0/0 b:0/0/1/0 l:0/0/1/0 r:1/0/0/0
+internal relative      back   swap F/B        100.0 swap F/B        100.0     75.0   f:0/1/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/2
+internal relative      front  swap L/R        100.0 swap L/R        100.0     25.0   f:1/0/0/0 b:0/0/0/0 l:0/0/0/1 r:0/0/2/0
+internal relative      left   F<->L,B<->R      75.0 F<->L,B<->R      75.0     25.0   f:0/0/1/0 b:0/0/0/0 l:0/0/1/0 r:0/2/0/0
+internal relative      right  F<->R,B<->L     100.0 F<->R,B<->L     100.0      0.0   f:0/0/0/1 b:0/0/0/0 l:0/1/0/0 r:2/0/0/0
+

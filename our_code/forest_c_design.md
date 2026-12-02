@@ -5077,3 +5077,28 @@ C2 fails, C3 holds, C4 holds for hyb3 only.
 This closes the last cluster experiment of the project (2026-12-02, 14:45). Open: the Gemini thinking file (laptop,
 resumes after the 01:00 quota reset, G2 / G3), the scp of the A3 sweep and Qwen3 prediction files, then report,
 slides, repository.
+
+### Section 13: open models re-scored on the 1,000-item Gemini subset (2026-12-02, local, `results/subset_rescore_*.txt`)
+
+The six open-model prediction sets in `results/` (one-word zero-shot and context-only extract+rotate for OLMo-2-7B,
+Qwen2.5-7B, Qwen3-8B) were filtered to the subset ids of `results/gemini_subset.json` and scored with
+`forest_orbits.py --subset` (1,000 items each, 0-1 unparsed). These are the rows Gemini is compared against; the
+full-file numbers are not used in that comparison (sampling error of 62-63 orbits per file, about +-5 points).
+
+| run | C relatum: moving (ext rel / int rel) | invariant (ext intr / int intr) | all | C camera: moving (ext intr / int intr) | invariant (ext rel / int rel) | all | A rel / A cam |
+|---|---|---|---|---|---|---|---|
+| OLMo one-word 0-shot | 25.0 / 25.0 | 96.3 / 100 | 60.9 | 25.0 / 25.0 | 100 / 100 | 63.1 | 96.8 / 99.2 |
+| Qwen2.5 one-word 0-shot | 33.3 / 31.2 | 95.4 / 100 | 64.5 | 31.5 / 25.0 | 92.0 / 93.8 | 61.9 | 96.4 / 94.0 |
+| Qwen3 one-word 0-shot (no thinking) | 27.8 / 37.5 | 57.4 / 75.0 | 44.4 | 25.9 / 6.2 | 43.8 / 50.0 | 34.1 | 42.3 / 58.3 |
+| Gemini 3.5 Flash Lite 0-shot, no thinking (rescued) | 46.3 / 43.8 | 85.2 / 93.8 | 66.1 | 44.4 / 37.5 | 93.8 / 75.0 | 67.9 | 89.5 / 98.0 |
+| OLMo context-only extract+rotate | 95.4 / 93.8 | 66.7 / 68.8 | 81.0 | 56.5 / 31.2 | 100 / 100 | 77.0 | 100 / 100 |
+| Qwen2.5 context-only extract+rotate | 99.1 / 100 | 99.1 / 81.2 | 98.0 | 100 / 93.8 | 100 / 100 | 99.6 | 100 / 100 |
+| Qwen3 context-only extract+rotate | 100 / 100 | 100 / 100 | 100 | 100 / 100 | 100 / 100 | 100 | 100 / 100 |
+
+Reading. On the same 1,000 items Gemini without thinking is the best one-word answerer on the moving classes (37-46
+against 25-33 for the open copiers and 6-38 for Qwen3), and the worst-but-one on the invariant classes (75-94 against
+92-100 for the copiers), i.e. it is a partial copier that gives up some of the copy accuracy for some rotation. It is
+30-55 points below the extract+rotate pipelines on the moving classes. G3 ("no Gemini configuration reaches the
+Qwen2.5 extract+rotate pipeline on the moving classes") already holds for the no-thinking configuration (46 vs 99-100);
+the thinking configuration is scored when its file completes. The one-word Qwen3 row is the Q1 result restricted to the
+subset: 44.4 / 34.1 against 44.3 / 40.9 on the full files, so the subset is representative for it too.
