@@ -2602,6 +2602,8 @@ reason to expect the up arrow to improve.
 | 4099 | `run_a3.sh olmo C front` | `results/a3_4099_olmo_C_labfront.out`, `results/a3_olmo_labfront_{sup,sup+cons}.json`, `results/a3_olmo_labfront_<mode>_preds.jsonl` | COMPLETED 2026-11-30, 0:59:13; labels at the front orientation only (2299 items); P8 and P9 HOLD, P10 fails on the template camera file (section 12) |
 | 12536 | `run_a3.sh qwen C front` | `results/a3_12536_qwen_C_labfront.out`, `results/a3_qwen_labfront_{sup,sup+cons}.json` | COMPLETED 2026-12-01, 0:50:21; Qwen2.5-7B replication of job C; P11 holds, P12 holds here (section 12) |
 | 12537 | `run_a3.sh qwen A` | `results/a3_12537_qwen_A.out`, `results/a3_qwen_{base,sup,sup+cons}.json` | COMPLETED 2026-12-01, 0:59:14; Qwen2.5-7B replication of job A; P11 holds, P12 FAILS with the opposite sign: Qwen sup alone collapses the first-person camera items (section 12) |
+| 64148 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_64148.out` | FAILED after 2 s (2026-12-01): the cluster still had the old script without mode W (usage message); resubmitted after the upload |
+| 65410 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_65410.out`, `a3_olmo_labfront_w{0.1,0.3,3,10}_sup+cons.json` + `_preds.jsonl` | SUBMITTED 2026-12-01 evening (PD Priority); consistency-weight sweep, P13-P15 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
