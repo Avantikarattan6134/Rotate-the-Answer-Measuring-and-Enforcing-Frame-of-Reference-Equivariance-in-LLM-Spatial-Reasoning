@@ -4737,3 +4737,49 @@ weight-1 and weight-10 ranges overlap. The alternative, all three seeds at weigh
 three at weight 10 within 10 points of 89.2 with no overlap, would mean a large weight really does protect the
 first-person wording, and the report would say so. S3: A-split relatum R% >= 80 in both weight-10 seeds (the high
 weight's preference for the relative reading on the ambiguous items is systematic, not a seed-0 accident).
+
+### Section 13 scoring: Gemini 3.5 Flash Lite, thinking off, rescued file (G1; 2026-12-02)
+
+The rescue pass finished on the morning of Dec 2 after the 01:00 quota reset (184 rows re-queried at 512 tokens,
+accuracy on those 184: 61.4). `results/gemini35lite_nothink.jsonl` now holds 1,000 rows, one per subset item, no ERROR
+rows, no duplicates; 6 rows (0.6%) are reasoning chains still cut at 512 tokens and keep the paper's fallback (first
+direction word). Scored with `python -I forest_orbits.py --data ../FoREST/Dataset --no-selfcheck --subset --preds
+results/gemini35lite_nothink.jsonl`, saved as `results/gemini35lite_nothink_score.txt`. The thinking run started right
+after and reached 325 of 1,000 items (all of C relatum and 77 of C camera; running accuracy 72.3) before the day's quota
+closed again; it resumes after 01:00 on Dec 3 and, at 500 per day, finishes on the morning of Dec 4, one day later than
+the Dec 1 schedule said.
+
+| file (subset) | class | strict 16-token | rescued 512-token |
+|---|---|---|---|
+| C relatum | external intrinsic (invariant) | 78.7 | 85.2 |
+| C relatum | external relative (moving) | 33.3 | 46.3 |
+| C relatum | internal intrinsic (invariant) | 93.8 | 93.8 |
+| C relatum | internal relative (moving) | 31.2 | 43.8 |
+| C relatum | all | 56.9 | 66.1 |
+| C camera | external intrinsic (moving) | 29.6 | 44.4 |
+| C camera | external relative (invariant) | 90.2 | 93.8 |
+| C camera | internal intrinsic (moving) | 18.8 | 37.5 |
+| C camera | internal relative (invariant) | 75.0 | 75.0 |
+| C camera | all | 58.7 | 67.9 |
+| A relatum | all (R% / I%) | 79.4 (14 / 86) | 89.5 (23-27 / 73-77) |
+| A camera | all (R% / I%) | 97.6 (96 / 4) | 98.0 (96 / 4) |
+
+G1 (written for "Gemini 2.5 Flash"; scored on the model actually run, 3.5 Flash Lite, as the section's model note
+says) PARTLY holds. Clause 1 holds: the four moving-class cells are 37.5-46.3, inside the predicted 30-55. Clause 2
+holds in 3 of 4 cells: invariant classes 85.2 / 93.8 / 93.8, but C-camera internal relative is 75.0 (16 items, 4
+orbits: one orbit is the difference). Clause 3 FAILS: rot180 (the opposite word) is the best D4 element at the
+"facing away" (back) orientation in 1 of the 4 moving cells (C camera external intrinsic, 59.3), not >= 2. The
+dominant departure is different and more interesting: on the relatum-perspective relative items the best element is
+swap L/R at back (63.0 external, 75.0 internal) as well as at front (81.5 / 100, where it is the gold), i.e. the model
+mirrors left and right whenever the question is asked from the relatum's perspective and ignores the facing direction.
+That is the same rule the one-orientation LoRA learned from labels alone in job 4099 ("swap left and right everywhere").
+At left and right the fits are weak (44-52 for rot90 / identity), so there the answers are closer to noise than to any
+single rule. On the camera-perspective moving items the model mostly copies (identity best at front and right, 85.2 /
+55.6) with rot180 at back.
+
+What the rescue changes in the Gemini story: the strict 16-token protocol under-reported the model by 11-19 points on
+the moving classes and 6.5 on one invariant class, because a fifth of its replies were reasoning chains rather than
+refusals; with room to finish, those chains are right about 45% of the time on the moving classes. The qualitative
+picture is unchanged: Gemini 3.5 Flash Lite without thinking is a partial copier (moving classes 37-46 against 75-94
+invariant) and well below Qwen2.5's context-only extract+rotate pipeline on the same subset (G3 is scored when the
+thinking run is in; the subset re-score of the open models is still to be run). G2 waits for the thinking file.
