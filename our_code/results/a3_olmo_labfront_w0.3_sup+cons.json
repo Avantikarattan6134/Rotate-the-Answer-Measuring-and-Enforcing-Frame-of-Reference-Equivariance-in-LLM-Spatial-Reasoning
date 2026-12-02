@@ -1,0 +1,146 @@
+{
+ "args": {
+  "model": "allenai/OLMo-2-1124-7B-Instruct",
+  "data": "forest_qa",
+  "mode": "sup+cons",
+  "steps": 600,
+  "batch": 8,
+  "pair_batch": 8,
+  "lr": 0.0001,
+  "rank": 16,
+  "cons_weight": 0.3,
+  "label_dirs": "front",
+  "held_objects": "sheep,chair,horse",
+  "seed": 0,
+  "eval_batch": 32,
+  "max_eval": null,
+  "no_a_split": false,
+  "out": "a3_olmo_labfront_w0.3"
+ },
+ "answer_tokens": {
+  "front": " front",
+  "back": " back",
+  "left": " left",
+  "right": " right"
+ },
+ "train_seconds": 1735,
+ "indist": {
+  "C-split_QA_relatum_total.json": {
+   "n": 840,
+   "acc": 100.0,
+   "acc_mov_lab": 100.0,
+   "acc_mov_unl": 100.0,
+   "acc_mov_single": NaN,
+   "eq_mov": 0.0,
+   "acc_inv_lab": 100.0,
+   "acc_inv_unl": 100.0,
+   "acc_inv_single": NaN,
+   "eq_inv": 0.0
+  },
+  "C-split_QA_camera_total.json": {
+   "n": 975,
+   "acc": 100.0,
+   "acc_mov_lab": 100.0,
+   "acc_mov_unl": 100.0,
+   "acc_mov_single": NaN,
+   "eq_mov": 0.0,
+   "acc_inv_lab": 100.0,
+   "acc_inv_unl": 100.0,
+   "acc_inv_single": 100.0,
+   "eq_inv": 0.0
+  }
+ },
+ "object": {
+  "C-split_QA_relatum_total.json": {
+   "n": 2412,
+   "acc": 100.0,
+   "acc_mov_lab": 100.0,
+   "acc_mov_unl": 100.0,
+   "acc_mov_single": NaN,
+   "eq_mov": 0.0,
+   "acc_inv_lab": 100.0,
+   "acc_inv_unl": 100.0,
+   "acc_inv_single": NaN,
+   "eq_inv": 0.0
+  },
+  "C-split_QA_camera_total.json": {
+   "n": 2524,
+   "acc": 100.0,
+   "acc_mov_lab": 100.0,
+   "acc_mov_unl": 100.0,
+   "acc_mov_single": NaN,
+   "eq_mov": 0.0,
+   "acc_inv_lab": 100.0,
+   "acc_inv_unl": 100.0,
+   "acc_inv_single": 100.0,
+   "eq_inv": 0.0
+  }
+ },
+ "template": {
+  "C-split_QA_relatum_total.json": {
+   "n": 1028,
+   "acc": 100.0,
+   "acc_mov_lab": 100.0,
+   "acc_mov_unl": 100.0,
+   "acc_mov_single": NaN,
+   "eq_mov": 0.0,
+   "acc_inv_lab": NaN,
+   "acc_inv_unl": NaN,
+   "acc_inv_single": NaN,
+   "eq_inv": 0.0
+  },
+  "C-split_QA_camera_total.json": {
+   "n": 1028,
+   "acc": 80.0,
+   "acc_mov_lab": NaN,
+   "acc_mov_unl": NaN,
+   "acc_mov_single": NaN,
+   "eq_mov": 0.0,
+   "acc_inv_lab": 68.1,
+   "acc_inv_unl": 83.9,
+   "acc_inv_single": NaN,
+   "eq_inv": 33.5
+  }
+ },
+ "both": {
+  "C-split_QA_relatum_total.json": {
+   "n": 468,
+   "acc": 100.0,
+   "acc_mov_lab": 100.0,
+   "acc_mov_unl": 100.0,
+   "acc_mov_single": NaN,
+   "eq_mov": 0.0,
+   "acc_inv_lab": NaN,
+   "acc_inv_unl": NaN,
+   "acc_inv_single": NaN,
+   "eq_inv": 0.0
+  },
+  "C-split_QA_camera_total.json": {
+   "n": 468,
+   "acc": 84.2,
+   "acc_mov_lab": NaN,
+   "acc_mov_unl": NaN,
+   "acc_mov_single": NaN,
+   "eq_mov": 0.0,
+   "acc_inv_lab": 70.1,
+   "acc_inv_unl": 88.9,
+   "acc_inv_single": NaN,
+   "eq_inv": 27.5
+  }
+ },
+ "A": {
+  "A-split_QA_relatum_total.json": {
+   "n": 3680,
+   "acc": 99.1,
+   "R%": 60.7,
+   "I%": 39.3
+  },
+  "A-split_QA_camera_total.json": {
+   "n": 4288,
+   "acc": 98.9,
+   "R%": 0.0,
+   "I%": 100.0
+  }
+ },
+ "eval_seconds": 588
+}
