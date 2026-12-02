@@ -4664,3 +4664,9 @@ side-effect of over-weighting the term. P15 (no cost at the high end): at weight
 accuracy and the invariant classes stay >= 98 and the A-split relatum R% stays >= 60, as at weight 1 (the gold answers
 are consistent, so the term never fights the labels). Report use: one sentence in the A3 method ("any weight from 0.3
 to 10 gives the same picture" or whatever the sweep says) and one row per weight in the appendix.
+
+**Storage, 2026-12-01 late.** With A3 complete on both models the Qwen2.5-7B weights were removed from the HF cache
+(17 GB of blobs behind `models--Qwen--Qwen2.5-7B-Instruct`; OLMo's 17 GB stay for the weight sweep), and the user
+removed an unrelated project's 6.8 GB data folder. Home 88 -> 48 GB, so Qwen3-8B (16 GB) fits and the two cancelled
+section-13 jobs (`run_qa.sh qwen3`, `run_a2.sh qwen3 ctx`) are resubmitted behind job 65410. Not deleted: the venv
+(8.9 GB), the A4 feature arrays (4.5 GB, reproducible but they save GPU hours), dumps (81 MB), `forest_qa/`.
