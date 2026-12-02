@@ -2609,7 +2609,7 @@ reason to expect the up arrow to improve.
 | 100875 | `run_a3.sh olmo W front 1,10 1,2` | `a3_100875.out` (saved as `results/a3_100875_olmo_W_seeds.out`), `a3_olmo_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2:36:13 (2026-12-02 ~13:30): A3 seed check. S1 holds (unlabelled moving 100 in all four runs), S2 holds (template camera 61.5 / 86.1 / 92.5 at weight 1, 89.2 / 68.5 / 73.2 at weight 10: ranges overlap, the spread is seed noise), S3 holds (weight-10 relatum R% 95.1 / 88.6). Scored under "Seed check results" |
 | 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out` (saved as `results/c3hyb_100876_olmo.out`), `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | COMPLETED 1:34 (2026-12-02 ~13:00): Stage 2c. H1 FAILED (hyb3 ties frame: +0.14, p 0.82; readout predictions held: d_err 15.5 vs 15.2, u_err 7.5 vs 8.2), H2 holds (vnd3 between, closer to hyb3), H3 holds in substance (99.5-99.7; one pair p 0.025 at -0.11), H4 holds (hyb3 eq_dev 14.2 vs frame 14.7). Bracket vs no bracket at equal accuracy: eq_dev -0.9 (p 0.005), eq_err90 -0.013 (p 0.026) |
 | 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | COMPLETED 17 min (2026-12-02 ~13:55): Stage 2d corners rendering generated (base 2000, orbits 3643 / 3238 / 3374 / 2261, balanced bins, naive_wrong 0.35-0.40) and featurised. Z1 holds: zero-shot six-way 12.7 on the base set (chance 16.7), "Below" on every parsed item, 31% unparsed. Saved as `results/c3cfeats_101750_olmo.out` |
-| 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | RUNNING from 2026-12-02 ~13:55 (selftest + smoke passed): Stage 2d heads mlp / frame / vn3 / liefu3 / hyb3 / vnd3, C1-C4 |
+| 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | COMPLETED 41 min (2026-12-02 ~14:40): Stage 2d heads. C1 FAILED (frame 77.7, unchanged from the angle rendering), C2 FAILED (hyb3 +0.93 vs frame, p 0.14, bootstrap 2/5; acc_out -3.3), C3 holds (mlp -17.4), C4 holds for hyb3 only (eq_dev 20.7 vs 21.3, p 0.09). Bracket vs no bracket: +2.24 (p < 0.001, bootstrap 4/5), u_err 12.0 vs 18.1. Saved as `results/c3cheads_101751_olmo.out` |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -5011,3 +5011,69 @@ remaining 31% are explanations cut by the 8-token budget ("none"), up from 2.5% 
 the frame only implicit, the model more often starts to reason instead of answering. So the implied-frame task is
 unreadable to the model in text, exactly as the stated-frame task was, and the heads (job 101751, running) are again
 measured against a floor of a constant answer.
+
+### Stage 2d results, part 2: the heads on the corners rendering (2026-12-02, job 101751, `results/c3cheads_101751_olmo.out`)
+
+41 min on 8 CPUs; selftests passed; merged file 12,516 items, 1800 scenes; xscenes split 7494 train / 2496 test
+(624 out of the theta range, 903 naive_wrong, 1681 same-scene pairs). Last-token features only, 5 seeds, readout +
+span1 for the structured heads, out + span1 for the mlp.
+
+| head | acc | acc_out | f_err | u_err | d_err | eq_dev | eq_err90 | d acc vs frame (p) | bootstrap >= 0.95 |
+|---|---|---|---|---|---|---|---|---|---|
+| mlp | 60.32 +- 2.84 | 56.92 | - | - | - | 30.84 | 0.406 | -17.38 (<0.001) | 0/5 |
+| frame | 77.70 +- 0.90 | 77.76 | 14.7 | 17.6 | 13.5 | 21.30 | 0.274 | | |
+| vn3 | 74.30 +- 0.47 | 68.43 | 16.9 | 18.1 | 15.4 | 24.26 | 0.348 | -3.40 (<0.001) | 0/5 |
+| liefu3 | 77.00 +- 1.33 | 73.81 | 16.5 | 11.9 | 14.7 | 21.76 | 0.314 | -0.70 (0.19) | 0/5 |
+| vnd3 | 76.39 +- 0.50 | 70.64 | 16.6 | 18.1 | 13.5 | 23.46 | 0.321 | -1.31 (0.036) | 0/5 |
+| hyb3 | 78.63 +- 0.77 | 74.42 | 16.2 | 12.0 | 13.4 | 20.70 | 0.286 | +0.93 (0.14) | 2/5 |
+
+For comparison, the angle rendering (job 100876, same heads, same seeds): frame 77.86 (f 9.5, u 8.2, d 15.2), hyb3
+78.00, vnd3 77.23, vn3 75.47, mlp 70.35 (job 66250765).
+
+C1 FAILED. frame is 77.70 on the corners rendering against 77.86 on the angle rendering: making the frame implicit
+cost the exact head nothing at the answer. It did change what the head reads: the frame arrows are harder (f_err
+9.5 -> 14.7, u_err 8.2 -> 17.6) and the locatum is easier (d_err 15.2 -> 13.5; the locatum numbers now sit at the end
+of a longer context), and the two effects cancel in the six-way bin. By the pre-registered criterion the rendering
+"did not do its job" for the exact head: a free lift on the last-token state learns the linear combination of three
+stated arrows as well as it reads a stated angle.
+
+C2 FAILED. hyb3 is the best head, +0.93 over frame, p 0.14, bootstrap win >= 0.95 on 2 of 5 seeds (higher than frame
+on 3 seeds, lower on 2), and it is worse out of the training range (74.4 vs 77.8, p 0.016): every VN head extrapolates
+worse than frame here (vn3 -9.3, vnd3 -7.1, liefu3 -3.9 on acc_out). The readout clause split: hyb3's up arrow is 5.6
+deg better than frame's (12.0 vs 17.6), its front arrow 1.5 deg worse (16.2 vs 14.7), its locatum tied (13.4 vs 13.5).
+So the equivariant layers read the implicit frame better on one arrow and the answer does not move enough.
+
+C3 holds, strongly. The unstructured MLP is 17.4 points below frame and 18.3 below hyb3 (p < 0.001, bootstrap 1.000
+on every seed), against 7.5 on the angle rendering; its eq_dev is 30.8 against 21.3. When the frame is implicit, the
+cost of having no geometric structure more than doubles. This is the clean positive result of the stage: the
+decomposition (read arrows, compose exactly) is worth 17 points over a free head on this input, whichever way the
+arrows are read.
+
+C4 holds for hyb3 only. hyb3's eq_dev is 20.70 against frame's 21.30 (-0.60, p 0.09, lower on 5 of 5 seeds but not
+significant at the seed level); vn3, vnd3 and liefu3 are all less equivariant than frame (+3.0 / +2.2 / +0.5, all
+p <= 0.008). The predicted reversal did not happen for the VN heads in general, only for the one with both the single
+lift locatum and the bracket.
+
+The bracket, now at the answer level. hyb3 vs vnd3, the same head with and without the cross-bank bracket: +2.24 +-
+0.46 points (p < 0.001, item-bootstrap win >= 0.95 on 4 of 5 seeds, 0.948 on the fifth), acc_out +3.78 (p 0.008),
+eq_dev -2.76 deg (p < 0.001), and the mechanism is where Stage 2b said it would be: u_err 12.0 vs 18.1 on every seed.
+On the angle rendering the same comparison was +0.77 (p 0.20): the up arrow was already readable (8.2 deg) and the
+bracket had little to add. On the corners rendering the up arrow has to be assembled from two stated corners
+(u ~ -(c2 + c3)), and the bracket, which computes F x U and feeds it back, is the layer that does the assembling.
+This is the first place in the project where the Lie bracket changes the six-way answer, and it is a within-family
+result (bracket vs no bracket), not a win over the exact head.
+
+What Stage 2d settles for the user's question ("where would VN or Lie layers win?"). (1) Against the exact
+composition: nowhere on FoREST-C, not even when the frame must be inferred from parts; the free lift absorbs the
+inference (C1) and the best VN head is a non-significant +0.9 that loses out of range (C2). (2) Against no structure:
+the structured heads' margin grows from 7.5 to 17.4 points when the frame is implicit (C3), so the equivariant
+decomposition is what matters, and it matters more the less the input hands over. (3) Within the equivariant family:
+the Lie bracket is worth +2.2 points and 2.8 deg of eq_dev exactly when the frame arrows must be composed from stated
+non-axis directions, and nothing when they are stated directly. Report use: Stage 2d is one paragraph and the table
+above in the A4 Stage 2 section, under "where equivariant layers pay and where they do not"; the generator option
+`--render corners` ships with the code. All pre-registered predictions of the stage are scored: Z1 holds, C1 fails,
+C2 fails, C3 holds, C4 holds for hyb3 only.
+
+This closes the last cluster experiment of the project (2026-12-02, 14:45). Open: the Gemini thinking file (laptop,
+resumes after the 01:00 quota reset, G2 / G3), the scp of the A3 sweep and Qwen3 prediction files, then report,
+slides, repository.
