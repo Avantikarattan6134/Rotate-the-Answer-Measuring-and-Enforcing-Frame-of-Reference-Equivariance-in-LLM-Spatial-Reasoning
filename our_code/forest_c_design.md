@@ -2606,7 +2606,7 @@ reason to expect the up arrow to improve.
 | 65410 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_65410.out`, `a3_olmo_labfront_w{0.1,0.3,3,10}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2026-12-02 (2:37:15); consistency-weight sweep: P13 FAILED (weight 3 at 92-97), P14 FAILED (refutation clause fires at 0.3 and 10), P15 holds; scored under "Weight sweep results" after section 12's pre-registration; condensed log `results/a3_65410_olmo_W_labfront.out` |
 | 66158 | `run_qa.sh qwen3` | `qa_66158.out` (saved as `results/qa_66158_qwen3.out`), `qwen3_qa_*.jsonl`, probes | COMPLETED 22 min incl. the 16 GB download (2026-12-02): Qwen3-8B one-word zero-shot, thinking disabled. Q1 FAILED: moving classes 25.9-30.9 as predicted but invariant classes 50.8-82.8 (not >= 88) and identity best at 6 of 16 moving cells (rot180 at 7); C-split 44.3 / 40.9, below the copy baseline 62.5 / 65.5. Probes: answer 85.3 / 87.5, relation 100, orientation 99.9; probe eq_err 24.6 / 22.4 vs text 59.5 / 69.4 |
 | 66159 | `run_a2.sh qwen3 ctx` | `a2_66159.out` (saved as `results/a2_66159_qwen3_extctx.out`), `qwen3_extctx_*.jsonl` | COMPLETED 51 min (2026-12-02): Qwen3-8B context-only extract+rotate. Q2 HOLDS: 100.0 on every class of all four files (Qwen2.5: 87.5-98.7 on the moving classes), extraction 100 per field (context_perspective 98.7-100), 0 end-to-end errors |
-| 100875 | `run_a3.sh olmo W front 1,10 1,2` | `a3_100875.out`, `a3_olmo_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | SUBMITTED 2026-12-02 evening (PD): A3 seed check, weights 1 and 10 at seeds 1 and 2, S1-S3 ("Proposed seed check" after the weight-sweep results) |
+| 100875 | `run_a3.sh olmo W front 1,10 1,2` | `a3_100875.out` (saved as `results/a3_100875_olmo_W_seeds.out`), `a3_olmo_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2:36:13 (2026-12-03 ~01:20): A3 seed check. S1 holds (unlabelled moving 100 in all four runs), S2 holds (template camera 61.5 / 86.1 / 92.5 at weight 1, 89.2 / 68.5 / 73.2 at weight 10: ranges overlap, the spread is seed noise), S3 holds (weight-10 relatum R% 95.1 / 88.6). Scored under "Seed check results" |
 | 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out` (saved as `results/c3hyb_100876_olmo.out`), `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | COMPLETED 1:34 (2026-12-03 00:20): Stage 2c. H1 FAILED (hyb3 ties frame: +0.14, p 0.82; readout predictions held: d_err 15.5 vs 15.2, u_err 7.5 vs 8.2), H2 holds (vnd3 between, closer to hyb3), H3 holds in substance (99.5-99.7; one pair p 0.025 at -0.11), H4 holds (hyb3 eq_dev 14.2 vs frame 14.7). Bracket vs no bracket at equal accuracy: eq_dev -0.9 (p 0.005), eq_err90 -0.013 (p 0.026) |
 | 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | SUBMITTED 2026-12-02 night (PD AssocMaxJobsLimit, behind 100875 on the GPU slot): Stage 2d corners rendering, generation + zero-shot + last-token features, Z1 |
 | 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | SUBMITTED 2026-12-02 night (PD): Stage 2d heads mlp / frame / vn3 / liefu3 / hyb3 / vnd3, C1-C4 |
@@ -4952,3 +4952,46 @@ now with the gap fully attributed. One added sentence: the cross-bank Lie bracke
 equivariant at equal accuracy (eq_dev -0.9 deg, flip rate -0.013), mirroring the Stage 1 VN result. Stage 2d (the
 corners rendering, jobs 101750 / 101751) is the remaining test of whether the VN relatum side can pull ahead when the
 frame is only implicit in the text.
+
+### Seed check results: the first-person cost is a property of the run, not of the weight (2026-12-03, job 100875, `results/a3_100875_olmo_W_seeds.out`)
+
+COMPLETED in 2:36 (29 min training + 10 min evaluation per run). Weights 1 and 10 at seeds 1 and 2, with the seed-0
+runs (jobs 4099 and 65410) giving three seeds per weight. The seed drives the LoRA initialisation and the batch order;
+the scene partition is the same in every run. Prediction files `a3_olmo_labfront_w{1,10}_s{1,2}_sup+cons.json` /
+`_preds.jsonl` are on the cluster, to be copied with the other sweep files.
+
+| weight | seed | unlabelled-orientation moving acc (6 readings) | invariant classes (C-split) | template camera (labelled / unlabelled) | both camera | A-split relatum acc / R% | sup / cons loss at step 599 |
+|---|---|---|---|---|---|---|---|
+| 1 | 0 (job 4099) | 100 x 6 | 100 | 61.5 (52.1 / 64.6) | 59.6 | 99.9 / 53.1 | - |
+| 1 | 1 | 100 x 6 | 100 | 86.1 (98.1 / 82.1) | 83.3 | 93.9 / 56.2 | 0.000 / 0.000 |
+| 1 | 2 | 100 x 6 | 100 | 92.5 (99.2 / 90.3) | 92.3 | 98.3 / 86.8 | 0.002 / 0.001 |
+| 10 | 0 (job 65410) | 96.4-100 | 100 | 89.2 (99.6 / 85.7) | 92.9 | 98.9 / 90.3 | 0.163 / 0.007 |
+| 10 | 1 | 100 x 6 | 100 | 68.5 (67.3 / 68.9) | 66.2 | 99.6 / 95.1 | 0.017 / 0.002 |
+| 10 | 2 | 100 x 6 | 100 | 73.2 (81.7 / 70.3) | 72.4 | 97.0 / 88.6 | 0.002 / 0.001 |
+
+S1 holds: the moving classes are 100 at the three unlabelled orientations in all four new runs, on every partition
+(the only sub-100 readings in the whole sweep remain weight 3 and weight 10 at seed 0, which now look like the fat
+lower tail of one run rather than a weight effect). S2 holds, and decisively: the three weight-1 values of template
+camera span 31 points (61.5-92.5) and the three weight-10 values span 21 points (68.5-89.2); the ranges overlap almost
+entirely; means 80.0 +- 16 (weight 1) and 77.0 +- 11 (weight 10). The alternative (all three seeds within 10 points of
+61.5 and 89.2 respectively) is refuted on both sides. S3 holds: weight-10 relatum R% is 95.1 and 88.6 (>= 80), so the
+high weight's preference for the relative reading on the ambiguous A-split items is systematic; at weight 1 the same
+quantity is 53.1 / 56.2 / 86.8, i.e. seed-dependent.
+
+What this changes in the A3 story. (1) The 61.5 that section 12 and the README reported for the weight-1,
+one-orientation condition was the worst of three draws; the central value is about 80, and the honest statement is
+"learning the conversion from one labelled orientation costs 7-38 points on the held-out first-person wording
+(sup alone: 96.7), the size depending on the training run and not on the weight". Over the nine single-orientation
+sup+cons runs now available (weights 0.1, 0.3, 1 x3, 3, 10 x3) template camera is 76.1, 80.0, 61.5, 86.1, 92.5, 49.0,
+89.2, 68.5, 73.2: mean 75.1, SD 13.5, no trend with the weight. (2) The "difference in kind" I noted for the weight-10
+seed-0 run (loss confined to the unlabelled orientations, labelled orientation intact) is also a run property: weight-1
+seeds 1 and 2 show the same pattern (98-99 labelled, 82-90 unlabelled), while weight-10 seed 1 collapses both
+(67 / 69) the way weight-1 seed 0 did (52 / 65). (3) The unlabelled-orientation result (0 -> 100) is the robust part:
+nine of nine runs at >= 96, seven of nine at exactly 100. (4) The Qwen2.5 replication's single weight-1 run (job
+12536, template camera collapse to the 40s-60s) should be read with the same spread in mind; it was not re-seeded.
+
+Report use. The A3 limitation paragraph now reads: every run that learns the conversion from one labelled orientation
+loses part of the first-person-wording camera items (range 49-93 over nine runs, mean 75, against 96.7 for labels
+alone), the loss is always a relatum-conversion applied where it should not be (D4 fit), and its size is not
+controlled by the consistency weight; three seeds at each of two weights put the run-to-run SD at about 13 points.
+A3 is now CLOSED for good; the remaining open items are Stage 2d (jobs 101750 / 101751) and the Gemini thinking file.
