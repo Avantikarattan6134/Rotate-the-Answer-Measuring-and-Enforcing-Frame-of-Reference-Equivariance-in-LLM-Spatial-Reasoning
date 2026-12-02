@@ -4642,3 +4642,23 @@ Revised schedule: the rescue (184 rows) and the first ~310 items of the thinking
 run stalls again until Dec 3 01:00 and finishes that morning. The chained command keeps polling every 65 s (500 polls
 = 9 h, so at most one or two items hit the limit before the reset and are written as ERROR rows; a plain resume of the
 rescue command after the thinking run picks them up).
+
+### A3 follow-up: consistency-weight sweep (pre-registered 2026-12-01, before submission; reviewer item 16)
+
+The term's weight was fixed at 1.0 in every A3 condition. Reviewer item 16 asks how it was chosen; the honest answer
+is "not at all", so one job sweeps it in the setting where the term does the most work: OLMo-2-7B, labels at the front
+orientation only (job 4099 is the weight-1.0 point: moving classes at the three unlabelled orientations 100 / 100,
+template camera 61.5, both camera 59.6). `run_a3.sh olmo W front 0.1,0.3,3,10` runs sup+cons at the four weights
+(~40 min each, 2.7 h of the 4 h budget); outputs `a3_olmo_labfront_w<weight>_sup+cons.json` and `_preds.jsonl`.
+
+Predictions. P13 (threshold, not proportional): every weight >= 0.3 gives >= 95 on the moving classes at the three
+unlabelled orientations; the training loss of the weight-1 runs reached ~0 by step 100-200, so the term's gradient is
+not the bottleneck. At 0.1 the direction is certain (far above sup's 0.4 / 0.0, i.e. >= 50) but the magnitude is not;
+below 95 would mean the weight does matter in the low range. P14 (the collapse tracks the conversion, not the weight):
+template-camera accuracy is <= 70 at every weight whose unlabelled moving accuracy is >= 95, and it is higher (>= 75)
+at any weight that leaves the unlabelled accuracy below 70. If instead a weight gives >= 95 at the unlabelled
+orientations AND >= 80 on template camera, the lexical-gate reading of section 12 is wrong and the collapse is a
+side-effect of over-weighting the term. P15 (no cost at the high end): at weight 10 the labelled-orientation moving
+accuracy and the invariant classes stay >= 98 and the A-split relatum R% stays >= 60, as at weight 1 (the gold answers
+are consistent, so the term never fights the labels). Report use: one sentence in the A3 method ("any weight from 0.3
+to 10 gives the same picture" or whatever the sweep says) and one row per weight in the appendix.
