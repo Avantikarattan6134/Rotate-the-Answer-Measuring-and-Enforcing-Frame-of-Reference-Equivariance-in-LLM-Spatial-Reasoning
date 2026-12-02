@@ -2604,8 +2604,8 @@ reason to expect the up arrow to improve.
 | 12537 | `run_a3.sh qwen A` | `results/a3_12537_qwen_A.out`, `results/a3_qwen_{base,sup,sup+cons}.json` | COMPLETED 2026-12-01, 0:59:14; Qwen2.5-7B replication of job A; P11 holds, P12 FAILS with the opposite sign: Qwen sup alone collapses the first-person camera items (section 12) |
 | 64148 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_64148.out` | FAILED after 2 s (2026-12-01): the cluster still had the old script without mode W (usage message); resubmitted after the upload |
 | 65410 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_65410.out`, `a3_olmo_labfront_w{0.1,0.3,3,10}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2026-12-02 (2:37:15); consistency-weight sweep: P13 FAILED (weight 3 at 92-97), P14 FAILED (refutation clause fires at 0.3 and 10), P15 holds; scored under "Weight sweep results" after section 12's pre-registration; condensed log `results/a3_65410_olmo_W_labfront.out` |
-| 66158 | `run_qa.sh qwen3` | `qa_66158.out`, `qwen3_qa_*.jsonl`, probes | SUBMITTED 2026-12-01 late (PD behind 65410): Qwen3-8B zero-shot + probes, section 13 Q1 |
-| 66159 | `run_a2.sh qwen3 ctx` | `a2_66159.out`, `qwen3_extctx_*.jsonl` | SUBMITTED 2026-12-01 late (PD): Qwen3-8B context-only extraction, section 13 Q2 |
+| 66158 | `run_qa.sh qwen3` | `qa_66158.out` (saved as `results/qa_66158_qwen3.out`), `qwen3_qa_*.jsonl`, probes | COMPLETED 22 min incl. the 16 GB download (2026-12-02): Qwen3-8B one-word zero-shot, thinking disabled. Q1 FAILED: moving classes 25.9-30.9 as predicted but invariant classes 50.8-82.8 (not >= 88) and identity best at 6 of 16 moving cells (rot180 at 7); C-split 44.3 / 40.9, below the copy baseline 62.5 / 65.5. Probes: answer 85.3 / 87.5, relation 100, orientation 99.9; probe eq_err 24.6 / 22.4 vs text 59.5 / 69.4 |
+| 66159 | `run_a2.sh qwen3 ctx` | `a2_66159.out` (saved as `results/a2_66159_qwen3_extctx.out`), `qwen3_extctx_*.jsonl` | COMPLETED 51 min (2026-12-02): Qwen3-8B context-only extract+rotate. Q2 HOLDS: 100.0 on every class of all four files (Qwen2.5: 87.5-98.7 on the moving classes), extraction 100 per field (context_perspective 98.7-100), 0 end-to-end errors |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4783,3 +4783,49 @@ refusals; with room to finish, those chains are right about 45% of the time on t
 picture is unchanged: Gemini 3.5 Flash Lite without thinking is a partial copier (moving classes 37-46 against 75-94
 invariant) and well below Qwen2.5's context-only extract+rotate pipeline on the same subset (G3 is scored when the
 thinking run is in; the subset re-score of the open models is still to be run). G2 waits for the thinking file.
+
+### Section 13 scoring: Qwen3-8B (jobs 66158 and 66159, 2026-12-02)
+
+Both jobs COMPLETED on the first try after the storage clean-up (22 min including the 16 GB download, 51 min). Condensed
+logs `results/qa_66158_qwen3.out`, `results/a2_66159_qwen3_extctx.out`; prediction files `qwen3_qa_*.jsonl` and
+`qwen3_extctx_*.jsonl` still to be copied from the cluster. Both runners pass `enable_thinking=False` through the chat
+template, so this is Qwen3-8B in its no-thinking mode, the only mode run (as planned on 2026-11-30).
+
+**Q1 FAILED** (one clause of three holds). Qwen3-8B one-word zero-shot on the full C-split files:
+
+| file | ext intr | ext rel | int intr | int rel | all | copy baseline |
+|---|---|---|---|---|---|---|
+| C relatum (moving = relative classes) | 59.9 | 25.9 | 82.8 | 27.0 | 44.3 | 62.5 |
+| C camera (moving = intrinsic classes) | 26.4 | 50.8 | 30.9 | 66.0 | 40.9 | 65.5 |
+
+The moving classes are 25.9-30.9, inside the predicted 25-33, but the invariant classes are 50.8-82.8 instead of
+>= 88, and identity is the best D4 element at 6 of the 16 moving cells, not >= 12: rot180 (the opposite word) is best
+at 7 (all four "facing away" cells plus two "facing left" cells and the relatum external-relative "front" and "right"
+cells), swap L/R at 3. The agreement of the best element is 40-65 almost everywhere, so no single rule fits well.
+Qwen3-8B without thinking is therefore not a copier like OLMo-2 and Qwen2.5 zero-shot (identity at 15-16 of 16 cells,
+invariant eq_err 0-18); it answers below the copy baseline on both files and its invariant classes are not invariant
+(eq_err 42 / 24 on the relatum file, 57 / 48 on the camera file). The pattern is the one the prompting ladder found for
+Qwen2.5 with four examples (job 66387547: 47.3 / 60.1, rot180 at the facing-away orientation of 7 cells, invariant
+classes falling to 62-82): a model that stops copying does not start rotating; it moves to an orientation-insensitive
+mirror and loses the invariant classes on the way. A-split: 43.3 / 60.1 with no clean reading bias (R% 37-68 relatum,
+65-73 camera), against 93-95 for the copiers.
+
+Probes (5 seeds, test scenes, zero variance across seeds): relation 100, orientation 99.9, answer 85.3 (relatum) /
+87.5 (camera); Qwen2.5 zero-shot had 88.7 / 93.1, OLMo 55-72 on the moving classes. On the relatum file the answer
+probe's D4 fit recovers the gold conversion at three of the four orientations of the external-relative class (swap F/B
+79.2 at back, F<->L,B<->R 79.2 at left, F<->R,B<->L 72.5 at right; identity 79.2 at front where the gold is swap L/R
+60.7), and probe eq_err is 24.6 / 22.4 against 59.5 / 69.4 for the text. The A1 reading holds for a third model: the
+orientation and the relation are linearly decodable and partly combined in the residual stream, and the one-word
+output does not use them.
+
+**Q2 HOLDS**, above the predicted range. Context-only extract+rotate: 100.0 on every class of all four files (Qwen2.5:
+87.5-98.7 on the moving classes, OLMo 79-83), extraction 100 per field (context_perspective 98.7-100; the 1.3% of
+"observer"-style misreads on the camera file are corrected by the rotator's same-frame rule), 0 end-to-end errors,
+mean 27 generated tokens. On the A-split the extractor reads the context perspective as camera for 92-93% of the
+items and the rotator's output is accepted under either reading (100.0, R% 98-100). For the report (RQ2): the third
+model gives the cleanest version of the A2 result. Reading the scene is solved (five fields at 100); producing the
+rotated answer end to end is not (26-31 on the moving classes); the gap is the rotation, and for this model the
+one-word protocol also destroys the invariant classes the extractor keeps at 100.
+
+Remaining section-13 items: G2 and G3 when the Gemini thinking file completes (Dec 4 morning); the subset re-score of
+the open models for G3 can be run now from the jsonl files in `results/` (`forest_orbits.py --subset --preds`).
