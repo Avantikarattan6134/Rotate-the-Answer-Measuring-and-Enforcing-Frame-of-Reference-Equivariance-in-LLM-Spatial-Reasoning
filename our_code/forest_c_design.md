@@ -4829,3 +4829,32 @@ one-word protocol also destroys the invariant classes the extractor keeps at 100
 
 Remaining section-13 items: G2 and G3 when the Gemini thinking file completes (Dec 4 morning); the subset re-score of
 the open models for G3 can be run now from the jsonl files in `results/` (`forest_orbits.py --subset --preds`).
+
+### Stage 2c (pre-registered 2026-12-02, before submission): learned equivariant readouts on top of the exact composition
+
+Why. Every Stage 2 head already composes exactly (R^T d after Gram-Schmidt); frame and the VN heads differ only in how
+the three arrows are read from the features. Stage 2b located the VN heads' loss to frame on noisy features in one
+place, the locatum readout (d_err 17.2-17.7 deg against frame's 15.3, K = 8 lifts with trust pooling against a single
+lift), while liefu3's relatum readout is better than frame's on the up arrow (u_err 7.46 vs 8.38, every seed) and equal
+on the front arrow (9.58 vs 9.58). So the "future work" item of Stage 2b is a concrete head: `hyb3` = liefu3's relatum
+side (K lifts, VN mixing, cross-bank bracket, trust pooling) with frame's single-lift locatum readout. `vnd3` = vn3's
+relatum side with the same locatum readout, to isolate the bracket's share. Both are in `train_head3.py` (the older
+heads' construction is unchanged, so their seeds still reproduce); `run_c3_hyb.sh olmo` trains frame, vn3, liefu3,
+hyb3, vnd3 on the same node (5 seeds, 2000 steps, readout + span1, last token then number tokens, ~2 h on 8 CPUs) and
+runs `paired_compare.py` against frame, liefu3 and vnd3. This is the user's "can VN layers win anywhere" question in
+the only form the FoREST-C setting allows: not against the exact composition, which is the correct function, but as
+learned equivariant denoisers of the readouts that feed it.
+
+Predictions. H1 (the result the rule is written for): on last-token features hyb3 beats frame by +0.5 to +1.5 points,
+p < 0.05, item-bootstrap win >= 0.95 on at least 3 of 5 seeds, with d_err within 0.5 deg of frame's 15.3 and u_err at
+liefu3's level (<= 7.8). If instead hyb3 <= frame, the relatum-side improvement does not reach the six-way answer and
+the Stage 2 headline ("decomposition is the result, the neuron type does not matter") stands with one more ablation
+behind it. H2: vnd3 lands between vn3 and hyb3, closer to hyb3 (most of the gain is the locatum readout, the bracket
+adds the up-arrow part, <= 0.5 points). H3: number tokens stay at the ceiling, everything 99.4-99.8, no difference
+measurable (p > 0.05 for every pair). H4 (equivariance): hyb3's eq_dev is within 0.5 deg of frame's 14.7, i.e. the
+VN heads' extra 2.3-3.0 deg of eq_dev in Stage 2 was also a locatum-readout effect. Report use: one paragraph in the
+Stage 2 ablations either way; if H1 holds, the A4 story gains the sentence "VN layers help as readout denoisers in
+front of an exact composition, by about a point on noisy features".
+
+A3 seed check (same day, pre-registered S1-S3 above under "Proposed seed check"): `sbatch run_a3.sh olmo W front 1,10 1,2`,
+now approved by the user; both jobs are submitted together (the CPU job and the GPU job are on different partitions).

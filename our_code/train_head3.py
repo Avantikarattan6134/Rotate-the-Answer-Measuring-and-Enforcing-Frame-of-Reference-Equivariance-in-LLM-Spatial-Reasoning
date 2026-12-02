@@ -27,6 +27,11 @@ Heads (all output a unit 3-vector; bins by dominant component):
           after the lifts: the readout consistency loss acts on the un-bracketed banks, because under the pair action
           the relatum and locatum banks turn by different rotations and only the joint rotation is a symmetry here.
   lieonly3 the bracket as the only nonlinearity of the relatum mixers (VNLinear + active LieBracket, no VNReLU).
+  Stage 2c hybrids (2026-12-02; the VN heads lose to frame only in the locatum readout, d_err 17.5 vs 15.3 deg, while
+  liefu3's relatum readout is better than frame's on the up arrow, u_err 7.5 vs 8.4):
+  hyb3    liefu3's relatum side (K lifts, VN mixing, cross-bank bracket, trust pooling) + frame's locatum readout
+          (a single lift, no pooling). Exact composition as always.
+  vnd3    vn3's relatum side (no bracket) + frame's locatum readout: isolates the bracket's share of any hyb3 gain.
 Losses: cosine loss on the answer; cosine supervision of the readouts (frame-type heads: front, up, d; naive: the
 four angle arrows); optional consistency over same-scene pairs (features only): eq 'out' on the answer
 (target Q u_a, Q = R_b^T H R_a) for any head, eq 'readout' on the lifted arrows (front/up banks turn by g = R_b R_a^T,
@@ -40,8 +45,10 @@ from vn_head import VNLinear, VNReLU
 import c3_data as D
 from c3_data import load, frames, locatum_dirs, answers, angles, bins_of, bin_index, angle_between, make_pairs, head_equivariance, apply_split, in_range
 
-READOUT_HEADS = ("frame", "vn3", "lie3", "vnall3", "trust3", "lie3a", "liefu3", "lied3", "lieonly3")
-MIXED_REL = ("vn3", "lie3", "vnall3", "lie3a", "liefu3", "lied3", "lieonly3")           # heads with VN mixing on the relatum banks
+READOUT_HEADS = ("frame", "vn3", "lie3", "vnall3", "trust3", "lie3a", "liefu3", "lied3", "lieonly3", "hyb3", "vnd3")
+MIXED_REL = ("vn3", "lie3", "vnall3", "lie3a", "liefu3", "lied3", "lieonly3", "hyb3", "vnd3")   # heads with VN mixing on the relatum banks
+SINGLE_LOC = ("frame", "hyb3", "vnd3")                                                  # locatum read by one lift, no pooling
+CROSS_FU = ("liefu3", "hyb3")                                                           # front/up cross-bank bracket
 LIE_KINDS = {"lie3": dict(lie=True), "lie3a": dict(lie=True, active=True), "lieonly3": dict(lie=True, active=True, relu=False)}
 unit = lambda v: F.normalize(v, dim=-1, eps=1e-8)
 
@@ -135,16 +142,19 @@ class FrameHead(nn.Module):
         super().__init__(); self.kind, self.split = kind, split
         d_rel, d_loc = (d_model // 2, d_model // 2) if split else (d_model, d_model)
         K = 1 if kind == "frame" else K
-        self.lift_f, self.lift_u, self.lift_d = Lift3(d_rel, K, width), Lift3(d_rel, K, width), Lift3(d_loc, K, width)
+        K_d = 1 if kind in SINGLE_LOC else K                   # hyb3 / vnd3: frame's single-lift locatum readout
+        self.lift_f, self.lift_u, self.lift_d = Lift3(d_rel, K, width), Lift3(d_rel, K, width), Lift3(d_loc, K_d, width)
         mix_rel, mix_loc = kind in MIXED_REL, kind == "vnall3"
         mk = LIE_KINDS.get(kind, {})
         self.mix_f = mixer(K, **mk) if mix_rel else None
         self.mix_u = mixer(K, **mk) if mix_rel else None
         self.mix_d = mixer(K) if mix_loc else None
         self.use_trust = kind != "frame"
+        self.trust_f = self.trust_u = self.trust_d = None
         if self.use_trust:
-            self.trust_f, self.trust_u, self.trust_d = trust_net(K), trust_net(K), trust_net(K)
-        self.cross_fu = nn.ModuleList([CrossBracket(K, K), CrossBracket(K, K)]) if kind == "liefu3" else None
+            self.trust_f, self.trust_u = trust_net(K), trust_net(K)
+            self.trust_d = trust_net(K) if K_d > 1 else None   # a single arrow is its own pool
+        self.cross_fu = nn.ModuleList([CrossBracket(K, K), CrossBracket(K, K)]) if kind in CROSS_FU else None
         self.cross_d = CrossBracket(K, 2 * K) if kind == "lied3" else None
     def lifts(self, h):                                    # three (B, K, 3) banks, mixed where the head mixes
         hr, hl = part(h, "rel", self.split), part(h, "loc", self.split)
@@ -157,8 +167,7 @@ class FrameHead(nn.Module):
     def from_banks(self, Fb, Ub, Db):                      # banks -> pooled front, up, locatum direction (B, 3) each
         if self.cross_d is not None:                       # lied3: the locatum bank sees the relatum banks (joint rotation only)
             Db = self.cross_d(Db, torch.cat([Fb, Ub], 1))
-        t = (self.trust_f, self.trust_u, self.trust_d) if self.use_trust else (None, None, None)
-        return self.pool(Fb, t[0]), self.pool(Ub, t[1]), self.pool(Db, t[2])
+        return self.pool(Fb, self.trust_f), self.pool(Ub, self.trust_u), self.pool(Db, self.trust_d)
     @staticmethod
     def pool(A, trust):
         if trust is None: return unit(A.mean(1))
@@ -269,7 +278,7 @@ def selftest():
     inv = (compose(Rg, torch.einsum("mij,mj->mi", g, d)) - compose(R, d)).abs().max().item()
     print(f"  joint-rotation invariance of the answer {inv:.2e}"); assert inv < 1e-4
     # every head is exactly invariant to a joint rotation from the lifts onward (cross brackets, pooling, frame, composition)
-    for kind in ("vn3", "lie3", "lie3a", "liefu3", "lied3", "lieonly3"):
+    for kind in ("vn3", "lie3", "lie3a", "liefu3", "lied3", "lieonly3", "hyb3", "vnd3"):
         m = FrameHead(kind, 64, split=False, K=8); m.eval()
         with torch.no_grad():
             for p in m.parameters(): p.normal_(std=0.3)
