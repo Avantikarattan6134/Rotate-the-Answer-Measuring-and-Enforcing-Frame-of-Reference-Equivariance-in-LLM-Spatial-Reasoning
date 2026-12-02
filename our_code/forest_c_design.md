@@ -2607,7 +2607,7 @@ reason to expect the up arrow to improve.
 | 66158 | `run_qa.sh qwen3` | `qa_66158.out` (saved as `results/qa_66158_qwen3.out`), `qwen3_qa_*.jsonl`, probes | COMPLETED 22 min incl. the 16 GB download (2026-12-02): Qwen3-8B one-word zero-shot, thinking disabled. Q1 FAILED: moving classes 25.9-30.9 as predicted but invariant classes 50.8-82.8 (not >= 88) and identity best at 6 of 16 moving cells (rot180 at 7); C-split 44.3 / 40.9, below the copy baseline 62.5 / 65.5. Probes: answer 85.3 / 87.5, relation 100, orientation 99.9; probe eq_err 24.6 / 22.4 vs text 59.5 / 69.4 |
 | 66159 | `run_a2.sh qwen3 ctx` | `a2_66159.out` (saved as `results/a2_66159_qwen3_extctx.out`), `qwen3_extctx_*.jsonl` | COMPLETED 51 min (2026-12-02): Qwen3-8B context-only extract+rotate. Q2 HOLDS: 100.0 on every class of all four files (Qwen2.5: 87.5-98.7 on the moving classes), extraction 100 per field (context_perspective 98.7-100), 0 end-to-end errors |
 | 100875 | `run_a3.sh olmo W front 1,10 1,2` | `a3_100875.out`, `a3_olmo_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | SUBMITTED 2026-12-02 evening (PD): A3 seed check, weights 1 and 10 at seeds 1 and 2, S1-S3 ("Proposed seed check" after the weight-sweep results) |
-| 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out`, `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | SUBMITTED 2026-12-02 evening (PD, standard partition): Stage 2c hybrid heads hyb3 / vnd3 vs frame / vn3 / liefu3, H1-H4 |
+| 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out` (saved as `results/c3hyb_100876_olmo.out`), `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | COMPLETED 1:34 (2026-12-03 00:20): Stage 2c. H1 FAILED (hyb3 ties frame: +0.14, p 0.82; readout predictions held: d_err 15.5 vs 15.2, u_err 7.5 vs 8.2), H2 holds (vnd3 between, closer to hyb3), H3 holds in substance (99.5-99.7; one pair p 0.025 at -0.11), H4 holds (hyb3 eq_dev 14.2 vs frame 14.7). Bracket vs no bracket at equal accuracy: eq_dev -0.9 (p 0.005), eq_err90 -0.013 (p 0.026) |
 | 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | SUBMITTED 2026-12-02 night (PD AssocMaxJobsLimit, behind 100875 on the GPU slot): Stage 2d corners rendering, generation + zero-shot + last-token features, Z1 |
 | 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | SUBMITTED 2026-12-02 night (PD): Stage 2d heads mlp / frame / vn3 / liefu3 / hyb3 / vnd3, C1-C4 |
 
@@ -4900,3 +4900,55 @@ equivariant layers do and do not pay; the generator option ships either way.
 Upload: `forest_c3_generator.py`, `run_c3c_feats.sh`, `run_c3c_heads.sh` (`train_head3.py` is already there from
 Stage 2c). The feats job queues behind the A3 seed check on the single GPU slot; the heads job is chained with
 `--dependency=afterok`.
+
+### Stage 2c results: the hybrid ties frame; the whole vn3 gap was the locatum readout (2026-12-03, job 100876, `results/c3hyb_100876_olmo.out`)
+
+Job: 1 h 34 min on 8 CPUs; selftest passed for every head including hyb3 and vnd3 (invariance from the lifts < 1e-6).
+frame / vn3 / liefu3 reproduce job 66259349's means within the node-level tolerance noted in Stage 2b (frame 77.86,
+vn3 75.47, liefu3 77.16 vs 78.09 / 75.18 / 76.50). All comparisons below are within this job.
+
+Last token (noisy), xscenes test, 5 seeds:
+
+| head | acc | acc_out | f_err | u_err | d_err | eq_dev | eq_err90 | d acc vs frame (p) | bootstrap >= 0.95 |
+|---|---|---|---|---|---|---|---|---|---|
+| frame | 77.86 +- 0.72 | 73.47 | 9.5 | 8.2 | 15.2 | 14.70 | 0.181 | | |
+| vn3 | 75.47 +- 0.92 | 69.12 | 10.0 | 8.2 | 17.9 | 17.24 | 0.229 | -2.39 (0.012) | 0/5 |
+| liefu3 | 77.16 +- 1.37 | 71.95 | 9.3 | 7.4 | 17.0 | 15.78 | 0.209 | -0.70 (0.39) | 0/5 |
+| vnd3 (vn3 relatum + single-lift locatum) | 77.23 +- 1.19 | 72.76 | 10.1 | 8.5 | 15.4 | 15.16 | 0.199 | -0.63 (0.46) | 1/5 |
+| hyb3 (liefu3 relatum + single-lift locatum) | 78.00 +- 0.72 | 74.29 | 9.6 | 7.5 | 15.5 | 14.24 | 0.186 | +0.14 (0.82) | 1/5 |
+
+Number tokens (clean): frame 99.71, vn3 99.53, liefu3 99.59, hyb3 99.48, vnd3 99.64; eq_dev 2.46-2.60 for all; the
+only pair at p < 0.05 is liefu3 vs frame, -0.11 with item-bootstrap win rates 0.10-0.38, i.e. a ceiling effect, not a
+difference anyone can use.
+
+H1 FAILED. hyb3 ties frame: +0.14 +- 1.22, p 0.82, one bootstrap win in five; acc_out +0.81, p 0.35. The two readout
+predictions attached to H1 both held: d_err 15.5 vs frame's 15.2 (within 0.5) and u_err 7.5 (<= 7.8, against frame's
+8.2, lower on every seed). So the mechanism was read correctly and the accuracy conclusion was wrong: a 0.8-deg better
+up arrow is worth nothing at the six-way answer once the locatum readout is matched. H2 holds: vnd3 (77.23) sits
+between vn3 (75.47) and hyb3 (78.00) and closer to hyb3; the bracket's share, hyb3 - vnd3, is +0.77 (p 0.20), a little
+above the predicted <= 0.5 and not significant. H3 holds in substance (everything 99.5-99.7 on clean features), with
+the one p < 0.05 pair noted above. H4 holds: hyb3's eq_dev is 14.24 against frame's 14.70 (-0.46, p 0.22), so the
+2.5 deg of extra eq_dev that vn3 carried in Stage 2 was the locatum readout too.
+
+What the stage settles. The entire vn3-frame gap on noisy features (-2.39 points, +2.5 deg eq_dev, +0.048 flip rate)
+is the K-lift trust-pooled locatum readout; replace it with frame's single lift and the VN relatum side is exactly as
+good as frame's (vnd3 -0.63 p 0.46; hyb3 +0.14 p 0.82). The equivariant machinery on the relatum side neither helps
+nor hurts the answer. The one measurable effect of the Lie bracket survives and sharpens: at equal accuracy, hyb3 is
+more equivariant than the same head without the bracket (eq_dev -0.92 +- 0.37, p 0.005; eq_err90 -0.013 +- 0.008,
+p 0.026; seed-level tests, 5 seeds) and than liefu3 (eq_dev -1.54, p 0.004). This is the Stage 2 analogue of the
+Stage 1 vnhyb-vs-decomp result (same accuracy, lower eq_dev and flip rate), with the bracket in the role of the trust
+gate: the structured layer buys consistency across the orbit, not accuracy. It is a weaker claim than Stage 1's (5
+seeds, seed-level p values, no item bootstrap for the equivariance columns) and is reported as such.
+
+Why the locatum bank lost. The trust-pooled K-lift readout has to learn which of eight lifted arrows to believe from a
+Gram matrix, with no equivariant mixing to help it (the locatum bank is unmixed in vn3 by design, because the pair
+action turns it by H, not g); a single lift trained with the cosine readout loss is the simpler estimator and wins by
+2.5 deg. The relatum banks do get mixing and the bracket, and there the K-lift readout matches or beats a single lift
+(u_err 7.5 vs 8.2). So the lesson is narrower than "VN hurts": K-lift pooling without mixing hurts, mixing with the
+bracket gives a better arrow, and neither changes the six-way answer on this task.
+
+Report use. Stage 2 headline unchanged ("decomposition is the result; the neuron type does not change the answer"),
+now with the gap fully attributed. One added sentence: the cross-bank Lie bracket makes the head measurably more
+equivariant at equal accuracy (eq_dev -0.9 deg, flip rate -0.013), mirroring the Stage 1 VN result. Stage 2d (the
+corners rendering, jobs 101750 / 101751) is the remaining test of whether the VN relatum side can pull ahead when the
+frame is only implicit in the text.
