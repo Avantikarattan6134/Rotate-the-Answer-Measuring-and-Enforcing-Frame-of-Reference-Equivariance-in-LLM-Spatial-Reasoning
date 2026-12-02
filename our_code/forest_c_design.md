@@ -2606,10 +2606,10 @@ reason to expect the up arrow to improve.
 | 65410 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_65410.out`, `a3_olmo_labfront_w{0.1,0.3,3,10}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2026-12-02 (2:37:15); consistency-weight sweep: P13 FAILED (weight 3 at 92-97), P14 FAILED (refutation clause fires at 0.3 and 10), P15 holds; scored under "Weight sweep results" after section 12's pre-registration; condensed log `results/a3_65410_olmo_W_labfront.out` |
 | 66158 | `run_qa.sh qwen3` | `qa_66158.out` (saved as `results/qa_66158_qwen3.out`), `qwen3_qa_*.jsonl`, probes | COMPLETED 22 min incl. the 16 GB download (2026-12-02): Qwen3-8B one-word zero-shot, thinking disabled. Q1 FAILED: moving classes 25.9-30.9 as predicted but invariant classes 50.8-82.8 (not >= 88) and identity best at 6 of 16 moving cells (rot180 at 7); C-split 44.3 / 40.9, below the copy baseline 62.5 / 65.5. Probes: answer 85.3 / 87.5, relation 100, orientation 99.9; probe eq_err 24.6 / 22.4 vs text 59.5 / 69.4 |
 | 66159 | `run_a2.sh qwen3 ctx` | `a2_66159.out` (saved as `results/a2_66159_qwen3_extctx.out`), `qwen3_extctx_*.jsonl` | COMPLETED 51 min (2026-12-02): Qwen3-8B context-only extract+rotate. Q2 HOLDS: 100.0 on every class of all four files (Qwen2.5: 87.5-98.7 on the moving classes), extraction 100 per field (context_perspective 98.7-100), 0 end-to-end errors |
-| 100875 | `run_a3.sh olmo W front 1,10 1,2` | `a3_100875.out` (saved as `results/a3_100875_olmo_W_seeds.out`), `a3_olmo_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2:36:13 (2026-12-03 ~01:20): A3 seed check. S1 holds (unlabelled moving 100 in all four runs), S2 holds (template camera 61.5 / 86.1 / 92.5 at weight 1, 89.2 / 68.5 / 73.2 at weight 10: ranges overlap, the spread is seed noise), S3 holds (weight-10 relatum R% 95.1 / 88.6). Scored under "Seed check results" |
-| 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out` (saved as `results/c3hyb_100876_olmo.out`), `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | COMPLETED 1:34 (2026-12-03 00:20): Stage 2c. H1 FAILED (hyb3 ties frame: +0.14, p 0.82; readout predictions held: d_err 15.5 vs 15.2, u_err 7.5 vs 8.2), H2 holds (vnd3 between, closer to hyb3), H3 holds in substance (99.5-99.7; one pair p 0.025 at -0.11), H4 holds (hyb3 eq_dev 14.2 vs frame 14.7). Bracket vs no bracket at equal accuracy: eq_dev -0.9 (p 0.005), eq_err90 -0.013 (p 0.026) |
-| 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | SUBMITTED 2026-12-02 night (PD AssocMaxJobsLimit, behind 100875 on the GPU slot): Stage 2d corners rendering, generation + zero-shot + last-token features, Z1 |
-| 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | SUBMITTED 2026-12-02 night (PD): Stage 2d heads mlp / frame / vn3 / liefu3 / hyb3 / vnd3, C1-C4 |
+| 100875 | `run_a3.sh olmo W front 1,10 1,2` | `a3_100875.out` (saved as `results/a3_100875_olmo_W_seeds.out`), `a3_olmo_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2:36:13 (2026-12-02 ~13:30): A3 seed check. S1 holds (unlabelled moving 100 in all four runs), S2 holds (template camera 61.5 / 86.1 / 92.5 at weight 1, 89.2 / 68.5 / 73.2 at weight 10: ranges overlap, the spread is seed noise), S3 holds (weight-10 relatum R% 95.1 / 88.6). Scored under "Seed check results" |
+| 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out` (saved as `results/c3hyb_100876_olmo.out`), `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | COMPLETED 1:34 (2026-12-02 ~13:00): Stage 2c. H1 FAILED (hyb3 ties frame: +0.14, p 0.82; readout predictions held: d_err 15.5 vs 15.2, u_err 7.5 vs 8.2), H2 holds (vnd3 between, closer to hyb3), H3 holds in substance (99.5-99.7; one pair p 0.025 at -0.11), H4 holds (hyb3 eq_dev 14.2 vs frame 14.7). Bracket vs no bracket at equal accuracy: eq_dev -0.9 (p 0.005), eq_err90 -0.013 (p 0.026) |
+| 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | COMPLETED 17 min (2026-12-02 ~13:55): Stage 2d corners rendering generated (base 2000, orbits 3643 / 3238 / 3374 / 2261, balanced bins, naive_wrong 0.35-0.40) and featurised. Z1 holds: zero-shot six-way 12.7 on the base set (chance 16.7), "Below" on every parsed item, 31% unparsed. Saved as `results/c3cfeats_101750_olmo.out` |
+| 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | RUNNING from 2026-12-02 ~13:55 (selftest + smoke passed): Stage 2d heads mlp / frame / vn3 / liefu3 / hyb3 / vnd3, C1-C4 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -4901,7 +4901,7 @@ Upload: `forest_c3_generator.py`, `run_c3c_feats.sh`, `run_c3c_heads.sh` (`train
 Stage 2c). The feats job queues behind the A3 seed check on the single GPU slot; the heads job is chained with
 `--dependency=afterok`.
 
-### Stage 2c results: the hybrid ties frame; the whole vn3 gap was the locatum readout (2026-12-03, job 100876, `results/c3hyb_100876_olmo.out`)
+### Stage 2c results: the hybrid ties frame; the whole vn3 gap was the locatum readout (2026-12-02 afternoon, job 100876, `results/c3hyb_100876_olmo.out`)
 
 Job: 1 h 34 min on 8 CPUs; selftest passed for every head including hyb3 and vnd3 (invariance from the lifts < 1e-6).
 frame / vn3 / liefu3 reproduce job 66259349's means within the node-level tolerance noted in Stage 2b (frame 77.86,
@@ -4953,7 +4953,7 @@ equivariant at equal accuracy (eq_dev -0.9 deg, flip rate -0.013), mirroring the
 corners rendering, jobs 101750 / 101751) is the remaining test of whether the VN relatum side can pull ahead when the
 frame is only implicit in the text.
 
-### Seed check results: the first-person cost is a property of the run, not of the weight (2026-12-03, job 100875, `results/a3_100875_olmo_W_seeds.out`)
+### Seed check results: the first-person cost is a property of the run, not of the weight (2026-12-02 afternoon, job 100875, `results/a3_100875_olmo_W_seeds.out`)
 
 COMPLETED in 2:36 (29 min training + 10 min evaluation per run). Weights 1 and 10 at seeds 1 and 2, with the seed-0
 runs (jobs 4099 and 65410) giving three seeds per weight. The seed drives the LoRA initialisation and the batch order;
@@ -4995,3 +4995,19 @@ loses part of the first-person-wording camera items (range 49-93 over nine runs,
 alone), the loss is always a relatum-conversion applied where it should not be (D4 fit), and its size is not
 controlled by the consistency weight; three seeds at each of two weights put the run-to-run SD at about 13 points.
 A3 is now CLOSED for good; the remaining open items are Stage 2d (jobs 101750 / 101751) and the Gemini thinking file.
+
+### Stage 2d results, part 1: generation and zero-shot on the corners rendering (2026-12-02, job 101750, `results/c3cfeats_101750_olmo.out`)
+
+17 min on one GPU. Generator selftests passed on the cluster (frame recovered from the three rounded corner directions
+to < 1.5 deg). Files: base 2000 scenes, orbits rel 3643 / pitch 3238 / loc 3374 / scene 2261 items (357 / 262 / 626 /
+139 near-boundary copies dropped), bins balanced within 10% in every file, naive_wrong 0.35-0.40, every invariant
+checked (locatum fixed in the relatum and pitch orbits, relatum fixed in the locatum orbit, answer invariant in the
+scene orbit). Contexts carry eight numbers and about 150 words. Last-token features (n, 4096) written for the four
+orbits and the base set.
+
+Z1 holds. OLMo-2-7B-Instruct zero-shot six-way on the corners base set: 12.7 (chance 16.7), and 10.8-13.5 on the four
+orbit files. The confusion matrix is again a single column: every parsed answer is "Below" (1381 of 2000), and the
+remaining 31% are explanations cut by the 8-token budget ("none"), up from 2.5% unparsed on the angle rendering: with
+the frame only implicit, the model more often starts to reason instead of answering. So the implied-frame task is
+unreadable to the model in text, exactly as the stated-frame task was, and the heads (job 101751, running) are again
+measured against a floor of a constant answer.

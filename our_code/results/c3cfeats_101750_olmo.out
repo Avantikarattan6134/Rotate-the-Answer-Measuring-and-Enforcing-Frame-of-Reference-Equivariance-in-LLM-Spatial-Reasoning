@@ -1,0 +1,108 @@
+##### C3C FEATS olmo (corners rendering) #####
+=== generate (corners) ===
+selftest ok
+corners selftest ok (frame recovered from the three stated corner directions to < 1.5 deg)
+wrote 2000 items to forest_c3c_stage2.jsonl (0 near-boundary copies dropped)
+bin_relatum: {'front': 374, 'left': 316, 'above': 306, 'below': 317, 'right': 353, 'back': 334}
+bin_camera:  {'below': 349, 'back': 373, 'above': 302, 'right': 331, 'front': 344, 'left': 301}
+needs_shift fraction: 0.66
+naive_wrong fraction: 0.37  among psi != 0: 0.383  among psi == 0: 0.0
+d_rel identity: OK
+locatum fixed within scene: True
+wrote 3643 items to forest_c3c_orbit_rel.jsonl (357 near-boundary copies dropped)
+bin_relatum: {'back': 619, 'below': 508, 'right': 645, 'front': 615, 'above': 600, 'left': 656}
+bin_camera:  {'below': 492, 'right': 647, 'back': 629, 'above': 568, 'left': 617, 'front': 690}
+needs_shift fraction: 0.657
+naive_wrong fraction: 0.349  among psi != 0: 0.363  among psi == 0: 0.0
+d_rel identity: OK
+locatum fixed within scene: True
+wrote 3238 items to forest_c3c_orbit_pitch.jsonl (262 near-boundary copies dropped)
+bin_relatum: {'left': 565, 'above': 530, 'front': 509, 'back': 537, 'below': 556, 'right': 541}
+bin_camera:  {'front': 539, 'left': 588, 'below': 554, 'right': 485, 'back': 501, 'above': 571}
+needs_shift fraction: 0.638
+naive_wrong fraction: 0.398  among psi != 0: 0.467  among psi == 0: 0.0
+d_rel identity: OK
+locatum fixed within scene: True
+wrote 3374 items to forest_c3c_orbit_loc.jsonl (626 near-boundary copies dropped)
+bin_relatum: {'below': 600, 'back': 492, 'left': 530, 'right': 540, 'above': 673, 'front': 539}
+bin_camera:  {'below': 603, 'right': 547, 'front': 528, 'left': 543, 'back': 535, 'above': 618}
+needs_shift fraction: 0.611
+naive_wrong fraction: 0.352  among psi != 0: 0.372  among psi == 0: 0.0
+d_rel identity: OK
+relatum fixed within scene: True
+wrote 2261 items to forest_c3c_orbit_scene.jsonl (139 near-boundary copies dropped)
+bin_relatum: {'right': 437, 'back': 328, 'front': 328, 'below': 396, 'left': 372, 'above': 400}
+bin_camera:  {'right': 380, 'front': 379, 'left': 379, 'back': 379, 'below': 352, 'above': 392}
+needs_shift fraction: 0.624
+naive_wrong fraction: 0.347  among psi != 0: 0.36  among psi == 0: 0.0
+d_rel identity: OK
+answer invariant within scene: True
+example context: Angles are measured counter-clockwise, seen from above, starting from the direction the camera is looking (0 degrees points straight away from the camera). Tilt and elevation are measured from the horizontal plane: positive values point upward, negative values downward. Treat the horse as a box with its own front, left and top. For three of its corners the text gives the direction from the centre of the horse to that corner, as a bearing and an elevation measured in the camera's frame. The direction the horse faces is not stated. Seen from the centre of the horse: the front-left-top corner is at 278 degrees bearing and 54 degrees elevation, the front-right-bottom corner at 160 degrees bearing and -4 degrees elevation, the back-left-bottom corner at 292 degrees bearing and -54 degrees elevation. Seen from the horse's position, the lamp lies at 50 degrees with -48 degrees of elevation.
+hidden theta/psi: 195 40  corners: {'front-left-top': [278, 54], 'front-right-bottom': [160, -4], 'back-left-bottom': [292, -54]}
+=== smoke: 32 items ===
+# Stage 2 items: six answers, four number tokens
+n=32  acc=12.5  shift=8.0  no-shift=28.6  unparsed=37.5%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      0      0      0      0      3      2
+       left      0      0      0      0      0      4      2
+       back      0      0      0      0      0      4      2
+      right      0      0      0      0      0      3      3
+      above      0      0      0      0      0      2      3
+      below      0      0      0      0      0      4      0
+=== smoke ok ===
+=== base set, relatum perspective (zero-shot six-way) ===
+# Stage 2 items: six answers, four number tokens
+n=2000  acc=12.7  shift=6.2  no-shift=25.3  unparsed=30.9%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      0      0      0      0    267    107
+       left      0      0      0      0      0    208    108
+       back      0      0      0      0      0    228    106
+      right      0      0      0      0      0    251    102
+      above      0      0      0      0      0    173    133
+      below      0      0      0      0      0    254     63
+=== orbit rel ===
+# Stage 2 items: six answers, four number tokens
+n=3643  acc=10.8  shift=6.1  no-shift=19.9  unparsed=31.6%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      0      0      0      0    409    206
+       left      0      0      0      0      0    443    213
+       back      0      0      0      0      0    426    193
+      right      0      0      0      0      0    456    189
+      above      0      0      0      0      0    362    238
+      below      0      0      0      0      0    395    113
+=== orbit pitch ===
+# Stage 2 items: six answers, four number tokens
+n=3238  acc=13.5  shift=6.7  no-shift=25.5  unparsed=31.0%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      0      0      0      0    339    170
+       left      1      0      0      0      0    366    198
+       back      0      0      0      0      0    395    142
+      right      0      0      0      0      0    363    178
+      above      0      0      0      0      0    334    196
+      below      0      0      0      0      0    437    119
+=== orbit loc ===
+# Stage 2 items: six answers, four number tokens
+n=3374  acc=13.2  shift=6.8  no-shift=23.4  unparsed=30.4%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      0      0      0      0    365    174
+       left      0      0      0      0      0    372    158
+       back      0      0      0      0      0    350    142
+      right      0      0      0      0      0    390    150
+      above      0      0      0      0      0    423    250
+      below      0      0      0      0      0    447    153
+=== orbit scene ===
+# Stage 2 items: six answers, four number tokens
+n=2261  acc=13.3  shift=7.8  no-shift=22.3  unparsed=30.7%
+gold \ pred  front   left   back  right  above  below   none
+      front      0      0      0      0      0    228    100
+       left      0      0      0      0      0    269    103
+       back      0      0      0      0      0    242     86
+      right      0      0      0      0      0    316    121
+      above      0      0      0      0      0    213    187
+      below      0      0      0      0      0    300     96
+-rw-rw-r-- 1 arattan arattan 32768128 Dec  2 13:39 olmo_c3c_base_feats.npy
+-rw-rw-r-- 1 arattan arattan 55279744 Dec  2 13:51 olmo_c3c_orbit_loc_feats.npy
+-rw-rw-r-- 1 arattan arattan 53051520 Dec  2 13:47 olmo_c3c_orbit_pitch_feats.npy
+-rw-rw-r-- 1 arattan arattan 59687040 Dec  2 13:43 olmo_c3c_orbit_rel_feats.npy
+-rw-rw-r-- 1 arattan arattan 37044352 Dec  2 13:53 olmo_c3c_orbit_scene_feats.npy
+##### DONE c3c feats olmo #####
