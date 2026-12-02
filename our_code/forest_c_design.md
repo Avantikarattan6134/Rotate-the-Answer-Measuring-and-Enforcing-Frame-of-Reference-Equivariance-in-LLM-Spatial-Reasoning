@@ -4873,7 +4873,7 @@ elevation as before (eight numbers in all). The hidden theta / psi define every 
 In body coordinates the corners are (1,1,1), (1,-1,-1), (-1,1,-1) up to scale, so the frame is a fixed LINEAR
 combination of the three stated arrows: f ~ c1 + c2, l ~ c1 + c3, u ~ -(c2 + c3). Generator selftest: the frame is
 recovered from the rounded stated corners to < 1.5 deg on 300 random poses (whole-degree rounding of six numbers);
-the 40-scene local smoke gives 289 items, balanced bins, naive_wrong 0.28, contexts of ~130 words. This is the setting
+the 40-scene local smoke gives 289 items, balanced bins, naive_wrong 0.28, contexts of ~150 words, frame recovered to 0.7 deg at worst. This is the setting
 Vector Neurons were designed for (equivariant linear combination of a set of arrows): a VN head reads K arrows and
 VNLinear expresses the combination exactly, while frame's single lift has to learn it inside a free MLP from the
 LLM's last-token state. Jobs: `run_c3c_feats.sh olmo` (GPU, ~15 min: generate base 2000 + orbits 500x8 / 500x7 /
