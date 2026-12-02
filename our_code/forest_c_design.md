@@ -2603,7 +2603,7 @@ reason to expect the up arrow to improve.
 | 12536 | `run_a3.sh qwen C front` | `results/a3_12536_qwen_C_labfront.out`, `results/a3_qwen_labfront_{sup,sup+cons}.json` | COMPLETED 2026-12-01, 0:50:21; Qwen2.5-7B replication of job C; P11 holds, P12 holds here (section 12) |
 | 12537 | `run_a3.sh qwen A` | `results/a3_12537_qwen_A.out`, `results/a3_qwen_{base,sup,sup+cons}.json` | COMPLETED 2026-12-01, 0:59:14; Qwen2.5-7B replication of job A; P11 holds, P12 FAILS with the opposite sign: Qwen sup alone collapses the first-person camera items (section 12) |
 | 64148 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_64148.out` | FAILED after 2 s (2026-12-01): the cluster still had the old script without mode W (usage message); resubmitted after the upload |
-| 65410 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_65410.out`, `a3_olmo_labfront_w{0.1,0.3,3,10}_sup+cons.json` + `_preds.jsonl` | SUBMITTED 2026-12-01 evening (PD Priority); consistency-weight sweep, P13-P15 |
+| 65410 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_65410.out`, `a3_olmo_labfront_w{0.1,0.3,3,10}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2026-12-02 (2:37:15); consistency-weight sweep: P13 FAILED (weight 3 at 92-97), P14 FAILED (refutation clause fires at 0.3 and 10), P15 holds; scored under "Weight sweep results" after section 12's pre-registration; condensed log `results/a3_65410_olmo_W_labfront.out` |
 | 66158 | `run_qa.sh qwen3` | `qa_66158.out`, `qwen3_qa_*.jsonl`, probes | SUBMITTED 2026-12-01 late (PD behind 65410): Qwen3-8B zero-shot + probes, section 13 Q1 |
 | 66159 | `run_a2.sh qwen3 ctx` | `a2_66159.out`, `qwen3_extctx_*.jsonl` | SUBMITTED 2026-12-01 late (PD): Qwen3-8B context-only extraction, section 13 Q2 |
 
@@ -4672,3 +4672,68 @@ to 10 gives the same picture" or whatever the sweep says) and one row per weight
 removed an unrelated project's 6.8 GB data folder. Home 88 -> 48 GB, so Qwen3-8B (16 GB) fits and the two cancelled
 section-13 jobs (`run_qa.sh qwen3`, `run_a2.sh qwen3 ctx`) are resubmitted behind job 65410. Not deleted: the venv
 (8.9 GB), the A4 feature arrays (4.5 GB, reproducible but they save GPU hours), dumps (81 MB), `forest_qa/`.
+
+**Weight sweep results (job 65410, scored 2026-12-02).** COMPLETED in 2:37:15 (29 min training + 10 min evaluation
+per weight). Condensed log `results/a3_65410_olmo_W_labfront.out`; summaries and predictions
+`results/a3_olmo_labfront_w<w>_sup+cons.json` / `_preds.jsonl` (to be copied from the cluster). One run per weight,
+all with seed 0, the seed of job 4099 (weight 1), so every difference below is between single runs. The seed drives
+the LoRA initialisation and the batch order only; the scene partition is fixed.
+
+| weight | unlabelled-orientation moving acc: indist rel / cam | object rel / cam | template rel | both rel | invariant classes (C-split, every partition) | template camera | both camera | A-split relatum acc / R% | A-split camera acc | sup / cons loss at step 599 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.1 | 100 / 100 | 100 / 100 | 100 | 100 | 100 | 76.1 | 76.1 | 100.0 / 75.0 | 91.7 (Car 88.7, Cow 90.7) | 0.000 / 0.004 |
+| 0.3 | 100 / 100 | 100 / 100 | 100 | 100 | 100 | 80.0 | 84.2 | 99.1 / 60.7 | 98.9 | 0.000 / 0.000 |
+| 1 (job 4099) | 100 / 100 | 100 / 100 | 100 | 100 | 100 | 61.5 | 59.6 | 99.9 / 53.1 | 100.0 | - |
+| 3 | 96.9 / 93.3 | 93.1 / 93.3 | 93.1 | 92.0 | 100 | 49.0 | 42.9 | 97.6 / 89.7 | 99.9 | 0.022 / 0.074 |
+| 10 | 98.7 / 97.0 | 99.6 / 96.4 | 100 | 99.7 | 100 | 89.2 | 92.9 | 98.9 / 90.3 | 98.1 | 0.163 / 0.007 |
+
+(labelled-orientation moving accuracy is 100 at every weight and every partition; sup alone at this label set, job
+4099: 0.0-0.4 at the unlabelled orientations, template camera 96.7, both camera 97.0.)
+
+P13 FAILED. Weights 0.3 and 10 meet the >= 95 threshold (100 and 96.4-100), weight 3 does not: 92.0-96.9 across the
+six moving-class readings, five of them below 95. Weight 0.1 gives 100 (direction predicted, magnitude at the ceiling).
+The curve is not "threshold then flat": it dips at 3 and recovers at 10. The large weights slow the supervised fit
+within the 600-step budget (single-batch sup loss 0.022 at weight 3 and 0.163 at weight 10 at the last step, against
+0.000 at <= 1) without costing labelled accuracy. Whether the 3-8 point dip at weight 3 is a weight effect or a seed
+effect cannot be told from one run.
+
+P14 FAILED, and the refutation clause fires. Template camera is 76.1 / 80.0 / 61.5 / 49.0 / 89.2 at weights 0.1 /
+0.3 / 1 / 3 / 10, with the conversion learned (unlabelled moving >= 92) at every weight. The first clause (<= 70
+wherever unlabelled moving >= 95) fails at 0.1, 0.3 and 10; the refutation clause (>= 95 unlabelled AND >= 80 template
+camera) is met at 0.3 (100 and 80.0) and clearly at 10 (96.4-100 and 89.2; both camera 92.9). The pre-registration
+offered two readings and the data fit neither: the collapse is not forced by learning the conversion (weight 10
+learns it and keeps 89 on the first-person wording), and it is not a side-effect of over-weighting the term either
+(the largest weight is the best, the mid weights the worst). What survives of section 12: every run that learns the
+conversion loses something on the first-person camera wording relative to sup alone (96.7), and the D4 fit still shows
+the relatum conversion on part of those items (eq_err 20.2 at weight 10 against 5.0 for sup). What does not survive:
+the size of the loss. It ranges from 7 to 48 points across five single runs with no monotone relation to the weight,
+so the 61.5 of section 12 and the README is one draw from a wide run-to-run distribution, and the weight-10 run
+differs in kind as well as degree: its loss is confined to the unlabelled orientations (labelled 99.6, unlabelled
+85.7), whereas at weight 1 the labelled orientation collapsed too (52.1 / 64.6). The qualified claim for the report:
+"learning the conversion from one labelled orientation leaves the first-person-wording items between 49 and 89 across
+five runs (sup alone: 96.7); the loss is real in every run but its size is not controlled by the weight".
+
+P15 holds. At weight 10 the labelled-orientation moving accuracy and the invariant classes are 100 on every C-split
+partition, the A-split is 98.9 / 98.1, and the relatum R% is 90.3. The pre-registration's premise was wrong on one
+point: it said R% >= 60 "as at weight 1", but the weight-1 value was 53.1; R% is 75.0 / 60.7 / 53.1 / 89.7 / 90.3
+across the weights, so the high weights push the ambiguous A-split relatum items towards the relative reading more
+firmly, and the criterion holds by a wide margin for reasons the pre-registration did not anticipate. Side effect at
+the low end: weight 0.1 leaks some relatum conversion into the A-split camera items (Car 88.7, Cow 90.7, R% 12-18),
+which no other weight does.
+
+Report use: the sentence planned in the pre-registration ("any weight from 0.3 to 10 gives the same picture") is
+replaced by: the unlabelled-orientation result (0 -> >= 92) holds at every weight from 0.1 to 10; the
+first-person-wording cost is present at every weight but its size (49-89) is not a monotone function of the weight.
+The appendix table is the one above. Section 12's "lexical gate" paragraph and the README's A3 paragraph are qualified
+accordingly (README updated with this entry; the report text is not yet written).
+
+Proposed seed check (NOT submitted; the user decides). The sweep's main finding (template camera 49-89 across single
+runs) is uninterpretable without the run-to-run spread. `run_a3.sh` now takes an optional 5th argument with seeds, so
+`sbatch run_a3.sh olmo W front 1,10 1,2` runs weights 1 and 10 at seeds 1 and 2 (four runs, 2.7 h; outputs
+`a3_olmo_labfront_w<w>_s<seed>_sup+cons.json` / `_preds.jsonl`), giving three seeds per weight with the seed-0 runs.
+Predictions, pre-registered now: S1: unlabelled moving >= 92 in all four runs (the conversion result is robust to the
+seed). S2 (the P14 spread is seed noise): the three template-camera values at weight 1 span >= 15 points, and the
+weight-1 and weight-10 ranges overlap. The alternative, all three seeds at weight 1 within 10 points of 61.5 and all
+three at weight 10 within 10 points of 89.2 with no overlap, would mean a large weight really does protect the
+first-person wording, and the report would say so. S3: A-split relatum R% >= 80 in both weight-10 seeds (the high
+weight's preference for the relative reading on the ambiguous items is systematic, not a seed-0 accident).
