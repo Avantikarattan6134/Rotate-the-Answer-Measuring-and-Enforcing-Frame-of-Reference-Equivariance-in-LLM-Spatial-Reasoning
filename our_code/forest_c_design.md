@@ -2604,6 +2604,8 @@ reason to expect the up arrow to improve.
 | 12537 | `run_a3.sh qwen A` | `results/a3_12537_qwen_A.out`, `results/a3_qwen_{base,sup,sup+cons}.json` | COMPLETED 2026-12-01, 0:59:14; Qwen2.5-7B replication of job A; P11 holds, P12 FAILS with the opposite sign: Qwen sup alone collapses the first-person camera items (section 12) |
 | 64148 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_64148.out` | FAILED after 2 s (2026-12-01): the cluster still had the old script without mode W (usage message); resubmitted after the upload |
 | 65410 | `run_a3.sh olmo W front 0.1,0.3,3,10` | `a3_65410.out`, `a3_olmo_labfront_w{0.1,0.3,3,10}_sup+cons.json` + `_preds.jsonl` | SUBMITTED 2026-12-01 evening (PD Priority); consistency-weight sweep, P13-P15 |
+| 66158 | `run_qa.sh qwen3` | `qa_66158.out`, `qwen3_qa_*.jsonl`, probes | SUBMITTED 2026-12-01 late (PD behind 65410): Qwen3-8B zero-shot + probes, section 13 Q1 |
+| 66159 | `run_a2.sh qwen3 ctx` | `a2_66159.out`, `qwen3_extctx_*.jsonl` | SUBMITTED 2026-12-01 late (PD): Qwen3-8B context-only extraction, section 13 Q2 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
