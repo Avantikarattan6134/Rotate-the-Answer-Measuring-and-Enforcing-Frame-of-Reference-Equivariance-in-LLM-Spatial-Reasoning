@@ -113,6 +113,34 @@ CONTEXT_TEMPLATES = [
     "There is a {R} facing {T} degrees and tilted {P} degrees, and a {L} at {B} degrees from the {R} at an elevation of {E} degrees.",
     "The {R}'s front points toward {T} degrees and is tilted {P} degrees. From the {R}, the {L} is found at {B} degrees, with an elevation of {E} degrees.",
 ]
+# Rendering 'corners' (Stage 2d, 2026-12-02): the relatum's yaw and pitch are NOT stated. Instead the text gives the
+# camera-frame direction (bearing, elevation) from the relatum's centre to three of its corners, named in its own frame.
+# Body coordinates [front, left, up] of the corners; in the camera frame each is R @ c. Three non-coplanar corners fix R:
+#   f ~ c1 + c2,  l ~ c1 + c3,  u ~ -(c2 + c3)   (linear combinations of the stated arrows, which is what an equivariant
+# linear layer expresses exactly and a free lift MLP has to learn). The hidden theta / psi still define every label and
+# every orbit rotation, so the heads, splits and equivariance metrics are reused unchanged.
+CORNERS = [("front-left-top", (1, 1, 1)), ("front-right-bottom", (1, -1, -1)), ("back-left-bottom", (-1, 1, -1))]
+CORNER_INSTRUCTION = ("Treat the {R} as a box with its own front, left and top. For three of its corners the text gives the "
+                      "direction from the centre of the {R} to that corner, as a bearing and an elevation measured in the "
+                      "camera's frame. The direction the {R} faces is not stated.")
+CORNER_TEMPLATES = [
+    "From the centre of the {R}, its front-left-top corner lies at a bearing of {A1} degrees and an elevation of {E1} degrees, "
+    "its front-right-bottom corner at a bearing of {A2} degrees and an elevation of {E2} degrees, and its back-left-bottom corner "
+    "at a bearing of {A3} degrees and an elevation of {E3} degrees. The {L} is at a bearing of {B} degrees and an elevation of "
+    "{E} degrees from the {R}.",
+    "Seen from the centre of the {R}: the front-left-top corner is at {A1} degrees bearing and {E1} degrees elevation, the "
+    "front-right-bottom corner at {A2} degrees bearing and {E2} degrees elevation, the back-left-bottom corner at {A3} degrees "
+    "bearing and {E3} degrees elevation. Seen from the {R}'s position, the {L} lies at {B} degrees with {E} degrees of elevation.",
+]
+
+def corner_angles(theta, psi):
+    """Camera-frame (bearing, elevation), rounded to whole degrees, of the three named corners of a relatum at (theta, psi)."""
+    R = rotation(theta, psi); out = {}
+    for name, c in CORNERS:
+        az, el = angles_of(R @ (np.array(c, dtype=float) / np.sqrt(3)))
+        out[name] = [int(round(az)) % 360, int(round(el))]
+    return out
+
 Q_CAMERA = "From the camera's point of view, is the {L} in front of, behind, to the left of, to the right of, above, or below the {R}?"
 Q_RELATUM = "From the {R}'s own point of view, is the {L} in front of, behind, to the left of, to the right of, above, or below the {R}?"
 
@@ -121,18 +149,26 @@ def make_scene(rng):
     return {"theta": theta, "psi": psi, "beta": beta, "phi": phi,
             "R": str(rng.choice(RELATA)), "L": str(rng.choice(LOCATA)), "t": int(rng.integers(len(CONTEXT_TEMPLATES)))}
 
-def make_item(i, scene_id, scene, alpha=0, kind="relatum"):
+def make_item(i, scene_id, scene, alpha=0, kind="relatum", render="angles"):
     """One item of the scene's orbit.
     kind='relatum': theta + alpha (locatum fixed).  kind='pitch': psi = alpha (an absolute grid value; locatum fixed).
-    kind='locatum': beta + alpha (relatum fixed).   kind='scene': theta + alpha and beta + alpha (answer invariant)."""
+    kind='locatum': beta + alpha (relatum fixed).   kind='scene': theta + alpha and beta + alpha (answer invariant).
+    render='angles': the text states theta and psi; 'corners': it states three corner directions instead (see CORNERS)."""
     R, L, t = scene["R"], scene["L"], scene["t"]
     theta = (scene["theta"] + (alpha if kind in ("relatum", "scene") else 0)) % 360
     psi = alpha if kind == "pitch" else scene["psi"]
     beta = (scene["beta"] + (alpha if kind in ("locatum", "scene") else 0)) % 360
     phi = scene["phi"]
     a = answer(theta, psi, beta, phi)
-    context = INSTRUCTION + " " + CONTEXT_TEMPLATES[t].format(R=R, L=L, T=theta, P=psi, B=beta, E=phi)
-    return {"id": i, "scene": scene_id, "alpha": alpha, "kind": kind, "relatum": R, "locatum": L,
+    extra = {}
+    if render == "corners":
+        c = corner_angles(theta, psi); (a1, e1), (a2, e2), (a3, e3) = (c[n] for n, _ in CORNERS)
+        context = (INSTRUCTION + " " + CORNER_INSTRUCTION.format(R=R) + " "
+                   + CORNER_TEMPLATES[t % len(CORNER_TEMPLATES)].format(R=R, L=L, A1=a1, E1=e1, A2=a2, E2=e2, A3=a3, E3=e3, B=beta, E=phi))
+        extra = {"render": "corners", "corners": c}
+    else:
+        context = INSTRUCTION + " " + CONTEXT_TEMPLATES[t].format(R=R, L=L, T=theta, P=psi, B=beta, E=phi)
+    return {**extra, "id": i, "scene": scene_id, "alpha": alpha, "kind": kind, "relatum": R, "locatum": L,
             "theta": theta, "psi": psi, "beta": beta, "phi": phi,
             "beta_rel": a["beta_rel"], "phi_rel": a["phi_rel"], "d_rel": a["d_rel"],
             "bin_camera": a["bin_camera"], "bin_relatum": a["bin_relatum"], "bin_naive": a["bin_naive"],
@@ -174,10 +210,23 @@ if __name__ == "__main__":
     p.add_argument("--out", default="forest_c3_stage2.jsonl")
     p.add_argument("--orbit", type=int, default=1, help="copies per scene; 1 = none")
     p.add_argument("--orbit-kind", default="relatum", choices=["relatum", "pitch", "locatum", "scene"])
+    p.add_argument("--render", default="angles", choices=["angles", "corners"],
+                   help="angles: the text states yaw and pitch; corners: three corner directions instead (Stage 2d)")
     p.add_argument("--selftest", action="store_true")
     args = p.parse_args()
     if args.selftest:
         selftest()
+        rng_c = np.random.default_rng(1)
+        for _ in range(300):                                # corners rendering: the three stated arrows recover the frame
+            th, ps = int(rng_c.integers(0, 72)) * 5, int(rng_c.integers(-12, 13)) * 5
+            R = rotation(th, ps); c = corner_angles(th, ps)
+            v = {n: direction(*c[n]) for n, _ in CORNERS}
+            f = v["front-left-top"] + v["front-right-bottom"]; l = v["front-left-top"] + v["back-left-bottom"]
+            u = -(v["front-right-bottom"] + v["back-left-bottom"])
+            for col, w in ((0, f), (1, l), (2, u)):          # whole-degree rounding of 6 numbers: frame within ~1 deg
+                ang = np.degrees(np.arccos(np.clip(np.dot(w / np.linalg.norm(w), R[:, col]), -1, 1)))
+                assert ang < 1.5, (th, ps, col, ang)
+        print("corners selftest ok (frame recovered from the three stated corner directions to < 1.5 deg)")
     rng = np.random.default_rng(args.seed)
     items, dropped = [], 0
     for s in range(args.n):
@@ -189,7 +238,7 @@ if __name__ == "__main__":
                 alpha = int(round(-PITCH_MAX + k * 2 * PITCH_MAX / (args.orbit - 1)))  # grid over the pitch range
             else:
                 alpha = k * 360 // args.orbit
-            it = make_item(len(items), s, scene, alpha, args.orbit_kind)
+            it = make_item(len(items), s, scene, alpha, args.orbit_kind, args.render)
             if it["near_boundary"]:
                 dropped += 1; continue                     # the copy landed on a bin edge; drop it
             items.append(it)

@@ -4860,3 +4860,41 @@ front of an exact composition, by about a point on noisy features".
 
 A3 seed check (same day, pre-registered S1-S3 above under "Proposed seed check"): `sbatch run_a3.sh olmo W front 1,10 1,2`,
 now approved by the user; both jobs are submitted together (the CPU job and the GPU job are on different partitions).
+
+### Stage 2d (pre-registered 2026-12-02, before submission): the "corners" rendering, where the frame must be composed, not read
+
+The user's question "where would VN or Lie layers win?" answered in the only form FoREST-C allows. Every synthetic
+item has a computable gold, so an exact head always exists; what can change is whether the *input* states the frame
+directly. Rendering `corners` (`forest_c3_generator.py --render corners`): the relatum's yaw and pitch are never
+stated. The text gives, from the relatum's centre, the camera-frame bearing and elevation of three of its corners,
+named in its own frame (front-left-top, front-right-bottom, back-left-bottom), plus the locatum's bearing and
+elevation as before (eight numbers in all). The hidden theta / psi define every label and every orbit rotation, so
+`c3_data.py`, `train_head3.py`, the xscenes / extrapolation split and the equivariance metrics are reused unchanged.
+In body coordinates the corners are (1,1,1), (1,-1,-1), (-1,1,-1) up to scale, so the frame is a fixed LINEAR
+combination of the three stated arrows: f ~ c1 + c2, l ~ c1 + c3, u ~ -(c2 + c3). Generator selftest: the frame is
+recovered from the rounded stated corners to < 1.5 deg on 300 random poses (whole-degree rounding of six numbers);
+the 40-scene local smoke gives 289 items, balanced bins, naive_wrong 0.28, contexts of ~130 words. This is the setting
+Vector Neurons were designed for (equivariant linear combination of a set of arrows): a VN head reads K arrows and
+VNLinear expresses the combination exactly, while frame's single lift has to learn it inside a free MLP from the
+LLM's last-token state. Jobs: `run_c3c_feats.sh olmo` (GPU, ~15 min: generate base 2000 + orbits 500x8 / 500x7 /
+500x8 / 300x8 with seeds 10-14, zero-shot six-way on the base set, last-token features of the four orbits; no
+number-token features, by design) then `run_c3c_heads.sh olmo` (CPU, ~1.5 h: merge, mlp / frame / vn3 / liefu3 /
+hyb3 / vnd3, 5 seeds, readout + span1, paired vs frame, mlp, vnd3).
+
+Predictions. Z1: OLMo-2 zero-shot six-way on the corners base set is at chance (<= 20; 16.7 for six bins), as with
+the angle rendering (16.8), most likely the same "Below" column. C1: every head is lower than on the angle
+rendering's last-token features (frame 78 there): frame lands between 50 and 72; if frame is >= 75 the extra
+indirection cost nothing and the rendering did not do its job. C2 (the claim this stage exists for): a VN head (hyb3
+or vn3) beats frame by >= 2 points on last-token accuracy, p < 0.05, item-bootstrap win >= 0.95 on at least 3 of 5
+seeds, with f_err and u_err at least 2 deg lower than frame's and d_err tied (hyb3 within 0.5 deg of frame). My
+honest probability is about one half. If instead frame ties or wins, the finding is that a free lift on LLM features
+learns the linear combination as well as the equivariant layers do even when the frame is only implicit, which
+settles the VN question for this project with a second controlled negative result. C3: mlp is >= 8 points below the
+best structured head (structure matters here too). C4: the VN heads' eq_dev is at or below frame's (the reverse of
+Stage 2, where frame was 2.3-3.0 deg better), because the equivariant combination is exact for them and learned for
+frame. Report use: one paragraph plus one table row set in the A4 Stage 2 section, under the heading of where
+equivariant layers do and do not pay; the generator option ships either way.
+
+Upload: `forest_c3_generator.py`, `run_c3c_feats.sh`, `run_c3c_heads.sh` (`train_head3.py` is already there from
+Stage 2c). The feats job queues behind the A3 seed check on the single GPU slot; the heads job is chained with
+`--dependency=afterok`.
