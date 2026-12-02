@@ -2608,6 +2608,8 @@ reason to expect the up arrow to improve.
 | 66159 | `run_a2.sh qwen3 ctx` | `a2_66159.out` (saved as `results/a2_66159_qwen3_extctx.out`), `qwen3_extctx_*.jsonl` | COMPLETED 51 min (2026-12-02): Qwen3-8B context-only extract+rotate. Q2 HOLDS: 100.0 on every class of all four files (Qwen2.5: 87.5-98.7 on the moving classes), extraction 100 per field (context_perspective 98.7-100), 0 end-to-end errors |
 | 100875 | `run_a3.sh olmo W front 1,10 1,2` | `a3_100875.out`, `a3_olmo_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | SUBMITTED 2026-12-02 evening (PD): A3 seed check, weights 1 and 10 at seeds 1 and 2, S1-S3 ("Proposed seed check" after the weight-sweep results) |
 | 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out`, `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | SUBMITTED 2026-12-02 evening (PD, standard partition): Stage 2c hybrid heads hyb3 / vnd3 vs frame / vn3 / liefu3, H1-H4 |
+| 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | SUBMITTED 2026-12-02 night (PD AssocMaxJobsLimit, behind 100875 on the GPU slot): Stage 2d corners rendering, generation + zero-shot + last-token features, Z1 |
+| 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | SUBMITTED 2026-12-02 night (PD): Stage 2d heads mlp / frame / vn3 / liefu3 / hyb3 / vnd3, C1-C4 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
