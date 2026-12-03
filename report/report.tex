@@ -709,19 +709,20 @@ head knows; they make it place answers more consistently along the orbit.
 head & acc & acc\_out & eq\_dev & acc & acc\_out & eq\_dev & acc & acc\_out & eq\_dev \\
 \midrule
 mlp & 96.0 & 95.3 & 6.2 & 70.4 & 64.3 & 21.3 & 60.3 & 56.9 & 30.8 \\
-naive (planar rule twice) & 74.0 & 73.9 & 29.2 & 60.7 & 57.1 & 32.5 & & & \\
+naive (planar rule twice) & 74.0 & 73.9 & 29.2 & 60.7 & 57.1 & 32.5 & \multicolumn{3}{c}{[175555]} \\
 frame (exact $R^\top d$) & \textbf{99.7} & 99.7 & \textbf{2.5} & \textbf{77.9} & \textbf{73.5} & \textbf{14.7} & 77.7 & \textbf{77.8} & 21.3 \\
 vn3 & 99.5 & 99.5 & 2.6 & 75.5 & 69.1 & 17.2 & 74.3 & 68.4 & 24.3 \\
-lie3 (bracket in the mixers) & 99.4 & 99.6 & 2.8 & 75.8 & 69.9 & 17.0 & & & \\
-liefu3 (cross-bank bracket) & 99.6 & & 2.6 & 77.2 & 72.0 & 15.8 & 77.0 & 73.8 & 21.8 \\
-vnd3 (vn3 + single-lift locatum) & 99.6 & & & 77.2 & 72.8 & 15.2 & 76.4 & 70.6 & 23.5 \\
-hyb3 (vnd3 + cross-bank bracket) & 99.5 & & & 78.0 & 74.3 & 14.2 & \textbf{78.6} & 74.4 & \textbf{20.7} \\
+lie3 (bracket in the mixers) & 99.4 & 99.6 & 2.8 & 75.8 & 69.9 & 17.0 & \multicolumn{3}{c}{[175555]} \\
+liefu3 (cross-bank bracket) & 99.6 & 99.5 & 2.6 & 77.2 & 72.0 & 15.8 & 77.0 & 73.8 & 21.8 \\
+vnd3 (vn3 + single-lift locatum) & 99.6 & 99.5 & 2.5 & 77.2 & 72.8 & 15.2 & 76.4 & 70.6 & 23.5 \\
+hyb3 (vnd3 + cross-bank bracket) & 99.5 & 99.5 & 2.5 & 78.0 & 74.3 & 14.2 & \textbf{78.6} & 74.4 & \textbf{20.7} \\
 \bottomrule
 \end{tabular}
 \caption{Stage 2 heads on OLMo-2 features, six-way accuracy on held-out scenes, accuracy on the out-of-range yaw
 quarter, and orbit deviation in degrees; five seeds. Zero-shot OLMo-2 answers ``Below'' on 88--94\% of items (16.8 on the
-angle rendering, 12.7 on the corners rendering). The liefu3/vnd3/hyb3 rows on the angle rendering are from the Stage 2c
-job, whose frame and vn3 rows reproduce the Stage 2 job within node-level tolerance.}
+angle rendering, 12.7 on the corners rendering). The digit-token columns are from the single-job rerun of 2026-12-03 (all
+eight heads, same five seeds), which reproduced every earlier cell to the decimal; the other two column groups are from the
+Stage 2, 2c and 2d jobs until their reruns (jobs 175554, 175555) replace them.}
 \label{tab:stage2}
 \end{table*}
 

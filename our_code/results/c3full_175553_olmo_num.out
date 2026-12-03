@@ -1,0 +1,99 @@
+##### C3 FULL olmo sets=num #####
+node gl3366.arc-ts.umich.edu nproc 8 OMP_NUM_THREADS=8
+torch 2.14.1+cu126 threads 8
+=== smoke (20 steps) ===
+# stage2 cut-var=theta cut=270 K=8 width=256 eq-weight=1
+# features (12472, 4096)  items 12472  naive_wrong fraction 0.366
+split    head   eq           seed     err  bin acc   ntr   nte
+xscenes  naive  readout+span1    0    82.3     20.8  7411  2509   eq_dev=64.7deg eq_err90=0.505 (pairs 1648)   acc_in=23.1 acc_out=13.5 (n_out 616)   acc_nw=20.8 acc_ok=20.8 (n_nw 881)
+xscenes  lie3   readout+span1    0    78.3     22.8  7411  2509   f_err=69.2 u_err=31.3 d_err=67.6   eq_dev=61.4deg eq_err90=0.623 (pairs 1648)   acc_in=25.1 acc_out=15.7 (n_out 616)   acc_nw=20.5 acc_ok=24.0 (n_nw 881)
+=== smoke ok ===
+=== olmo digit tokens (clean), xscenes, 5 seeds, eight heads ===
+# stage2 cut-var=theta cut=270 K=8 width=256 eq-weight=1
+# features (12472, 16384)  items 12472  naive_wrong fraction 0.366
+split    head   eq           seed     err  bin acc   ntr   nte
+xscenes  mlp    out+span1       0     5.9     95.3  7411  2509   eq_dev=6.3deg eq_err90=0.067 (pairs 1648)   acc_in=95.4 acc_out=94.8 (n_out 616)   acc_nw=94.7 acc_ok=95.6 (n_nw 881)
+xscenes  mlp    out+span1       1     6.2     95.7  7411  2509   eq_dev=6.5deg eq_err90=0.061 (pairs 1648)   acc_in=96.3 acc_out=93.8 (n_out 616)   acc_nw=94.9 acc_ok=96.1 (n_nw 881)
+xscenes  mlp    out+span1       2     5.4     97.3  7411  2509   eq_dev=5.8deg eq_err90=0.042 (pairs 1648)   acc_in=97.3 acc_out=97.4 (n_out 616)   acc_nw=96.7 acc_ok=97.6 (n_nw 881)
+xscenes  mlp    out+span1       3     5.9     95.6  7411  2509   eq_dev=6.3deg eq_err90=0.062 (pairs 1648)   acc_in=95.8 acc_out=95.0 (n_out 616)   acc_nw=95.7 acc_ok=95.6 (n_nw 881)
+xscenes  mlp    out+span1       4     5.6     96.1  7411  2509   eq_dev=6.2deg eq_err90=0.040 (pairs 1648)   acc_in=96.4 acc_out=95.3 (n_out 616)   acc_nw=95.0 acc_ok=96.7 (n_nw 881)
+xscenes  naive  readout+span1    0    26.2     75.2  7411  2509   eq_dev=29.0deg eq_err90=0.078 (pairs 1648)   acc_in=75.4 acc_out=74.5 (n_out 616)   acc_nw=37.8 acc_ok=95.4 (n_nw 881)
+xscenes  naive  readout+span1    1    26.3     73.7  7411  2509   eq_dev=29.3deg eq_err90=0.090 (pairs 1648)   acc_in=73.6 acc_out=73.7 (n_out 616)   acc_nw=33.9 acc_ok=95.1 (n_nw 881)
+xscenes  naive  readout+span1    2    26.1     74.8  7411  2509   eq_dev=29.2deg eq_err90=0.084 (pairs 1648)   acc_in=75.0 acc_out=74.0 (n_out 616)   acc_nw=35.3 acc_ok=96.1 (n_nw 881)
+xscenes  naive  readout+span1    3    26.4     73.5  7411  2509   eq_dev=29.3deg eq_err90=0.103 (pairs 1648)   acc_in=73.4 acc_out=73.5 (n_out 616)   acc_nw=32.8 acc_ok=95.5 (n_nw 881)
+xscenes  naive  readout+span1    4    26.5     73.1  7411  2509   eq_dev=29.4deg eq_err90=0.083 (pairs 1648)   acc_in=73.0 acc_out=73.5 (n_out 616)   acc_nw=32.0 acc_ok=95.4 (n_nw 881)
+xscenes  frame  readout+span1    0     2.5     99.6  7411  2509   f_err=1.3 u_err=1.0 d_err=2.1   eq_dev=2.5deg eq_err90=0.009 (pairs 1648)   acc_in=99.6 acc_out=99.5 (n_out 616)   acc_nw=99.4 acc_ok=99.7 (n_nw 881)
+xscenes  frame  readout+span1    1     2.6     99.7  7411  2509   f_err=1.2 u_err=1.1 d_err=2.3   eq_dev=2.6deg eq_err90=0.007 (pairs 1648)   acc_in=99.7 acc_out=99.5 (n_out 616)   acc_nw=99.5 acc_ok=99.8 (n_nw 881)
+xscenes  frame  readout+span1    2     2.3     99.8  7411  2509   f_err=1.1 u_err=1.0 d_err=2.0   eq_dev=2.3deg eq_err90=0.004 (pairs 1648)   acc_in=99.7 acc_out=99.8 (n_out 616)   acc_nw=99.7 acc_ok=99.8 (n_nw 881)
+xscenes  frame  readout+span1    3     2.4     99.8  7411  2509   f_err=1.2 u_err=1.1 d_err=2.0   eq_dev=2.3deg eq_err90=0.004 (pairs 1648)   acc_in=99.7 acc_out=99.8 (n_out 616)   acc_nw=99.8 acc_ok=99.8 (n_nw 881)
+xscenes  frame  readout+span1    4     2.6     99.7  7411  2509   f_err=1.3 u_err=1.3 d_err=2.2   eq_dev=2.6deg eq_err90=0.002 (pairs 1648)   acc_in=99.7 acc_out=99.8 (n_out 616)   acc_nw=99.4 acc_ok=99.9 (n_nw 881)
+xscenes  vn3    readout+span1    0     2.6     99.5  7411  2509   f_err=1.1 u_err=1.0 d_err=2.3   eq_dev=2.6deg eq_err90=0.005 (pairs 1648)   acc_in=99.4 acc_out=99.8 (n_out 616)   acc_nw=99.5 acc_ok=99.4 (n_nw 881)
+xscenes  vn3    readout+span1    1     2.4     99.8  7411  2509   f_err=1.1 u_err=1.2 d_err=2.0   eq_dev=2.4deg eq_err90=0.004 (pairs 1648)   acc_in=99.8 acc_out=99.7 (n_out 616)   acc_nw=99.8 acc_ok=99.8 (n_nw 881)
+xscenes  vn3    readout+span1    2     2.6     99.5  7411  2509   f_err=1.2 u_err=1.2 d_err=2.3   eq_dev=2.7deg eq_err90=0.009 (pairs 1648)   acc_in=99.6 acc_out=99.2 (n_out 616)   acc_nw=99.0 acc_ok=99.8 (n_nw 881)
+xscenes  vn3    readout+span1    3     2.5     99.8  7411  2509   f_err=1.3 u_err=1.1 d_err=2.2   eq_dev=2.5deg eq_err90=0.006 (pairs 1648)   acc_in=99.8 acc_out=99.7 (n_out 616)   acc_nw=99.8 acc_ok=99.8 (n_nw 881)
+xscenes  vn3    readout+span1    4     2.9     99.2  7411  2509   f_err=1.3 u_err=1.3 d_err=2.5   eq_dev=2.8deg eq_err90=0.005 (pairs 1648)   acc_in=99.2 acc_out=99.2 (n_out 616)   acc_nw=98.9 acc_ok=99.3 (n_nw 881)
+xscenes  lie3   readout+span1    0     3.1     99.4  7411  2509   f_err=1.3 u_err=1.4 d_err=2.8   eq_dev=3.0deg eq_err90=0.007 (pairs 1648)   acc_in=99.2 acc_out=99.8 (n_out 616)   acc_nw=99.4 acc_ok=99.3 (n_nw 881)
+xscenes  lie3   readout+span1    1     2.8     99.4  7411  2509   f_err=1.6 u_err=1.1 d_err=2.2   eq_dev=2.8deg eq_err90=0.009 (pairs 1648)   acc_in=99.4 acc_out=99.7 (n_out 616)   acc_nw=99.0 acc_ok=99.7 (n_nw 881)
+xscenes  lie3   readout+span1    2     2.7     99.4  7411  2509   f_err=1.2 u_err=1.1 d_err=2.4   eq_dev=2.7deg eq_err90=0.008 (pairs 1648)   acc_in=99.5 acc_out=99.2 (n_out 616)   acc_nw=99.5 acc_ok=99.3 (n_nw 881)
+xscenes  lie3   readout+span1    3     2.6     99.6  7411  2509   f_err=1.4 u_err=1.4 d_err=2.1   eq_dev=2.7deg eq_err90=0.005 (pairs 1648)   acc_in=99.5 acc_out=99.8 (n_out 616)   acc_nw=99.5 acc_ok=99.6 (n_nw 881)
+xscenes  lie3   readout+span1    4     2.9     99.2  7411  2509   f_err=1.5 u_err=1.1 d_err=2.6   eq_dev=2.8deg eq_err90=0.011 (pairs 1648)   acc_in=99.2 acc_out=99.4 (n_out 616)   acc_nw=99.0 acc_ok=99.4 (n_nw 881)
+xscenes  liefu3 readout+span1    0     2.8     99.5  7411  2509   f_err=1.4 u_err=1.2 d_err=2.4   eq_dev=2.7deg eq_err90=0.005 (pairs 1648)   acc_in=99.5 acc_out=99.4 (n_out 616)   acc_nw=99.0 acc_ok=99.8 (n_nw 881)
+xscenes  liefu3 readout+span1    1     2.4     99.6  7411  2509   f_err=1.2 u_err=1.1 d_err=2.1   eq_dev=2.4deg eq_err90=0.013 (pairs 1648)   acc_in=99.6 acc_out=99.7 (n_out 616)   acc_nw=99.5 acc_ok=99.7 (n_nw 881)
+xscenes  liefu3 readout+span1    2     2.5     99.7  7411  2509   f_err=1.0 u_err=1.1 d_err=2.2   eq_dev=2.4deg eq_err90=0.004 (pairs 1648)   acc_in=99.8 acc_out=99.5 (n_out 616)   acc_nw=99.7 acc_ok=99.8 (n_nw 881)
+xscenes  liefu3 readout+span1    3     2.7     99.6  7411  2509   f_err=1.3 u_err=1.3 d_err=2.3   eq_dev=2.7deg eq_err90=0.002 (pairs 1648)   acc_in=99.6 acc_out=99.5 (n_out 616)   acc_nw=99.8 acc_ok=99.4 (n_nw 881)
+xscenes  liefu3 readout+span1    4     2.7     99.6  7411  2509   f_err=1.3 u_err=1.2 d_err=2.3   eq_dev=2.8deg eq_err90=0.007 (pairs 1648)   acc_in=99.6 acc_out=99.4 (n_out 616)   acc_nw=99.1 acc_ok=99.8 (n_nw 881)
+xscenes  vnd3   readout+span1    0     2.8     99.5  7411  2509   f_err=1.2 u_err=1.0 d_err=2.4   eq_dev=2.6deg eq_err90=0.005 (pairs 1648)   acc_in=99.7 acc_out=98.9 (n_out 616)   acc_nw=99.3 acc_ok=99.6 (n_nw 881)
+xscenes  vnd3   readout+span1    1     2.4     99.7  7411  2509   f_err=1.0 u_err=0.9 d_err=2.1   eq_dev=2.3deg eq_err90=0.003 (pairs 1648)   acc_in=99.7 acc_out=99.7 (n_out 616)   acc_nw=99.5 acc_ok=99.8 (n_nw 881)
+xscenes  vnd3   readout+span1    2     2.7     99.6  7411  2509   f_err=1.2 u_err=1.2 d_err=2.3   eq_dev=2.5deg eq_err90=0.008 (pairs 1648)   acc_in=99.7 acc_out=99.5 (n_out 616)   acc_nw=99.7 acc_ok=99.6 (n_nw 881)
+xscenes  vnd3   readout+span1    3     2.6     99.6  7411  2509   f_err=1.4 u_err=1.1 d_err=2.2   eq_dev=2.6deg eq_err90=0.005 (pairs 1648)   acc_in=99.6 acc_out=99.7 (n_out 616)   acc_nw=99.7 acc_ok=99.6 (n_nw 881)
+xscenes  vnd3   readout+span1    4     2.4     99.8  7411  2509   f_err=1.3 u_err=1.2 d_err=2.0   eq_dev=2.4deg eq_err90=0.000 (pairs 1648)   acc_in=99.8 acc_out=99.7 (n_out 616)   acc_nw=99.8 acc_ok=99.8 (n_nw 881)
+xscenes  hyb3   readout+span1    0     2.8     99.1  7411  2509   f_err=1.1 u_err=1.0 d_err=2.5   eq_dev=2.7deg eq_err90=0.015 (pairs 1648)   acc_in=99.2 acc_out=98.9 (n_out 616)   acc_nw=99.0 acc_ok=99.2 (n_nw 881)
+xscenes  hyb3   readout+span1    1     2.7     99.4  7411  2509   f_err=1.0 u_err=1.0 d_err=2.4   eq_dev=2.5deg eq_err90=0.012 (pairs 1648)   acc_in=99.5 acc_out=99.4 (n_out 616)   acc_nw=99.4 acc_ok=99.4 (n_nw 881)
+xscenes  hyb3   readout+span1    2     2.6     99.4  7411  2509   f_err=1.2 u_err=1.1 d_err=2.3   eq_dev=2.6deg eq_err90=0.012 (pairs 1648)   acc_in=99.4 acc_out=99.5 (n_out 616)   acc_nw=99.4 acc_ok=99.4 (n_nw 881)
+xscenes  hyb3   readout+span1    3     2.5     99.6  7411  2509   f_err=1.2 u_err=1.1 d_err=2.1   eq_dev=2.5deg eq_err90=0.003 (pairs 1648)   acc_in=99.5 acc_out=99.8 (n_out 616)   acc_nw=99.7 acc_ok=99.6 (n_nw 881)
+xscenes  hyb3   readout+span1    4     2.2     99.8  7411  2509   f_err=1.0 u_err=0.9 d_err=1.9   eq_dev=2.2deg eq_err90=0.001 (pairs 1648)   acc_in=99.8 acc_out=99.7 (n_out 616)   acc_nw=100.0 acc_ok=99.7 (n_nw 881)
+--- paired, baseline frame ---
+# paired comparison on 2509 test items (616 out of range), 5 seeds, baseline frame:readout+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+frame:readout+span1          99.71 +- 0.07                                     99.71 +- 0.18
+naive:readout+span1          74.04 +- 0.88  -25.67 +- 0.92 -62.61  <0.001     73.86 +- 0.41  -25.84 +- 0.53  <0.001   0.000 0.000 0.000 0.000 0.000 | 0.000 0.000 0.000 0.000 0.000
+vn3:readout+span1            99.53 +- 0.25   -0.18 +- 0.25  -1.55   0.196     99.51 +- 0.30   -0.19 +- 0.45   0.388   0.236 0.739 0.031 0.497 0.002 | 0.930 0.711 0.009 0.181 0.043
+lie3:readout+span1           99.41 +- 0.13   -0.29 +- 0.12  -5.29   0.006     99.58 +- 0.29   -0.13 +- 0.42   0.528   0.080 0.067 0.007 0.124 0.003 | 0.837 0.716 0.044 0.500 0.084
+liefu3:readout+span1         99.59 +- 0.09   -0.11 +- 0.07  -3.50   0.025     99.48 +- 0.14   -0.23 +- 0.25   0.108   0.228 0.381 0.358 0.095 0.159 | 0.289 0.716 0.070 0.157 0.081
+vnd3:readout+span1           99.64 +- 0.10   -0.06 +- 0.08  -1.84   0.140     99.48 +- 0.35   -0.23 +- 0.29   0.160   0.209 0.502 0.183 0.204 0.624 | 0.010 0.820 0.161 0.288 0.284
+hyb3:readout+span1           99.48 +- 0.25   -0.22 +- 0.21  -2.42   0.073     99.45 +- 0.37   -0.26 +- 0.25   0.078   0.004 0.069 0.012 0.138 0.738 | 0.009 0.338 0.070 0.503 0.182
+mlp:out+span1                95.99 +- 0.78   -3.71 +- 0.74 -11.18  <0.001     95.26 +- 1.32   -4.45 +- 1.21   0.001   0.000 0.000 0.000 0.000 0.000 | 0.000 0.000 0.000 0.000 0.000
+
+# seed-level paired test on the equivariance columns of c3full_olmo_num.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+frame:readout+span1           2.46 +- 0.15                               0.005 +- 0.003
+naive:readout+span1          29.24 +- 0.15  +26.78 +- 0.19  <0.001      0.088 +- 0.010   +0.082 +- 0.011  <0.001
+vn3:readout+span1             2.60 +- 0.16   +0.14 +- 0.22   0.226      0.006 +- 0.002   +0.001 +- 0.004   0.749
+lie3:readout+span1            2.80 +- 0.12   +0.34 +- 0.13   0.005      0.008 +- 0.002   +0.003 +- 0.004   0.200
+liefu3:readout+span1          2.60 +- 0.19   +0.14 +- 0.22   0.226      0.006 +- 0.004   +0.001 +- 0.004   0.635
+vnd3:readout+span1            2.48 +- 0.13   +0.02 +- 0.26   0.871      0.004 +- 0.003   -0.001 +- 0.003   0.554
+hyb3:readout+span1            2.50 +- 0.19   +0.04 +- 0.29   0.772      0.009 +- 0.006   +0.003 +- 0.004   0.142
+mlp:out+span1                 6.22 +- 0.26   +3.76 +- 0.21  <0.001      0.054 +- 0.012   +0.049 +- 0.010  <0.001
+--- paired, baseline mlp ---
+# paired comparison on 2509 test items (616 out of range), 5 seeds, baseline mlp:out+span1, bootstrap 10000 resamples
+head                                  acc    d_acc vs base      t       p          acc_out    d_out vs base       p   boot win rate per seed (all | out)
+mlp:out+span1                95.99 +- 0.78                                     95.26 +- 1.32
+frame:readout+span1          99.71 +- 0.07   +3.71 +- 0.74  11.18  <0.001     99.71 +- 0.18   +4.45 +- 1.21   0.001   1.000 1.000 1.000 1.000 1.000 | 1.000 1.000 1.000 1.000 1.000
+vn3:readout+span1            99.53 +- 0.25   +3.54 +- 0.89   8.92  <0.001     99.51 +- 0.30   +4.25 +- 1.55   0.004   1.000 1.000 1.000 1.000 1.000 | 1.000 1.000 0.999 1.000 1.000
+lie3:readout+span1           99.41 +- 0.13   +3.42 +- 0.82   9.34  <0.001     99.58 +- 0.29   +4.32 +- 1.55   0.003   1.000 1.000 1.000 1.000 1.000 | 1.000 1.000 0.999 1.000 1.000
+liefu3:readout+span1         99.59 +- 0.09   +3.60 +- 0.71  11.36  <0.001     99.48 +- 0.14   +4.22 +- 1.35   0.002   1.000 1.000 1.000 1.000 1.000 | 1.000 1.000 1.000 1.000 1.000
+vnd3:readout+span1           99.64 +- 0.10   +3.65 +- 0.75  10.84  <0.001     99.48 +- 0.35   +4.22 +- 1.36   0.002   1.000 1.000 1.000 1.000 1.000 | 1.000 1.000 1.000 1.000 1.000
+hyb3:readout+span1           99.48 +- 0.25   +3.49 +- 0.76  10.32  <0.001     99.45 +- 0.37   +4.19 +- 1.29   0.002   1.000 1.000 1.000 1.000 1.000 | 1.000 1.000 1.000 1.000 1.000
+naive:readout+span1          74.04 +- 0.88  -21.95 +- 1.10 -44.54  <0.001     73.86 +- 0.41  -21.40 +- 1.31  <0.001   0.000 0.000 0.000 0.000 0.000 | 0.000 0.000 0.000 0.000 0.000
+
+# seed-level paired test on the equivariance columns of c3full_olmo_num.txt (same seeds)
+head                               eq_dev        d vs base       p           eq_err90          d vs base       p
+mlp:out+span1                 6.22 +- 0.26                               0.054 +- 0.012
+frame:readout+span1           2.46 +- 0.15   -3.76 +- 0.21  <0.001      0.005 +- 0.003   -0.049 +- 0.010  <0.001
+vn3:readout+span1             2.60 +- 0.16   -3.62 +- 0.38  <0.001      0.006 +- 0.002   -0.049 +- 0.014   0.001
+lie3:readout+span1            2.80 +- 0.12   -3.42 +- 0.24  <0.001      0.008 +- 0.002   -0.046 +- 0.014   0.002
+liefu3:readout+span1          2.60 +- 0.19   -3.62 +- 0.29  <0.001      0.006 +- 0.004   -0.048 +- 0.013   0.001
+vnd3:readout+span1            2.48 +- 0.13   -3.74 +- 0.32  <0.001      0.004 +- 0.003   -0.050 +- 0.012  <0.001
+hyb3:readout+span1            2.50 +- 0.19   -3.72 +- 0.33  <0.001      0.009 +- 0.006   -0.046 +- 0.011  <0.001
+naive:readout+span1          29.24 +- 0.15  +23.02 +- 0.29  <0.001      0.088 +- 0.010   +0.033 +- 0.014   0.006
+##### DONE c3 full olmo num #####

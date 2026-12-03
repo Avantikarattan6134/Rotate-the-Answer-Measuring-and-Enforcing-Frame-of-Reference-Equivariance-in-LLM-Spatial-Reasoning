@@ -150,17 +150,19 @@ pooling; waves 4-5b) matches `decomp` at 15 seeds (94.16 vs 94.01, p 0.5) and is
 deviation 8.0 vs 9.6 degrees, bin-flip rate 0.074 vs 0.092, both p < 0.001); both beat the mlp by 4 points (p < 0.001).
 
 **Stage 2 (yaw + pitch, SO(3), six bins; "Stage 2" sections).** OLMo-2 zero-shot is a constant "Below" (16.8 six-way,
-both perspectives). Heads, 5 seeds, held-out scenes:
+both perspectives). Heads, 5 seeds, held-out scenes. The number-token column is from the single-job rerun of 2026-12-03
+(job 175553, all eight heads, same five seeds), which reproduced every earlier cell to the decimal; the last-token and
+corners columns are being rerun the same way (jobs 175554, 175555) and will replace the per-job cells:
 
 | head | number tokens: acc / out-of-range / eq_dev deg | last token: acc / out-of-range / eq_dev deg | corners rendering (frame implicit), last token: acc / out / eq_dev |
 |---|---|---|---|
 | mlp (no structure) | 96.0 / 95.3 / 6.2 | 70.4 / 64.3 / 21.3 | 60.3 / 56.9 / 30.8 |
-| naive (planar rule applied twice) | 74.0 / 73.9 / 29.2 | 60.7 / 57.1 / 32.5 | |
+| naive (planar rule applied twice) | 74.0 / 73.9 / 29.2 | 60.7 / 57.1 / 32.5 | (job 175555 running) |
 | frame (two readouts, Gram-Schmidt, exact R^T d) | **99.7** / 99.7 / **2.5** | **77.9** / **73.5** / **14.7** | 77.7 / **77.8** / 21.3 |
 | vn3 (VN mixing + trust, K = 8 lifts) | 99.5 / 99.5 / 2.6 | 75.5 / 69.1 / 17.2 | 74.3 / 68.4 / 24.3 |
-| lie3 (vn3 + Lie bracket in the relatum mixers) | 99.4 / 99.6 / 2.8 | 75.8 / 69.9 / 17.0 | |
-| vnd3 (vn3 relatum side + single-lift locatum) | 99.6 | 77.2 / 72.8 / 15.2 | 76.4 / 70.6 / 23.5 |
-| hyb3 (vnd3 + cross-bank Lie bracket) | 99.5 | 78.0 / 74.3 / 14.2 | **78.6** / 74.4 / **20.7** |
+| lie3 (vn3 + Lie bracket in the relatum mixers) | 99.4 / 99.6 / 2.8 | 75.8 / 69.9 / 17.0 | (job 175555 running) |
+| vnd3 (vn3 relatum side + single-lift locatum) | 99.6 / 99.5 / 2.5 | 77.2 / 72.8 / 15.2 | 76.4 / 70.6 / 23.5 |
+| hyb3 (vnd3 + cross-bank Lie bracket) | 99.5 / 99.5 / 2.5 | 78.0 / 74.3 / 14.2 | **78.6** / 74.4 / **20.7** |
 
 Decision gate for Stage 2 (pre-registered): frame >= 95 on number tokens and >= 20 points over naive on the items where
 the planar rule fails: passed (99.7; +65 points, p 4e-7). The whole VN-vs-frame gap on noisy features was the K-lift

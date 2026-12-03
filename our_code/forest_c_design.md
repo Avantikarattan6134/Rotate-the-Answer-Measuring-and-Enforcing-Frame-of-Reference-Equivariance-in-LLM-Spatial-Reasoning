@@ -2616,7 +2616,8 @@ reason to expect the up arrow to improve.
 | 159950 -> 160510 | `run_a3.sh qwen W front 1,10 1,2` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2026-12-03 (~2.1 h; saved as `results/a3_160510_qwen_W_seeds.out`): QS1-QS3 hold; first-person camera 26.5 / 39.7 / 42.9 / 60.6. Scored under "Results of the 2026-12-03 GPU jobs" |
 | 161264 / 161266 | `run_qa.sh gemma` / `run_qa.sh llama` (`HF_HOME=/tmp/arattan_hf`) | `qa_<id>.out`, `gemma_qa_*.jsonl`, `llama_qa_*.jsonl`, `*_feats.npy` | COMPLETED 2026-12-03 (saved as `results/qa_161264_gemma.out`, `results/qa_161266_llama.out`; token line "present", Gemma loaded on transformers 5.22.1): one-word zero-shot on the four QA files + orbit metrics + probes. L1 FAILS (Llama is a partial copier: invariants 68-83, rot180 / swap L/R best), GM1 holds, GM2 holds. Scored under "Results of the 2026-12-03 GPU jobs" |
 | 175552 | `run_vnfill.sh olmo "1 2 3"` (threads pinned, block 0 skipped) | `vnfill_175552.out` | RUNNING from 2026-12-03 ~11:00 on gl3133, header `threads 8`; the OLMo VN cells (V1-V4 for OLMo) |
-| 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 RUNNING from ~11:00 on gl3366 (`threads 8`); the other two queued behind the two-job limit. The complete Stage 2 table, F1-F3 |
+| 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 COMPLETED 2026-12-03 ~12:20 (78 min, `threads 8`; saved as `results/c3full_175553_olmo_num.out`): digit-token set, every logged cell reproduced to the decimal, blanks filled (F1 holds on this set). 175554 lt running from ~12:20, 175555 corners queued. F2, F3 await 175555 |
+| 175552 (cont.) | | | still ~30 min per 5000-step VN run with `threads 8` (3 runs in 92 min), so the 25 runs cannot fit one 4 h job; block 2 split into 2a / 2b / 2c in `run_vnfill.sh`, and blocks "2a", "2b", "2c", "3" submitted as four more jobs (~2.5 h each). 175552 is left to finish block 1 (its block-2 part is redundant) |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -5361,3 +5362,25 @@ comparable with the logged ones.
 **Pre-registration count after this entry.** 91 + 16 = 107. Of the 16 new predictions: QB3, QS1, QS2, QS3, GM1, GM2 held
 (6); QB1, QB2, L1 failed (3); V1-V4 and F1-F3 pending the OLMo jobs (7; V1-V4 are scored for Qwen2.5 and Qwen3 above and
 await OLMo for their overall verdict). Running totals: 48 held, 26 held in part, 25 failed, 8 pending (the 7 plus G2).
+
+### Stage 2 full table, part 1: digit tokens (2026-12-03, job 175553, `results/c3full_175553_olmo_num.out`, 78 min with the threads pinned)
+
+Eight heads, xscenes, five seeds, 2000 steps, readout + span1, digit-token features (12472 x 16384). Mean acc / acc_out /
+eq_dev (deg) / eq_err90: mlp 96.0 / 95.3 / 6.2 / 0.054; naive 74.0 / 73.9 / 29.2 / 0.088; frame 99.7 / 99.7 / 2.5 / 0.005;
+vn3 99.5 / 99.5 / 2.6 / 0.006; lie3 99.4 / 99.6 / 2.8 / 0.008; liefu3 99.6 / 99.5 / 2.6 / 0.006; vnd3 99.6 / 99.5 / 2.5 /
+0.004; hyb3 99.5 / 99.5 / 2.5 / 0.009. Paired vs frame: every VN-family head within 0.3 points (vn3 -0.18 p 0.20, lie3
+-0.29 p 0.006, liefu3 -0.11 p 0.025, vnd3 -0.06 p 0.14, hyb3 -0.22 p 0.07), none different on acc_out (p 0.08-0.53) or
+eq_dev (p 0.23-0.87) except lie3's +0.34 deg (p 0.005); mlp -3.71 (p < 0.001, lost on 5/5 seeds), naive -25.67. Vs mlp:
+every structured head +3.4 to +3.7 (p < 0.001, bootstrap win 1.000 on every seed), naive -21.95.
+
+F1 on this set HOLDS exactly: mlp, naive, frame, vn3, lie3 (Stage 2, 2026-11-16) and liefu3's accuracy (Stage 2b) and
+vnd3 / hyb3's accuracy (Stage 2c) all reproduce to the decimal, i.e. the training is deterministic per seed across nodes
+on the digit tokens. The three cells the earlier jobs never recorded are now filled: acc_out 99.5 for liefu3, vnd3 and
+hyb3, eq_dev 2.5 for vnd3 and hyb3. Reading unchanged: on clean features every structured head is at the 99.5-99.7
+ceiling and the bracket buys nothing (lie3 is the one head measurably below frame, by 0.3 points and 0.3 deg).
+
+Timing note for the fill jobs: with the threads pinned the OLMo VN head still takes ~30 min per 5000-step run (job
+175552: 3 runs in 92 min; Qwen's 25 runs took < 3 h on 2026-12-03 morning before the pin, i.e. ~7 min each). The OLMo
+last-token features are 4096-d against Qwen's 3584-d, which does not explain a 4x gap; whatever the cause, 25 runs do not
+fit a 4 h job, so `run_vnfill.sh` now accepts 2a / 2b / 2c for the three splits of block 2 and the remaining OLMo work
+runs as four one-block jobs ("2a", "2b", "2c", "3", ~2.5 h each) behind 175552, which is left to complete block 1.

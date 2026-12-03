@@ -10,6 +10,9 @@
 # on the splits and features it was never run on. Same data, features, splits, seeds and step counts as run_final.sh,
 # so the new cells are comparable with the mlp / decomp cells of the logged five-seed tables.
 #   sbatch run_vnfill.sh qwen | qwen3 | olmo [blocks]      blocks = quoted list, default "0 1 2 3", e.g. "1 2 3"
+#                                                           block 2 can be split as 2a (random) 2b (extrap) 2c (objects)
+# OLMo runs at ~30 min per 5000-step VN run on the 8-core allocation even with the threads pinned (Qwen: ~7 min), so
+# the 25 OLMo runs need five jobs of one block each under the 4 h cap: "1", "2a", "2b", "2c", "3".
 # 2026-12-03: job 159843 (olmo) hit the 3 h limit after two seeds of block 0 (the earlier run_final.sh job did all 15
 # VN runs in < 4 h on the same partition), so the thread count is now pinned to the allocation, the account caps a job at 4 h (AssocMaxWallDurationPerJobLimit) and
 # the blocks to run can be chosen.
@@ -43,10 +46,14 @@ echo "=== 1 last token: vn, extrap + span ==="
 python train_head.py --train $TR --train-feats $LT_TR --test $TE --test-feats $LT_TE \
                      --splits extrap --configs vn:out --span --seeds 5 --steps 5000
 fi
-if [[ " $BLOCKS " == *" 2 "* ]]; then
-echo "=== 2 number token: vn, random / extrap / objects ==="
+SPL=""
+[[ " $BLOCKS " == *" 2 "* || " $BLOCKS " == *" 2a "* ]] && SPL="$SPL random"
+[[ " $BLOCKS " == *" 2 "* || " $BLOCKS " == *" 2b "* ]] && SPL="$SPL extrap"
+[[ " $BLOCKS " == *" 2 "* || " $BLOCKS " == *" 2c "* ]] && SPL="$SPL objects"
+if [ -n "$SPL" ]; then
+echo "=== 2 number token: vn,$SPL ==="
 python train_head.py --train $TR --train-feats $NF_TR --test $TE --test-feats $NF_TE \
-                     --splits random extrap objects --configs vn:none --split-feats --seeds 5 --steps 5000
+                     --splits $SPL --configs vn:none --split-feats --seeds 5 --steps 5000
 fi
 if [[ " $BLOCKS " == *" 3 "* ]]; then
 echo "=== 3 number token: vn, extrap + span ==="
