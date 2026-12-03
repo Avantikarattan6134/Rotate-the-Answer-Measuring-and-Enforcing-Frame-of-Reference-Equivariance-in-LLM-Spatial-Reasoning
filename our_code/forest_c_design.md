@@ -2618,6 +2618,7 @@ reason to expect the up arrow to improve.
 | 175552 | `run_vnfill.sh olmo "1 2 3"` (threads pinned, block 0 skipped) | `vnfill_175552.out` | RUNNING from 2026-12-03 ~11:00 on gl3133, header `threads 8`; the OLMo VN cells (V1-V4 for OLMo) |
 | 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 COMPLETED 2026-12-03 ~12:20 (78 min, `threads 8`; saved as `results/c3full_175553_olmo_num.out`): digit-token set, every logged cell reproduced to the decimal, blanks filled (F1 holds on this set). 175554 lt running from ~12:20, 175555 corners queued. F2, F3 await 175555 |
 | 175552 (cont.) | | | still ~30 min per 5000-step VN run with `threads 8` (3 runs in 92 min), so the 25 runs cannot fit one 4 h job; block 2 split into 2a / 2b / 2c in `run_vnfill.sh`, and blocks "2a", "2b", "2c", "3" submitted as four more jobs (~2.5 h each). 175552 is left to finish block 1 (its block-2 part is redundant) |
+| 182140 / 182141 / 182142 / 182143 | `run_vnfill.sh olmo 2a` / `2b` / `2c` / `3` | `vnfill_<id>.out` | submitted 2026-12-03 ~12:50, queued behind the two-job limit; OLMo VN head on number tokens: random / extrap / objects / extrap + span, 5 seeds each |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
