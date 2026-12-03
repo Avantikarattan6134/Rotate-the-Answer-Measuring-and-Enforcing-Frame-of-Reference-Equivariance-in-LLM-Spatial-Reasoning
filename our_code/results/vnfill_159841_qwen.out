@@ -1,0 +1,48 @@
+##### VNFILL qwen #####
+=== 0 check: last token, vn, random (expect the logged five-seed cell) ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 3584)
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   vn   none            0    10.5     89.7  3900  2000
+random   vn   none            1    11.2     87.9  3900  2000
+random   vn   none            2    10.9     88.8  3900  2000
+random   vn   none            3    11.8     88.1  3900  2000
+random   vn   none            4    10.3     90.2  3900  2000
+=== 1 last token: vn, extrap + span ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 3584)
+split    head eq        seed     MAE  bin acc   ntr   nte
+extrap   vn   out+span1       0     9.9     90.0  2925   518
+extrap   vn   out+span1       1    10.6     90.2  2925   518
+extrap   vn   out+span1       2     9.7     91.9  2925   518
+extrap   vn   out+span1       3    11.1     90.7  2925   518
+extrap   vn   out+span1       4    10.9     90.9  2925   518
+=== 2 number token: vn, random / extrap / objects ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 7168)
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   vn   none            0     8.2     92.8  3900  2000
+random   vn   none            1    12.1     89.5  3900  2000
+random   vn   none            2     9.4     91.5  3900  2000
+random   vn   none            3     8.1     93.3  3900  2000
+random   vn   none            4    10.0     91.8  3900  2000
+extrap   vn   none            0    44.6     57.5  2925   518
+extrap   vn   none            1    48.0     52.9  2925   518
+extrap   vn   none            2    38.2     62.4  2925   518
+extrap   vn   none            3    39.8     59.7  2925   518
+extrap   vn   none            4    40.8     61.0  2925   518
+objects  vn   none            0    10.7     90.6  2872   459
+objects  vn   none            1    11.7     88.9  2872   459
+objects  vn   none            2    10.2     90.2  2872   459
+objects  vn   none            3    10.1     89.5  2872   459
+objects  vn   none            4    18.6     81.3  2872   459
+=== 3 number token: vn, extrap + span ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 7168)
+split    head eq        seed     MAE  bin acc   ntr   nte
+extrap   vn   out+span1       0     7.0     94.0  2925   518
+extrap   vn   out+span1       1     6.4     96.3  2925   518
+extrap   vn   out+span1       2     7.7     93.8  2925   518
+extrap   vn   out+span1       3     7.5     93.6  2925   518
+extrap   vn   out+span1       4    10.2     90.9  2925   518
+##### DONE vnfill qwen #####

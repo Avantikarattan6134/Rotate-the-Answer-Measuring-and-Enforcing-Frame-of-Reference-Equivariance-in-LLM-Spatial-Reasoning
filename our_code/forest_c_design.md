@@ -2610,7 +2610,7 @@ reason to expect the up arrow to improve.
 | 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out` (saved as `results/c3hyb_100876_olmo.out`), `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | COMPLETED 1:34 (2026-12-02 ~13:00): Stage 2c. H1 FAILED (hyb3 ties frame: +0.14, p 0.82; readout predictions held: d_err 15.5 vs 15.2, u_err 7.5 vs 8.2), H2 holds (vnd3 between, closer to hyb3), H3 holds in substance (99.5-99.7; one pair p 0.025 at -0.11), H4 holds (hyb3 eq_dev 14.2 vs frame 14.7). Bracket vs no bracket at equal accuracy: eq_dev -0.9 (p 0.005), eq_err90 -0.013 (p 0.026) |
 | 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | COMPLETED 17 min (2026-12-02 ~13:55): Stage 2d corners rendering generated (base 2000, orbits 3643 / 3238 / 3374 / 2261, balanced bins, naive_wrong 0.35-0.40) and featurised. Z1 holds: zero-shot six-way 12.7 on the base set (chance 16.7), "Below" on every parsed item, 31% unparsed. Saved as `results/c3cfeats_101750_olmo.out` |
 | 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | COMPLETED 41 min (2026-12-02 ~14:40): Stage 2d heads. C1 FAILED (frame 77.7, unchanged from the angle rendering), C2 FAILED (hyb3 +0.93 vs frame, p 0.14, bootstrap 2/5; acc_out -3.3), C3 holds (mlp -17.4), C4 holds for hyb3 only (eq_dev 20.7 vs 21.3, p 0.09). Bracket vs no bracket: +2.24 (p < 0.001, bootstrap 4/5), u_err 12.0 vs 18.1. Saved as `results/c3cheads_101751_olmo.out` |
-| 159841 / 159842 / 159843 | `run_vnfill.sh qwen` / `qwen3` / `olmo` | `vnfill_<id>.out` | PENDING (submitted 2026-12-03): the wave-1 VN head on the blank Stage 1 cells, predictions V1-V4 below |
+| 159841 / 159842 / 159843 | `run_vnfill.sh qwen` / `qwen3` / `olmo` | `vnfill_<id>.out` (saved as `results/vnfill_159841_qwen.out`, `results/vnfill_159842_qwen3.out`) | qwen and qwen3 COMPLETED 2026-12-03 (~20 min each), scored under "Stage 1 fill results, part 1": V1 holds, V2 holds / fails (Qwen3), V3 partly, V4 holds / partly; olmo RUNNING |
 | 159948 | `run_c3_full.sh olmo` | `c3full_<id>.out`, `c3full_olmo_{num,lt,corners}.txt`, dumps `dumps/c3full_olmo_*` | PENDING (submitted 2026-12-03, queued behind the account limit of two running jobs): the complete Stage 2 table from one job, predictions F1-F3 below |
 | 159949 | `run_a3.sh qwen B` | `a3_<id>.out`, `a3_qwen_{cons,supall,supall+cons}.json` + `_preds.jsonl` | Qwen2.5 job B (cons alone, every orientation labelled), predictions QB1-QB3 below |
 | 159950 | `run_a3.sh qwen W front 1,10 1,2` | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | Qwen2.5 seed check, predictions QS1-QS3 below |
@@ -5182,3 +5182,29 @@ Predictions: L1: Llama-3.1-8B is a copier like OLMo and Qwen2.5: moving classes 
 both C files, D4 best element = identity at 6 or more of the 8 orientations. GM1: Gemma-3-12B is at best a partial
 copier like Gemini 3.5 Flash Lite: moving classes < 50 on both files; the invariant classes >= 70. GM2: neither model
 comes within 20 points of the Qwen2.5 extract+rotate pipeline on the moving classes (93-99).
+
+### Stage 1 fill results, part 1: Qwen2.5 and Qwen3 (2026-12-03, jobs 159841 / 159842, `results/vnfill_159841_qwen.out`, `results/vnfill_159842_qwen3.out`)
+
+Mean +- population SD over seeds 0-4, bin accuracy (MAE deg in brackets).
+
+| features / split | Qwen2.5 vn | mlp / decomp (logged) | Qwen3 vn | mlp / decomp (logged) |
+|---|---|---|---|---|
+| last token, random (check) | 88.9 +- 0.9 (10.9) | 90.9 / 92.7 | 78.4 +- 3.0 (20.4) | 85.1 / 86.7 |
+| last token, extrap + span | 90.7 +- 0.7 (10.4) | 91.6 / 91.2 | 77.5 +- 2.1 (20.0) | 83.7 / 84.2 |
+| number token, random | 91.8 +- 1.3 (9.6) | 96.1 / 98.3 | 92.7 +- 4.1 (8.6; seed 0 at 84.5, the other four 93.9-95.2) | 96.1 / 98.5 |
+| number token, extrap strict | 58.7 +- 3.3 (42.3) | 46.9 / 33.4 | 55.7 +- 4.7 (46.2) | 55.4 / 48.5 |
+| number token, objects | 88.1 +- 3.4 (12.3; seed 4 at 81.3) | 93.5 / 98.0 | 94.3 +- 0.7 (7.3) | 96.4 / 97.7 |
+| number token, extrap + span | 93.7 +- 1.7 (7.8) | 96.0 / 97.8 | 96.3 +- 1.1 (5.7) | 96.8 / 97.7 |
+
+Scoring. V1 HOLDS on both: the check cells reproduce the 2026-11-07 values to the decimal (88.9 +- 0.9, 78.4 +- 3.0),
+so the trimmed `train_head.py` is the same code path and every new cell is comparable with the logged tables.
+V2 HOLDS for Qwen2.5 (90.7 vs 91.6 for the mlp, 0.9 under) and FAILS for Qwen3 (77.5 vs 83.7, 6.2 under, more than one
+SD outside the 3-point band): the spanning pairs lift the VN head to where its in-range accuracy is (77.5 ~ 78.4), not
+to where the mlp is; the lever restores each head's own ceiling. V3 PARTLY on both: the direction holds everywhere
+(VN below the mlp and well below decomp in range), the stated band 93-97 is missed on Qwen2.5 random (91.8, within one
+SD of 93) and objects (88.1, five points under, one bad seed) and on Qwen3 random (92.7, one bad seed). V4 HOLDS on
+Qwen3 (55.7 strict; 96.3 with pairs) and PARTLY on Qwen2.5 (58.7 strict holds; 93.7 with pairs is 0.3 under 94, within
+one SD). Unforeseen: on number tokens the VN head is the best head on strict extrapolation for both models (58.7 and
+55.7 against 46.9 / 55.4 mlp and 33.4 / 48.5 decomp), i.e. the equivariant trunk degrades more gracefully out of range
+even though it is worse in range; all three are still far below the 92-98 the spanning pairs give, so the Stage 1
+conclusion (no head extrapolates without pairs) is unchanged. OLMo (job 159843) pending.

@@ -118,18 +118,21 @@ a quarter of the time it does not recognise that the facing must be applied. Hea
 | features | split | mlp | decomp | VN (wave 1) |
 |---|---|---|---|---|
 | Qwen2.5 last token | random / objects / extrapolation (theta >= 270 unseen) | 90.9 / 86.9 / 59.4 | 92.7 / 88.7 / 50.0 | 88.9 / 82.3 / 51.8 |
-| Qwen2.5 last token | extrapolation + unlabelled spanning pairs | 91.6 | 91.2 | |
-| Qwen2.5 number tokens | random / objects / extrap / extrap + pairs | 96.1 / 93.5 / 46.9 / 96.0 | 98.3 / 98.0 / 33.4 / 97.8 | |
-| Qwen3-8B last token | random / objects / extrap / extrap + pairs | 85.1 / 81.0 / 47.7 / 83.7 | 86.7 / 84.8 / 42.4 / 84.2 | 78.4 / 72.5 / 48.4 |
-| OLMo-2 last token | random / objects / extrap / extrap + pairs | 88.2 / 78.0 / 55.0 / 85.0 | 89.0 / 79.4 / 36.5 / 85.7 | 84.0 / 65.8 / 55.7 |
-| OLMo-2 number tokens | random / objects / extrap / extrap + pairs | 97.0 / 96.2 / 38.4 / 96.6 | 99.2 / 98.8 / 27.3 / 99.2 | |
+| Qwen2.5 last token | extrapolation + unlabelled spanning pairs | 91.6 | 91.2 | 90.7 |
+| Qwen2.5 number tokens | random / objects / extrap / extrap + pairs | 96.1 / 93.5 / 46.9 / 96.0 | 98.3 / 98.0 / 33.4 / 97.8 | 91.8 / 88.1 / 58.7 / 93.7 |
+| Qwen3-8B last token | random / objects / extrap / extrap + pairs | 85.1 / 81.0 / 47.7 / 83.7 | 86.7 / 84.8 / 42.4 / 84.2 | 78.4 / 72.5 / 48.4 / 77.5 |
+| Qwen3-8B number tokens | random / objects / extrap / extrap + pairs | 96.1 / 96.4 / 55.4 / 96.8 | 98.5 / 97.7 / 48.5 / 97.7 | 92.7 / 94.3 / 55.7 / 96.3 |
+| OLMo-2 last token | random / objects / extrap / extrap + pairs | 88.2 / 78.0 / 55.0 / 85.0 | 89.0 / 79.4 / 36.5 / 85.7 | 84.0 / 65.8 / 55.7 / (job 159843 running) |
+| OLMo-2 number tokens | random / objects / extrap / extrap + pairs | 97.0 / 96.2 / 38.4 / 96.6 | 99.2 / 98.8 / 27.3 / 99.2 | (job 159843 running) |
 
-Blank VN cells are not missing runs. The plain wave-1 VN head (`vn_head.py`) was run on last-token features and the
-three original splits only; by the time the spanning-pair split and the number-token features were added (waves 2-3) it
-had already come out worst of the three heads on every model, so those runs used `mlp` and `decomp` alone. On the
-number-token features the VN-style head that did run was `vnprod` (one readout per digit token, products within the
-bank; design note section 8, "Rich digit-token features"), a different architecture, and it is kept out of this column so that the column compares
-like with like; its numbers are in the design note. The redesigned VN head returned as `vnhyb` in waves 4-5b (below).
+The VN column is the wave-1 VN head (`vn_head.py`, 5000 steps). Its cells for the spanning-pair split and the number-token
+features were not part of the 2026-11-07 tables (the head had come out worst on last-token features, so the later splits
+ran with `mlp` and `decomp` only) and were filled on 2026-12-03 by `run_vnfill.sh` with the same data, seeds and step
+count (jobs 159841-159843; predictions V1-V4 in the design note). Readings: the spanning pairs work for the VN head too
+(Qwen2.5 90.7 against 91.6 for the mlp; on Qwen3 the gap is 6 points); on number tokens the VN head stays 3-5 points under
+the mlp in range and never reaches `decomp`, but it is the best head on strict extrapolation there (58.7 / 55.7 against
+46.9 / 55.4 for the mlp and 33.4 / 48.5 for `decomp`), which is still a failure of every head. The redesigned VN head
+returned as `vnhyb` in waves 4-5b (below).
 
 No head extrapolates to an unseen facing range (the LLM state does not factorise into a theta part and a beta part), and
 a consistency loss on unlabelled orbit pairs that cross into the unseen range restores in-distribution accuracy; 3% of

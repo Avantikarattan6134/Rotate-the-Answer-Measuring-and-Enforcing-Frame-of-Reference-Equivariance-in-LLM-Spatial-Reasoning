@@ -76,6 +76,7 @@ Condition names: `base`, `sup`, `sup+cons`, `cons`, `supall`, `supall+cons` (lab
 | `qwen3_num_base.jsonl`, `qwen3_num_orbit.jsonl`, `qwen3_rich_*.jsonl`, `qwen3_orbit.jsonl` | `run_numfeats.sh`, `run_rich.sh` | item files behind the number-token and rich digit-token features (arrays not committed) | 2026-11-07 | 8 |
 | `headolmo_65618727.out` | `run_head_olmo.sh` | OLMo-2 Stage 1 heads, 3 seeds | 2026-11-07 | 8, OLMo third family |
 | `final_65619637_qwen.out`, `final_65619639_qwen3.out`, `final_65619640_olmo.out` | `run_final.sh` | five-seed tables, three models, last-token and number-token features | 2026-11-07 | 8, final tables |
+| `vnfill_159841_qwen.out`, `vnfill_159842_qwen3.out` | `run_vnfill.sh` | wave-1 VN head on the Stage 1 cells it was never run on (extrap + pairs, number tokens), 5 seeds | 2026-12-03 | Stage 1 fill results, part 1 |
 | `canon_65626033.out` | `run_canon.sh` | levers 1 (readout consistency) and 2 (test-time canonicalisation) | 2026-11-07 | 8, levers |
 | `reach_65636888_qwen.out`, `reach_65636890_olmo.out` | `run_reach.sh` | reach of the consistency pairs | 2026-11-07 | 8, wave 2 |
 | `eff_65636889_qwen.out` | `run_eff.sh` | data efficiency of the spanning pairs | 2026-11-07 | 8, wave 2 |
