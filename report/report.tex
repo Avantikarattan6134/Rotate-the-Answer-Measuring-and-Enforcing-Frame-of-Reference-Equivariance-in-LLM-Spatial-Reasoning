@@ -602,7 +602,10 @@ OLMo-2 digits & mlp & 97.0 & 96.2 & 38.4 & 96.6 \\
 \end{tabular}
 \caption{Stage 1 heads on frozen features, bin accuracy, mean of five seeds (SD 0.1--3.3). ``extrap.'': train $\theta <
 270^\circ$, test $\theta \geq 270^\circ$, no unlabelled pairs; ``+pairs'': the consistency loss sees unlabelled orbit pairs
-that cross into the unseen range. Zero-shot one-word on the same items: 21.5 (Qwen2.5), 22.9 (OLMo-2).}
+that cross into the unseen range. Blank cells: the wave-1 VN head was run on last-token features and the three original
+splits only, before the pairs split and the digit-token features existed (\Sef{sec:a4}); on digit features the VN-style
+head that ran was a different architecture (vnprod) and is reported in the lab log, not here. Zero-shot one-word on the
+same items: 21.5 (Qwen2.5), 22.9 (OLMo-2).}
 \label{tab:stage1}
 \end{table}
 

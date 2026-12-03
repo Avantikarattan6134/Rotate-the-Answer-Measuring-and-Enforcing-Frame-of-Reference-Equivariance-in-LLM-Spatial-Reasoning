@@ -124,6 +124,13 @@ a quarter of the time it does not recognise that the facing must be applied. Hea
 | OLMo-2 last token | random / objects / extrap / extrap + pairs | 88.2 / 78.0 / 55.0 / 85.0 | 89.0 / 79.4 / 36.5 / 85.7 | 84.0 / 65.8 / 55.7 |
 | OLMo-2 number tokens | random / objects / extrap / extrap + pairs | 97.0 / 96.2 / 38.4 / 96.6 | 99.2 / 98.8 / 27.3 / 99.2 | |
 
+Blank VN cells are not missing runs. The plain wave-1 VN head (`vn_head.py`) was run on last-token features and the
+three original splits only; by the time the spanning-pair split and the number-token features were added (waves 2-3) it
+had already come out worst of the three heads on every model, so those runs used `mlp` and `decomp` alone. On the
+number-token features the VN-style head that did run was `vnprod` (one readout per digit token, products within the
+bank; design note section 8, "Rich digit-token features"), a different architecture, and it is kept out of this column so that the column compares
+like with like; its numbers are in the design note. The redesigned VN head returned as `vnhyb` in waves 4-5b (below).
+
 No head extrapolates to an unseen facing range (the LLM state does not factorise into a theta part and a beta part), and
 a consistency loss on unlabelled orbit pairs that cross into the unseen range restores in-distribution accuracy; 3% of
 those pairs (about 190) recover 60-75% of the gap. Test-time canonicalisation (predict on the orbit sibling whose facing is
