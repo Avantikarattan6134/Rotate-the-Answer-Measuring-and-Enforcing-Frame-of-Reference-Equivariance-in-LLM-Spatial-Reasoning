@@ -5221,3 +5221,6 @@ have downloaded 15 GB into a full home. Jobs 159949 / 159950 cancelled and resub
 Llama runs use the same setting; the token stays in `~/hf/token` / `~/.huggingface/token` and is read by `run_qa.sh`.
 Both licences granted 2026-12-03 (Gemma at once, Meta within the hour). transformers in the venv is 5.22.1, so Gemma 3
 loads through `AutoModelForCausalLM`.
+The `.refs` files of the blob store name only the three known models (OLMo 3 blobs, Qwen2.5 4, Qwen3 6), so the store
+and the two broken model folders are deleted (2026-12-03 evening); nothing in the queue reads from `~/hf` any more.
+Rule from now on: every GPU job is submitted with `HF_HOME=/tmp/arattan_hf` (weights on node-local disk).
