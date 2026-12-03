@@ -108,4 +108,5 @@ Condition names: `base`, `sup`, `sup+cons`, `cons`, `supall`, `supall+cons` (lab
 | `c3cfeats_101750_olmo.out` | `run_c3c_feats.sh olmo` | Stage 2d: corners rendering, generation, zero-shot, features | 2026-12-02 | Stage 2d results, part 1 |
 | `c3cheads_101751_olmo.out` | `run_c3c_heads.sh olmo` | Stage 2d: the heads on the corners rendering | 2026-12-02 | Stage 2d results, part 2 |
 | `c3full_175553_olmo_num.out` | `run_c3_full.sh olmo num` | the single-job Stage 2 table, digit-token set: eight heads, five seeds, paired tests vs frame and vs mlp | 2026-12-03 | Stage 2 full table, part 1 |
+| `c3full_175554_olmo_lt.out` | `run_c3_full.sh olmo lt` | the single-job Stage 2 table, last-token set: eight heads, five seeds, paired tests vs frame and vs mlp; every logged cell reproduced | 2026-12-03 | Stage 2 full table, part 2 |
 | `c3full_159948_olmo_timeout.out` | `run_c3_full.sh olmo` | the single-job Stage 2 table: digit-token set up to vnd3 seed 3, then the 4 h limit (same thread cause); rerun per set as jobs 175553-175555 | 2026-12-03 | Results of the 2026-12-03 GPU jobs, last paragraph |

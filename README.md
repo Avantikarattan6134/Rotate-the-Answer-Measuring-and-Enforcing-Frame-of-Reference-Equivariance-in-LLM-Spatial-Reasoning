@@ -150,9 +150,9 @@ pooling; waves 4-5b) matches `decomp` at 15 seeds (94.16 vs 94.01, p 0.5) and is
 deviation 8.0 vs 9.6 degrees, bin-flip rate 0.074 vs 0.092, both p < 0.001); both beat the mlp by 4 points (p < 0.001).
 
 **Stage 2 (yaw + pitch, SO(3), six bins; "Stage 2" sections).** OLMo-2 zero-shot is a constant "Below" (16.8 six-way,
-both perspectives). Heads, 5 seeds, held-out scenes. The number-token column is from the single-job rerun of 2026-12-03
-(job 175553, all eight heads, same five seeds), which reproduced every earlier cell to the decimal; the last-token and
-corners columns are being rerun the same way (jobs 175554, 175555) and will replace the per-job cells:
+both perspectives). Heads, 5 seeds, held-out scenes. The number-token and last-token columns are from the single-job reruns
+of 2026-12-03 (jobs 175553 and 175554, all eight heads, same five seeds), which reproduced every earlier cell to the
+decimal; the corners column is being rerun the same way (job 175555) and will replace the per-job cells:
 
 | head | number tokens: acc / out-of-range / eq_dev deg | last token: acc / out-of-range / eq_dev deg | corners rendering (frame implicit), last token: acc / out / eq_dev |
 |---|---|---|---|

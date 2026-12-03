@@ -364,6 +364,7 @@ if __name__ == "__main__":
     p.add_argument("--configs", nargs="+", default=["mlp:none", "mlp:out", "vn:none", "vn:out", "vn:feat"])
     p.add_argument("--eq-weight", type=float, default=1.0)
     p.add_argument("--seeds", type=int, default=3)
+    p.add_argument("--seed-start", type=int, default=0, help="first seed; seeds run seed_start .. seed_start+seeds-1 (same per-seed numbers as one run of all seeds)")
     p.add_argument("--steps", type=int, default=2000)
     p.add_argument("--k", type=int, default=32)
     p.add_argument("--K", type=int, default=8, help="arrows per angle for the vnhyb head")
@@ -410,7 +411,7 @@ if __name__ == "__main__":
             for o in opts:
                 assert o.startswith("bin"), f"unknown config option {o!r} in {cfg}"
                 lam_bin = float(o[3:])
-            for seed in range(args.seeds):
+            for seed in range(args.seed_start, args.seed_start + args.seeds):
                 l_items, l_feats = a_items, a_feats
                 if args.label_frac < 1.0:                   # fewer labels, same test set and same pairs
                     sel = np.random.default_rng(1000 + seed).random(len(a_items)) < args.label_frac

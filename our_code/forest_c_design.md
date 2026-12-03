@@ -2616,7 +2616,7 @@ reason to expect the up arrow to improve.
 | 159950 -> 160510 | `run_a3.sh qwen W front 1,10 1,2` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2026-12-03 (~2.1 h; saved as `results/a3_160510_qwen_W_seeds.out`): QS1-QS3 hold; first-person camera 26.5 / 39.7 / 42.9 / 60.6. Scored under "Results of the 2026-12-03 GPU jobs" |
 | 161264 / 161266 | `run_qa.sh gemma` / `run_qa.sh llama` (`HF_HOME=/tmp/arattan_hf`) | `qa_<id>.out`, `gemma_qa_*.jsonl`, `llama_qa_*.jsonl`, `*_feats.npy` | COMPLETED 2026-12-03 (saved as `results/qa_161264_gemma.out`, `results/qa_161266_llama.out`; token line "present", Gemma loaded on transformers 5.22.1): one-word zero-shot on the four QA files + orbit metrics + probes. L1 FAILS (Llama is a partial copier: invariants 68-83, rot180 / swap L/R best), GM1 holds, GM2 holds. Scored under "Results of the 2026-12-03 GPU jobs" |
 | 175552 | `run_vnfill.sh olmo "1 2 3"` (threads pinned, block 0 skipped) | `vnfill_175552.out` | RUNNING from 2026-12-03 ~11:00 on gl3133, header `threads 8`; the OLMo VN cells (V1-V4 for OLMo) |
-| 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 COMPLETED 2026-12-03 ~12:20 (78 min, `threads 8`; saved as `results/c3full_175553_olmo_num.out`): digit-token set, every logged cell reproduced to the decimal, blanks filled (F1 holds on this set). 175554 lt running from ~12:20, 175555 corners queued. F2, F3 await 175555 |
+| 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 COMPLETED 2026-12-03 ~12:20 (78 min, `threads 8`; saved as `results/c3full_175553_olmo_num.out`): digit-token set, every logged cell reproduced to the decimal, blanks filled (F1 holds on this set). 175554 COMPLETED 2026-12-03 ~13:55 (~95 min; saved as `results/c3full_175554_olmo_lt.out`): last-token set, every logged cell reproduced to the decimal (F1 holds on two of three sets). 175555 corners running from ~13:55. F2, F3 await 175555 |
 | 175552 (cont.) | | | still ~30 min per 5000-step VN run with `threads 8` (3 runs in 92 min), so the 25 runs cannot fit one 4 h job; block 2 split into 2a / 2b / 2c in `run_vnfill.sh`, and blocks "2a", "2b", "2c", "3" submitted as four more jobs (~2.5 h each). 175552 is left to finish block 1 (its block-2 part is redundant) |
 | 182140 / 182141 / 182142 / 182143 | `run_vnfill.sh olmo 2a` / `2b` / `2c` / `3` | `vnfill_<id>.out` | submitted 2026-12-03 ~12:50, queued behind the two-job limit; OLMo VN head on number tokens: random / extrap / objects / extrap + span, 5 seeds each |
 
@@ -5385,3 +5385,30 @@ Timing note for the fill jobs: with the threads pinned the OLMo VN head still ta
 last-token features are 4096-d against Qwen's 3584-d, which does not explain a 4x gap; whatever the cause, 25 runs do not
 fit a 4 h job, so `run_vnfill.sh` now accepts 2a / 2b / 2c for the three splits of block 2 and the remaining OLMo work
 runs as four one-block jobs ("2a", "2b", "2c", "3", ~2.5 h each) behind 175552, which is left to complete block 1.
+
+Later the same afternoon: 175552 had four of its five block-1 seeds after 3 h 18 min (~50 min per seed on gl3133, slower
+than the 30 min of its first three), so the fifth seed may not finish before the 4 h kill. To make a missing seed cost
+one short job rather than a 4 h rerun, `train_head.py` gained `--seed-start` (default 0; the loop runs seed_start ..
+seed_start + seeds - 1, so nothing changes for existing command lines) and `run_vnfill.sh` takes two optional trailing
+arguments, first seed and number of seeds: `sbatch run_vnfill.sh olmo 1 4 1` runs seed 4 of block 1 alone. Training is
+deterministic per seed, so a seed run alone is identical to the same seed inside a five-seed run (the 175553 / 175554
+reruns show this across nodes). The pending jobs 182140-182143 run the script copy sbatch took at submission and the
+old command line, which gives seed 0 to 4 as before.
+
+### Stage 2 full table, part 2: last token (2026-12-03, job 175554, `results/c3full_175554_olmo_lt.out`, ~95 min with the threads pinned)
+
+Same eight heads, xscenes, five seeds, 2000 steps, readout + span1, on the noisy last-token features (12472 x 4096). Mean
+acc / acc_out / eq_dev (deg) / eq_err90: mlp 70.4 / 64.3 / 21.3 / 0.231; naive 60.7 / 57.1 / 32.5 / 0.242; frame 77.9 /
+73.5 / 14.7 / 0.181; vn3 75.5 / 69.1 / 17.2 / 0.229; lie3 75.8 / 69.9 / 17.0 / 0.229; liefu3 77.2 / 72.0 / 15.8 / 0.209;
+vnd3 77.2 / 72.8 / 15.2 / 0.199; hyb3 78.0 / 74.3 / 14.2 / 0.186. Paired vs frame (acc, p): mlp -7.51 (< 0.001, lost on
+5/5 seeds), naive -17.16 (< 0.001), vn3 -2.39 (0.012), lie3 -2.10 (0.103), liefu3 -0.70 (0.391), vnd3 -0.63 (0.459), hyb3
++0.14 (0.816); acc_out: vn3 -4.35 (0.015), lie3 -3.60 (0.033), liefu3 -1.53 (0.218), vnd3 -0.71 (0.512), hyb3 +0.81
+(0.345); eq_dev: vn3 +2.54 deg (0.005), lie3 +2.26 (0.004), liefu3 +1.08 (0.103), vnd3 +0.46 (0.311), hyb3 -0.46 (0.217).
+Vs mlp: every structured head +5.1 to +7.6 (p < 0.001, bootstrap win 1.000 on every seed, all heads), naive -9.65.
+
+F1 HOLDS on this set too: all 24 logged cells (Stage 2 for mlp, naive, frame, vn3, lie3; Stage 2b for liefu3; Stage 2c for
+vnd3, hyb3) reproduce to the decimal, as do the paired numbers quoted in the report (vn3 -2.4, p 0.012; hyb3 vs frame p
+0.82; hyb3 eq_dev 0.9 deg below vnd3). The last-token column of the Stage 2 table had no blank cells, so nothing is
+filled; its provenance is now one job (175554) instead of three. Reading unchanged: on noisy features the single-lift
+locatum (vnd3, hyb3) closes the vn3 gap to frame, the cross-bank bracket adds equivariance at equal accuracy, and the
+in-mixer bracket (lie3) does not help. F1 is scored in full once 175555 (corners) is in.
