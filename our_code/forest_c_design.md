@@ -2614,6 +2614,7 @@ reason to expect the up arrow to improve.
 | 159948 | `run_c3_full.sh olmo` | `c3full_<id>.out`, `c3full_olmo_{num,lt,corners}.txt`, dumps `dumps/c3full_olmo_*` | PENDING (submitted 2026-12-03, queued behind the account limit of two running jobs): the complete Stage 2 table from one job, predictions F1-F3 below |
 | 159949 -> 160509 | `run_a3.sh qwen B` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_{cons,supall,supall+cons}.json` + `_preds.jsonl` | Qwen2.5 job B (cons alone, every orientation labelled), predictions QB1-QB3 below |
 | 159950 -> 160510 | `run_a3.sh qwen W front 1,10 1,2` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | Qwen2.5 seed check, predictions QS1-QS3 below |
+| 161264 / 161266 | `run_qa.sh gemma` / `run_qa.sh llama` (`HF_HOME=/tmp/arattan_hf`) | `qa_<id>.out`, `gemma_qa_*.jsonl`, `llama_qa_*.jsonl`, `*_feats.npy` | PENDING (submitted 2026-12-03 evening): one-word zero-shot on the four QA files + orbit metrics + probes, predictions L1 / GM1 / GM2 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
