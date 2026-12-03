@@ -5166,3 +5166,19 @@ The team wants no empty cell in the report tables. Inventory and remedy, with pr
 6. Gemini thinking row: filled when the file completes (Dec 4, G2).
 7. The "all" accuracy of the A1 table moved into the group headers; the copy-baseline row of the ladder table names
    the rule instead of leaving the model and shot cells empty.
+
+### Llama-3.1-8B-Instruct and Gemma-3-12B-it, one-word zero-shot (planned 2026-12-03, `run_qa.sh llama|gemma`)
+
+Both were in the proposal and dropped for want of a Hugging Face token on the cluster. `run_qa.sh` now takes `llama`
+and `gemma`, and exports the token written by `huggingface-cli login` (file `~/hf/token`, never echoed). Constraints:
+both models are gated (licence acceptance on huggingface.co by the account holder); home is at 73 / 80 GiB with the two
+Qwen models (31 GB) in `~/hf`, so the weights (16 GB Llama, 24 GB Gemma) go to a different `HF_HOME` chosen at
+submission (`HF_HOME=<path> sbatch run_qa.sh llama`); Gemma 3 loads through `AutoModelForCausalLM` only on a recent
+transformers, which the 32-item smoke test at the start of the job settles in two minutes. Scope: the one-word zero-shot
+rung only (row 1 of the ladder) plus the orbit metrics and the probes the script already runs; no CoT, no few-shot,
+no extract+rotate for these two.
+
+Predictions: L1: Llama-3.1-8B is a copier like OLMo and Qwen2.5: moving classes <= 35 and invariant classes >= 85 on
+both C files, D4 best element = identity at 6 or more of the 8 orientations. GM1: Gemma-3-12B is at best a partial
+copier like Gemini 3.5 Flash Lite: moving classes < 50 on both files; the invariant classes >= 70. GM2: neither model
+comes within 20 points of the Qwen2.5 extract+rotate pipeline on the moving classes (93-99).

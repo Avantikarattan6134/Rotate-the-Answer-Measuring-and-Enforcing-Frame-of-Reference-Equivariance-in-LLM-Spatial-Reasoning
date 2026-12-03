@@ -21,8 +21,14 @@ case $1 in
   olmo)  M=allenai/OLMo-2-1124-7B-Instruct ;;
   qwen)  M=Qwen/Qwen2.5-7B-Instruct ;;
   qwen3) M=Qwen/Qwen3-8B ;;                  # thinking block disabled (enable_thinking=False)
-  *) echo "usage: sbatch run_qa.sh olmo|qwen|qwen3 [qa|cot] [0|4]"; exit 1 ;;
+  llama) M=meta-llama/Llama-3.1-8B-Instruct ;;   # gated: licence accepted on huggingface.co + token (see below)
+  gemma) M=google/gemma-3-12b-it ;;              # gated, 24 GB in bf16; Gemma has no system turn (instruction is in the user turn already)
+  *) echo "usage: sbatch run_qa.sh olmo|qwen|qwen3|llama|gemma [qa|cot] [0|4]"; exit 1 ;;
 esac
+# Gated models: the token written by  huggingface-cli login  (with HF_HOME=~/hf) is read from ~/hf/token and exported, so
+# it is found even when HF_HOME points at scratch for the weights. The token is never printed.
+if [ -z "$HF_TOKEN" ] && [ -f ~/hf/token ]; then export HF_TOKEN=$(cat ~/hf/token); fi
+if [ -n "$HF_TOKEN" ]; then echo "hf token: present"; else echo "hf token: none"; fi
 MODE=${2:-qa}; SHOTS=${3:-0}
 P=$1_$MODE; [ "$SHOTS" = 0 ] || P=$P$SHOTS
 if [ "$MODE" = cot ]; then OPTS="--prompt cot --shots $SHOTS --max-new-tokens 200 --batch-size 32"; FEATS=""
