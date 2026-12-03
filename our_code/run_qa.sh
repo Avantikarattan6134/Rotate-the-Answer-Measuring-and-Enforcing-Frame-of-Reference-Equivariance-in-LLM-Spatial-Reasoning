@@ -27,7 +27,8 @@ case $1 in
 esac
 # Gated models: the token written by  huggingface-cli login  (with HF_HOME=~/hf) is read from ~/hf/token and exported, so
 # it is found even when HF_HOME points at scratch for the weights. The token is never printed.
-if [ -z "$HF_TOKEN" ] && [ -f ~/hf/token ]; then export HF_TOKEN=$(cat ~/hf/token); fi
+for T in ~/hf/token ~/.huggingface/token ~/.cache/huggingface/token; do
+  if [ -z "$HF_TOKEN" ] && [ -f $T ]; then export HF_TOKEN=$(cat $T); fi; done
 if [ -n "$HF_TOKEN" ]; then echo "hf token: present"; else echo "hf token: none"; fi
 MODE=${2:-qa}; SHOTS=${3:-0}
 P=$1_$MODE; [ "$SHOTS" = 0 ] || P=$P$SHOTS
