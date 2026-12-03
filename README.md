@@ -51,7 +51,7 @@ class is 25; the copy baseline is 25 on moving and 100 on invariant classes.
 | Qwen2.5-7B | CoT | 0 | 32.3 / 33.6; 38.6 / 41.4 | 71.0 / 75.0; 77.7 / 75.0 | 52.0 / 59.7 | 70.3 / 82.9 | 66381682 |
 | Qwen2.5-7B | CoT | 4 | 36.7 / 35.7; 41.7 / 44.3 | 72.6 / 72.7; 65.4 / 58.5 | 54.6 / 54.2 | 61.0 / 74.5 | 66411230 |
 | Qwen3-8B (no thinking) | one-word | 0 | 25.9 / 27.0; 26.4 / 30.9 | 59.9 / 82.8; 50.8 / 66.0 | 44.3 / 40.9 | 43.3 / 60.1 | 66158 |
-| copy baseline | | | 25 everywhere | 100 everywhere | 62.5 / 65.5 | 100 / 100 | |
+| copy baseline (answer = the stated relation) | copy | - | 25 everywhere | 100 everywhere | 62.5 / 65.5 | 100 / 100 | - |
 | OLMo-2-7B | extract + rotate (context only) | 2 | 96.4 / 66.6; 64.9 / 52.9 | 66.0 / 64.6; 100 / 94.5 | 79.3 / 82.8 | 100 / 100 | 66365007 |
 | Qwen2.5-7B | extract + rotate (context only) | 2 | 98.7 / 97.1; 93.3 / 87.5 | 93.4 / 87.3; 100 / 100 | 95.6 / 96.6 | 100 / 100 | 66365008 |
 | Qwen3-8B | extract + rotate (context only) | 2 | 100 / 100; 100 / 100 | 100 / 100; 100 / 100 | 100 / 100 | 100 / 100 | 66159 |

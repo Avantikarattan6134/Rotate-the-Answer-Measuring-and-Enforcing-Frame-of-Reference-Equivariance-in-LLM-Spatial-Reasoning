@@ -2610,6 +2610,10 @@ reason to expect the up arrow to improve.
 | 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out` (saved as `results/c3hyb_100876_olmo.out`), `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | COMPLETED 1:34 (2026-12-02 ~13:00): Stage 2c. H1 FAILED (hyb3 ties frame: +0.14, p 0.82; readout predictions held: d_err 15.5 vs 15.2, u_err 7.5 vs 8.2), H2 holds (vnd3 between, closer to hyb3), H3 holds in substance (99.5-99.7; one pair p 0.025 at -0.11), H4 holds (hyb3 eq_dev 14.2 vs frame 14.7). Bracket vs no bracket at equal accuracy: eq_dev -0.9 (p 0.005), eq_err90 -0.013 (p 0.026) |
 | 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | COMPLETED 17 min (2026-12-02 ~13:55): Stage 2d corners rendering generated (base 2000, orbits 3643 / 3238 / 3374 / 2261, balanced bins, naive_wrong 0.35-0.40) and featurised. Z1 holds: zero-shot six-way 12.7 on the base set (chance 16.7), "Below" on every parsed item, 31% unparsed. Saved as `results/c3cfeats_101750_olmo.out` |
 | 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | COMPLETED 41 min (2026-12-02 ~14:40): Stage 2d heads. C1 FAILED (frame 77.7, unchanged from the angle rendering), C2 FAILED (hyb3 +0.93 vs frame, p 0.14, bootstrap 2/5; acc_out -3.3), C3 holds (mlp -17.4), C4 holds for hyb3 only (eq_dev 20.7 vs 21.3, p 0.09). Bracket vs no bracket: +2.24 (p < 0.001, bootstrap 4/5), u_err 12.0 vs 18.1. Saved as `results/c3cheads_101751_olmo.out` |
+| 159841 / 159842 / 159843 | `run_vnfill.sh qwen` / `qwen3` / `olmo` | `vnfill_<id>.out` | PENDING (submitted 2026-12-03): the wave-1 VN head on the blank Stage 1 cells, predictions V1-V4 below |
+| (to submit) | `run_c3_full.sh olmo` | `c3full_<id>.out`, `c3full_olmo_{num,lt,corners}.txt`, dumps `dumps/c3full_olmo_*` | the complete Stage 2 table from one job, predictions F1-F3 below |
+| (to submit) | `run_a3.sh qwen B` | `a3_<id>.out`, `a3_qwen_{cons,supall,supall+cons}.json` + `_preds.jsonl` | Qwen2.5 job B (cons alone, every orientation labelled), predictions QB1-QB3 below |
+| (to submit) | `run_a3.sh qwen W front 1,10 1,2` | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | Qwen2.5 seed check, predictions QS1-QS3 below |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -5128,3 +5132,37 @@ Predictions, written before the jobs run:
 
 Scoring rule: a prediction holds if the five-seed mean is inside the stated range; partly if within one pooled seed-SD
 of the boundary; fails otherwise. Results and the filled table rows go below this entry when the three jobs are done.
+
+### Filling every blank table cell before the Dec 6 presentation (planned 2026-12-03)
+
+The team wants no empty cell in the report tables. Inventory and remedy, with predictions written before any job runs:
+
+1. Stage 1 VN cells: `run_vnfill.sh` (jobs 159841-159843, V1-V4 above).
+2. A1 table (report Table 1): the Qwen2.5 and Qwen3 rows were summaries with blank eq_err / orbit / D4 cells. Filled
+   2026-12-03 from the existing prediction files (`results/qwen_qa_C-split_*.jsonl`, job 66313446;
+   `results/qwen3_qa_C-split_*.jsonl`, job 66158) with `forest_orbits.py`; no new data. Per-class numbers: Qwen2.5
+   relatum ext-intr 94.1 / 10.8 / 81.0, ext-rel 27.4 / 82.1 / 3.4, int-intr 97.1 / 5.6 / 89.8, int-rel 27.5 / 93.6 / 0.0;
+   camera ext-intr 29.6 / 86.9 / 0.9, ext-rel 90.6 / 18.1 / 66.7, int-intr 30.7 / 92.2 / 1.6, int-rel 95.1 / 6.0 / 88.3;
+   D4 best = identity at every orientation except ext-rel back (swap F/B 56.0). Qwen3 relatum ext-intr 59.9 / 42.1 /
+   29.6, ext-rel 25.9 / 83.1 / 0.7 (rot180 at all four orientations), int-intr 82.8 / 23.8 / 59.4, int-rel 27.0 / 82.6 /
+   1.6; camera ext-intr 26.4 / 81.8 / 0.4 (identity 2, rot180 2), ext-rel 50.8 / 57.1 / 14.9, int-intr 30.9 / 81.2 / 0.0,
+   int-rel 66.0 / 47.8 / 23.4 (acc / eq_err all pairs / orbits consistent).
+3. Stage 2 table: naive and lie3 were never run on the corners rendering, and the Stage 2b/2c logs did not record
+   acc_out for liefu3 / vnd3 / hyb3 on digit tokens. `run_c3_full.sh olmo` runs all eight heads on all three feature
+   sets with the same five seeds in one job, and the report table is then taken from that job alone. Predictions:
+   F1: every cell that was logged before is reproduced within one seed-SD (same code path, deterministic per seed).
+   F2: naive on the corners rendering is below the mlp (60.3): the coordinate-wise rule has nothing to read when the
+   frame is not stated; predicted 40-58. F3: lie3 on corners sits inside the VN family band, at or above vn3 and within
+   2 points of liefu3 (77.0): the bracket effect (+2.2) is a family property, not specific to the cross-bank variant.
+4. A3 table: the Qwen2.5 column has no supall / supall+cons / cons rows (job B ran on OLMo only). `run_a3.sh qwen B`.
+   Predictions: QB1: supall reaches 100 / 100 on the moving classes at every orientation and the template-camera cell
+   stays at or above 90 (OLMo: 100). QB2: supall+cons lowers the template-camera cell by 15 or more points against
+   supall (OLMo 100 -> 73.5), with the moving classes unchanged. QB3: cons alone is at chance on the moving classes
+   (20-40) and does not lift the template-camera cell above 40 (OLMo 22.3).
+5. A3 seed spread on Qwen2.5 (the OLMo seed check carried the claim alone): `run_a3.sh qwen W front 1,10 1,2`, four
+   runs, weight 10 has no seed 0. Predictions mirror S1-S3: QS1: unlabelled moving >= 92 in all four runs. QS2: the
+   three weight-1 template-camera values (52.7 at seed 0 plus two) span >= 15 points and overlap the weight-10 pair.
+   QS3: A-split relatum R% >= 80 in both weight-10 seeds.
+6. Gemini thinking row: filled when the file completes (Dec 4, G2).
+7. The "all" accuracy of the A1 table moved into the group headers; the copy-baseline row of the ladder table names
+   the rule instead of leaving the model and shot cells empty.

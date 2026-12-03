@@ -325,34 +325,46 @@ back. Two thousand Adam steps, five seeds (fifteen for the final Stage 1 compari
 
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{llrrrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrl}
 \toprule
-file & class & acc & eq\_err & orbits cons. & $D_4$ best \\
+file & class & acc & eq\_err & orb. & $D_4$ best (of 4 orient.) \\
 \midrule
-\multicolumn{6}{l}{\emph{OLMo-2-7B, one-word zero-shot}} \\
-rel. & ext.\ intrinsic (inv.) & 97.1 & 3.7 & 93.7 & identity \\
-rel. & ext.\ relative (moving) & 25.4 & 98.2 & 0.0 & identity \\
-rel. & int.\ intrinsic (inv.) & 100 & 0.0 & 100 & identity \\
-rel. & int.\ relative (moving) & 25.0 & 100 & 0.0 & identity \\
-rel. & all (copy baseline 62.5) & 61.4 & & & \\
-cam. & ext.\ intrinsic (moving) & 25.4 & 98.8 & 0.0 & identity \\
-cam. & ext.\ relative (inv.) & 98.6 & 2.0 & 96.6 & identity \\
-cam. & int.\ intrinsic (moving) & 25.0 & 100 & 0.0 & identity \\
-cam. & int.\ relative (inv.) & 100 & 0.0 & 100 & identity \\
-cam. & all (copy baseline 65.5) & 65.0 & & & \\
+\multicolumn{6}{l}{\emph{OLMo-2-7B, one-word zero-shot; all: rel.\ 61.4, cam.\ 65.0}} \\
+rel. & ext.\ intrinsic (inv.) & 97.1 & 3.7 & 93.7 & identity 4 \\
+rel. & ext.\ relative (mov.) & 25.4 & 98.2 & 0.0 & identity 4 \\
+rel. & int.\ intrinsic (inv.) & 100 & 0.0 & 100 & identity 4 \\
+rel. & int.\ relative (mov.) & 25.0 & 100 & 0.0 & identity 4 \\
+cam. & ext.\ intrinsic (mov.) & 25.4 & 98.8 & 0.0 & identity 4 \\
+cam. & ext.\ relative (inv.) & 98.6 & 2.0 & 96.6 & identity 4 \\
+cam. & int.\ intrinsic (mov.) & 25.0 & 100 & 0.0 & identity 4 \\
+cam. & int.\ relative (inv.) & 100 & 0.0 & 100 & identity 4 \\
 \midrule
-\multicolumn{6}{l}{\emph{Qwen2.5-7B, one-word zero-shot (moving / invariant)}} \\
-rel. & moving 27.4 / 27.5; invariant 94.1 / 97.1 & 60.9 & 82--94 / 6--11 & & identity 15/16 \\
-cam. & moving 29.6 / 30.7; invariant 90.6 / 95.1 & 62.9 & 87--92 / 6--18 & & \\
+\multicolumn{6}{l}{\emph{Qwen2.5-7B, one-word zero-shot; all: rel.\ 60.9, cam.\ 62.9}} \\
+rel. & ext.\ intrinsic (inv.) & 94.1 & 10.8 & 81.0 & identity 4 \\
+rel. & ext.\ relative (mov.) & 27.4 & 82.1 & 3.4 & identity 3, swap F/B 1 \\
+rel. & int.\ intrinsic (inv.) & 97.1 & 5.6 & 89.8 & identity 4 \\
+rel. & int.\ relative (mov.) & 27.5 & 93.6 & 0.0 & identity 4 \\
+cam. & ext.\ intrinsic (mov.) & 29.6 & 86.9 & 0.9 & identity 4 \\
+cam. & ext.\ relative (inv.) & 90.6 & 18.1 & 66.7 & identity 4 \\
+cam. & int.\ intrinsic (mov.) & 30.7 & 92.2 & 1.6 & identity 4 \\
+cam. & int.\ relative (inv.) & 95.1 & 6.0 & 88.3 & identity 4 \\
 \midrule
-\multicolumn{6}{l}{\emph{Qwen3-8B (thinking off), one-word zero-shot}} \\
-rel. & moving 25.9 / 27.0; invariant 59.9 / 82.8 & 44.3 & & & rot180 7/16 \\
-cam. & moving 26.4 / 30.9; invariant 50.8 / 66.0 & 40.9 & & & \\
+\multicolumn{6}{l}{\emph{Qwen3-8B (thinking off), one-word zero-shot; all: rel.\ 44.3, cam.\ 40.9}} \\
+rel. & ext.\ intrinsic (inv.) & 59.9 & 42.1 & 29.6 & identity 3, swap L/R 1 \\
+rel. & ext.\ relative (mov.) & 25.9 & 83.1 & 0.7 & rot180 4 \\
+rel. & int.\ intrinsic (inv.) & 82.8 & 23.8 & 59.4 & identity 4 \\
+rel. & int.\ relative (mov.) & 27.0 & 82.6 & 1.6 & identity 2, rot180 1, swap L/R 1 \\
+cam. & ext.\ intrinsic (mov.) & 26.4 & 81.8 & 0.4 & identity 2, rot180 2 \\
+cam. & ext.\ relative (inv.) & 50.8 & 57.1 & 14.9 & identity 3, swap L/R 1 \\
+cam. & int.\ intrinsic (mov.) & 30.9 & 81.2 & 0.0 & identity 2, rot180 1, swap L/R 1 \\
+cam. & int.\ relative (inv.) & 66.0 & 47.8 & 23.4 & identity 4 \\
 \bottomrule
 \end{tabular}
-\caption{A1 on the C-split. eq\_err is over 90- and 180-degree pairs together; ``$D_4$ best'' is the best-fitting element
-at every orientation (OLMo: agreement 93.8--100). The two Qwen rows give the moving / invariant classes of each file.}
+\caption{A1 on the C-split, per FoR class. ``mov.'': the gold answer rotates along the orbit; ``inv.'': it does not.
+eq\_err is over the 90- and 180-degree orbit pairs together; ``orb.'': per cent of orbits whose four answers fit one
+hypothesis; ``$D_4$ best'': the best-fitting group element at each of the four orientations (identity = the stated
+relation is copied). OLMo and Qwen2.5 copy at every orientation; Qwen3 copies or applies rot180, the opposite word.}
 \label{tab:a1}
 \end{table}
 
@@ -400,7 +412,7 @@ Qwen2.5-7B & one-word & 4 & 30.7 / 21.1; 33.3 / 27.3 & 61.9 / 88.9; 81.9 / 94.1 
 Qwen2.5-7B & CoT & 0 & 32.3 / 33.6; 38.6 / 41.4 & 71.0 / 75.0; 77.7 / 75.0 & 52.0 / 59.7 & 76 / 66 & 70.3 / 82.9 \\
 Qwen2.5-7B & CoT & 4 & 36.7 / 35.7; 41.7 / 44.3 & 72.6 / 72.7; 65.4 / 58.5 & 54.6 / 54.2 & 75 / 62 & 61.0 / 74.5 \\
 \midrule
-copy baseline & & & 25 everywhere & 100 everywhere & 62.5 / 65.5 & 100 & 100 / 100 \\
+copy baseline & stated relation & -- & 25 everywhere & 100 everywhere & 62.5 / 65.5 & 100 & 100 / 100 \\
 \midrule
 OLMo-2-7B & extract+rotate, context only & 2 & 96.4 / 66.6; 64.9 / 52.9 & 66.0 / 64.6; 100 / 94.5 & 79.3 / 82.8 & 45 / 64 & 100 / 100 \\
 Qwen2.5-7B & extract+rotate, context only & 2 & 98.7 / 97.1; 93.3 / 87.5 & 93.4 / 87.3; 100 / 100 & 95.6 / 96.6 & 6 / 20 & 100 / 100 \\
@@ -603,7 +615,8 @@ OLMo-2 digits & mlp & 97.0 & 96.2 & 38.4 & 96.6 \\
 \caption{Stage 1 heads on frozen features, bin accuracy, mean of five seeds (SD 0.1--3.3). ``extrap.'': train $\theta <
 270^\circ$, test $\theta \geq 270^\circ$, no unlabelled pairs; ``+pairs'': the consistency loss sees unlabelled orbit pairs
 that cross into the unseen range. Blank cells: the wave-1 VN head was run on last-token features and the three original
-splits only, before the pairs split and the digit-token features existed (\Sef{sec:a4}); on digit features the VN-style
+splits only, before the pairs split and the digit-token features existed (\S
+ef{sec:a4}); on digit features the VN-style
 head that ran was a different architecture (vnprod) and is reported in the lab log, not here. Zero-shot one-word on the
 same items: 21.5 (Qwen2.5), 22.9 (OLMo-2).}
 \label{tab:stage1}
