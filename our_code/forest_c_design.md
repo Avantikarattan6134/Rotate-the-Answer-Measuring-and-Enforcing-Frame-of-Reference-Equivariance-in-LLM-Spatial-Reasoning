@@ -2612,8 +2612,8 @@ reason to expect the up arrow to improve.
 | 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | COMPLETED 41 min (2026-12-02 ~14:40): Stage 2d heads. C1 FAILED (frame 77.7, unchanged from the angle rendering), C2 FAILED (hyb3 +0.93 vs frame, p 0.14, bootstrap 2/5; acc_out -3.3), C3 holds (mlp -17.4), C4 holds for hyb3 only (eq_dev 20.7 vs 21.3, p 0.09). Bracket vs no bracket: +2.24 (p < 0.001, bootstrap 4/5), u_err 12.0 vs 18.1. Saved as `results/c3cheads_101751_olmo.out` |
 | 159841 / 159842 / 159843 | `run_vnfill.sh qwen` / `qwen3` / `olmo` | `vnfill_<id>.out` (saved as `results/vnfill_159841_qwen.out`, `results/vnfill_159842_qwen3.out`) | qwen and qwen3 COMPLETED 2026-12-03 (~20 min each), scored under "Stage 1 fill results, part 1": V1 holds, V2 holds / fails (Qwen3), V3 partly, V4 holds / partly; olmo RUNNING |
 | 159948 | `run_c3_full.sh olmo` | `c3full_<id>.out`, `c3full_olmo_{num,lt,corners}.txt`, dumps `dumps/c3full_olmo_*` | PENDING (submitted 2026-12-03, queued behind the account limit of two running jobs): the complete Stage 2 table from one job, predictions F1-F3 below |
-| 159949 | `run_a3.sh qwen B` | `a3_<id>.out`, `a3_qwen_{cons,supall,supall+cons}.json` + `_preds.jsonl` | Qwen2.5 job B (cons alone, every orientation labelled), predictions QB1-QB3 below |
-| 159950 | `run_a3.sh qwen W front 1,10 1,2` | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | Qwen2.5 seed check, predictions QS1-QS3 below |
+| 159949 -> 160509 | `run_a3.sh qwen B` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_{cons,supall,supall+cons}.json` + `_preds.jsonl` | Qwen2.5 job B (cons alone, every orientation labelled), predictions QB1-QB3 below |
+| 159950 -> 160510 | `run_a3.sh qwen W front 1,10 1,2` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | Qwen2.5 seed check, predictions QS1-QS3 below |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -5208,3 +5208,15 @@ one SD). Unforeseen: on number tokens the VN head is the best head on strict ext
 55.7 against 46.9 / 55.4 mlp and 33.4 / 48.5 decomp), i.e. the equivariant trunk degrades more gracefully out of range
 even though it is worse in range; all three are still far below the 92-98 the spanning pairs give, so the Stage 1
 conclusion (no head extrapolates without pairs) is unchanged. OLMo (job 159843) pending.
+
+### Disk on the cluster (2026-12-03 evening): home at 79.06 / 80 GiB, model weights gone
+
+`du` of home: `hf` 35 GB, `venvs` 24 GB (other courses), `cse595` 16 GB (venv 8.9 GB, feature arrays ~6 GB), `.conda`
+5.8 GB. Inside `hf/hub` the model folders hold only configs and tokenizers (the Qwen3 safetensors links are dangling)
+and Qwen2.5 is not cached (`HF_HUB_OFFLINE=1` lookup fails); the 35 GB sit in a `hf/hub/blobs/<2 hex>/` tree that no
+snapshot references (contents to be inspected before anything is deleted). Consequence: the queued A3 Qwen jobs would
+have downloaded 15 GB into a full home. Jobs 159949 / 159950 cancelled and resubmitted as 160509 / 160510 with
+`HF_HOME=/tmp/arattan_hf` (node-local disk, 3.5 TB free; weights re-downloaded per job, a few minutes). The Gemma and
+Llama runs use the same setting; the token stays in `~/hf/token` / `~/.huggingface/token` and is read by `run_qa.sh`.
+Both licences granted 2026-12-03 (Gemma at once, Meta within the hour). transformers in the venv is 5.22.1, so Gemma 3
+loads through `AutoModelForCausalLM`.
