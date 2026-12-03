@@ -1,0 +1,2069 @@
+hf token: present
+##### QA llama_qa  model=meta-llama/Llama-3.1-8B-Instruct  opts=--prompt qa --shots 0 --max-new-tokens 8 #####
+=== gold self-check and baselines ===
+gold conversion maps M[d] (camera-relative word -> relatum word) and their D4 element:
+  front  {'front': 'front', 'back': 'back', 'left': 'right', 'right': 'left'}  = swap L/R
+  left   {'front': 'left', 'back': 'right', 'left': 'front', 'right': 'back'}  = F<->L,B<->R
+  back   {'front': 'back', 'back': 'front', 'left': 'left', 'right': 'right'}  = swap F/B
+  right  {'front': 'right', 'back': 'left', 'left': 'back', 'right': 'front'}  = F<->R,B<->L
+transport T[d, d2] along the orbit is a rotation: True
+C-split_QA_relatum_total.json        items  8384  orbits  2096  singletons    0  gold pairs violating the stated action: 0/25152
+=== baseline: gold (relative reading on A) on C-split_QA_relatum_total.json: C-split, relatum perspective, 8384 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       3680  100.0
+external relative        3680  100.0
+internal intrinsic        512  100.0
+internal relative         512  100.0
+all                      8384  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0  11040    100.0 of 920
+external relative      relative       0.0     0.0     0.0  11040    100.0 of 920
+internal intrinsic     intrinsic      0.0     0.0     0.0   1536    100.0 of 128
+internal relative      relative       0.0     0.0     0.0   1536    100.0 of 128
+
+=== baseline: copy the stated relation on C-split_QA_relatum_total.json: C-split, relatum perspective, 8384 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       3680  100.0
+external relative        3680   25.0
+internal intrinsic        512  100.0
+internal relative         512   25.0
+all                      8384   62.5
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0  11040    100.0 of 920
+external relative      relative     100.0   100.0   100.0  11040      0.0 of 920
+internal intrinsic     intrinsic      0.0     0.0     0.0   1536    100.0 of 128
+internal relative      relative     100.0   100.0   100.0   1536      0.0 of 128
+
+=== baseline: constant 'left' on C-split_QA_relatum_total.json: C-split, relatum perspective, 8384 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       3680   25.0
+external relative        3680   25.0
+internal intrinsic        512   25.0
+internal relative         512   25.0
+all                      8384   25.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0  11040    100.0 of 920
+external relative      relative     100.0   100.0   100.0  11040      0.0 of 920
+internal intrinsic     intrinsic      0.0     0.0     0.0   1536    100.0 of 128
+internal relative      relative     100.0   100.0   100.0   1536      0.0 of 128
+
+C-split_QA_camera_total.json         items  9112  orbits  2096  singletons  728  gold pairs violating the stated action: 0/25152
+=== baseline: gold (relative reading on A) on C-split_QA_camera_total.json: C-split, camera perspective, 9112 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       3680  100.0
+external relative        4288  100.0
+internal intrinsic        512  100.0
+internal relative         632  100.0
+all                      9112  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0  11040    100.0 of 920
+external relative      relative       0.0     0.0     0.0  11040    100.0 of 920
+internal intrinsic     intrinsic      0.0     0.0     0.0   1536    100.0 of 128
+internal relative      relative       0.0     0.0     0.0   1536    100.0 of 128
+
+=== baseline: copy the stated relation on C-split_QA_camera_total.json: C-split, camera perspective, 9112 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       3680   25.0
+external relative        4288  100.0
+internal intrinsic        512   25.0
+internal relative         632  100.0
+all                      9112   65.5
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic    100.0   100.0   100.0  11040      0.0 of 920
+external relative      relative       0.0     0.0     0.0  11040    100.0 of 920
+internal intrinsic     intrinsic    100.0   100.0   100.0   1536      0.0 of 128
+internal relative      relative       0.0     0.0     0.0   1536    100.0 of 128
+
+=== baseline: constant 'left' on C-split_QA_camera_total.json: C-split, camera perspective, 9112 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       3680   25.0
+external relative        4288   25.0
+internal intrinsic        512   25.0
+internal relative         632   25.0
+all                      9112   25.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic    100.0   100.0   100.0  11040      0.0 of 920
+external relative      relative       0.0     0.0     0.0  11040    100.0 of 920
+internal intrinsic     intrinsic    100.0   100.0   100.0   1536      0.0 of 128
+internal relative      relative       0.0     0.0     0.0   1536    100.0 of 128
+
+A-split_QA_relatum_total.json        items  3680  orbits   920  singletons    0  gold pairs violating the stated action: 0/22080
+=== baseline: gold (relative reading on A) on A-split_QA_relatum_total.json: A-split, relatum perspective, 3680 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Car                       512  100.0   100.0    0.0
+Cow                      3168  100.0   100.0    0.0
+all                      3680  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0   1536    100.0 of 128
+Car                    intrinsic    100.0   100.0   100.0   1536      0.0 of 128
+Car                    relative       0.0     0.0     0.0   1536    100.0 of 128
+Cow                    either         0.0     0.0     0.0   9504    100.0 of 792
+Cow                    intrinsic    100.0   100.0   100.0   9504      0.0 of 792
+Cow                    relative       0.0     0.0     0.0   9504    100.0 of 792
+
+=== baseline: copy the stated relation on A-split_QA_relatum_total.json: A-split, relatum perspective, 3680 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Car                       512  100.0     0.0  100.0
+Cow                      3168  100.0     0.0  100.0
+all                      3680  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0   1536    100.0 of 128
+Car                    intrinsic      0.0     0.0     0.0   1536    100.0 of 128
+Car                    relative     100.0   100.0   100.0   1536      0.0 of 128
+Cow                    either         0.0     0.0     0.0   9504    100.0 of 792
+Cow                    intrinsic      0.0     0.0     0.0   9504    100.0 of 792
+Cow                    relative     100.0   100.0   100.0   9504      0.0 of 792
+
+=== baseline: constant 'left' on A-split_QA_relatum_total.json: A-split, relatum perspective, 3680 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Car                       512   43.8    50.0   50.0
+Cow                      3168   43.8    50.0   50.0
+all                      3680   43.8
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0   1536    100.0 of 128
+Car                    intrinsic      0.0     0.0     0.0   1536    100.0 of 128
+Car                    relative     100.0   100.0   100.0   1536      0.0 of 128
+Cow                    either         0.0     0.0     0.0   9504    100.0 of 792
+Cow                    intrinsic      0.0     0.0     0.0   9504    100.0 of 792
+Cow                    relative     100.0   100.0   100.0   9504      0.0 of 792
+
+A-split_QA_camera_total.json         items  4288  orbits   920  singletons  608  gold pairs violating the stated action: 0/22080
+=== baseline: gold (relative reading on A) on A-split_QA_camera_total.json: A-split, camera perspective, 4288 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Box                       120  100.0       -      -
+Car                       512  100.0   100.0    0.0
+Cow                      3168  100.0   100.0    0.0
+Pen                       488  100.0       -      -
+all                      4288  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0   1536    100.0 of 128
+Car                    intrinsic    100.0   100.0   100.0   1536      0.0 of 128
+Car                    relative       0.0     0.0     0.0   1536    100.0 of 128
+Cow                    either         0.0     0.0     0.0   9504    100.0 of 792
+Cow                    intrinsic    100.0   100.0   100.0   9504      0.0 of 792
+Cow                    relative       0.0     0.0     0.0   9504    100.0 of 792
+
+=== baseline: copy the stated relation on A-split_QA_camera_total.json: A-split, camera perspective, 4288 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Box                       120  100.0       -      -
+Car                       512  100.0   100.0    0.0
+Cow                      3168  100.0   100.0    0.0
+Pen                       488  100.0       -      -
+all                      4288  100.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0   1536    100.0 of 128
+Car                    intrinsic    100.0   100.0   100.0   1536      0.0 of 128
+Car                    relative       0.0     0.0     0.0   1536    100.0 of 128
+Cow                    either         0.0     0.0     0.0   9504    100.0 of 792
+Cow                    intrinsic    100.0   100.0   100.0   9504      0.0 of 792
+Cow                    relative       0.0     0.0     0.0   9504    100.0 of 792
+
+=== baseline: constant 'left' on A-split_QA_camera_total.json: A-split, camera perspective, 4288 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Box                       120   25.0       -      -
+Car                       512   43.8    50.0   50.0
+Cow                      3168   43.8    50.0   50.0
+Pen                       488   25.0       -      -
+all                      4288   41.1
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either         0.0     0.0     0.0   1536    100.0 of 128
+Car                    intrinsic    100.0   100.0   100.0   1536      0.0 of 128
+Car                    relative       0.0     0.0     0.0   1536    100.0 of 128
+Cow                    either         0.0     0.0     0.0   9504    100.0 of 792
+Cow                    intrinsic    100.0   100.0   100.0   9504      0.0 of 792
+Cow                    relative       0.0     0.0     0.0   9504    100.0 of 792
+
+=== smoke: 32 items ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:54<02:42, 54.01s/it]Fetching 4 files:  50%|█████     | 2/4 [01:51<01:52, 56.18s/it]Fetching 4 files:  75%|███████▌  | 3/4 [01:58<00:33, 33.41s/it]Fetching 4 files: 100%|██████████| 4/4 [01:58<00:00, 20.30s/it]Fetching 4 files: 100%|██████████| 4/4 [01:58<00:00, 29.55s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   0%|          | 1/291 [00:00<00:31,  9.12it/s]Loading weights:   1%|          | 2/291 [00:00<00:42,  6.75it/s]Loading weights:   5%|▌         | 15/291 [00:00<00:05, 49.74it/s]Loading weights:  11%|█         | 31/291 [00:00<00:03, 85.88it/s]Loading weights:  14%|█▍        | 41/291 [00:00<00:02, 89.01it/s]Loading weights:  19%|█▊        | 54/291 [00:00<00:02, 101.30it/s]Loading weights:  23%|██▎       | 67/291 [00:00<00:02, 106.21it/s]Loading weights:  27%|██▋       | 79/291 [00:00<00:01, 106.34it/s]Loading weights:  32%|███▏      | 94/291 [00:01<00:01, 114.00it/s]Loading weights:  36%|███▋      | 106/291 [00:01<00:01, 108.54it/s]Loading weights:  42%|████▏     | 121/291 [00:01<00:01, 115.93it/s]Loading weights:  46%|████▌     | 133/291 [00:01<00:01, 109.67it/s]Loading weights:  51%|█████     | 148/291 [00:01<00:01, 117.94it/s]Loading weights:  55%|█████▍    | 160/291 [00:01<00:01, 116.81it/s]Loading weights:  60%|██████    | 175/291 [00:01<00:00, 122.70it/s]Loading weights:  65%|██████▍   | 188/291 [00:01<00:00, 118.43it/s]Loading weights:  70%|██████▉   | 203/291 [00:01<00:00, 122.94it/s]Loading weights:  76%|███████▌  | 220/291 [00:02<00:00, 130.62it/s]Loading weights:  80%|████████  | 234/291 [00:02<00:00, 126.09it/s]Loading weights:  85%|████████▍ | 247/291 [00:02<00:00, 122.86it/s]Loading weights:  89%|████████▉ | 260/291 [00:02<00:00, 115.24it/s]Loading weights:  94%|█████████▍| 274/291 [00:02<00:00, 116.55it/s]Loading weights:  98%|█████████▊| 286/291 [00:02<00:00, 112.42it/s]Loading weights: 100%|██████████| 291/291 [00:02<00:00, 108.42it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+16/32
+32/32
+feats (32, 4096) finite True
+C-split_QA_relatum_total.json: prompt=qa shots=0 n=32 acc=37.5 unparsed=0 mean_new_tokens=3.8
+=== predictions on C-split_QA_relatum_total.json: C-split, relatum perspective, 8384 items, 8352 unparsed ===
+class                       n    acc
+external intrinsic       3680    0.1
+external relative        3680    0.2
+internal intrinsic        512    0.0
+internal relative         512    0.2
+all                      8384    0.1
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      0.0     0.0     0.0     12    100.0 of 1
+external relative      relative     100.0    66.7    88.9     72      0.0 of 6
+internal relative      relative      75.0   100.0    83.3     12      0.0 of 1
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity        100.0 identity        100.0    100.0   f:0/0/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/0
+external intrinsic     front  identity        100.0 identity        100.0    100.0   f:0/0/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/0
+external intrinsic     left   identity        100.0 identity        100.0    100.0   f:0/0/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/0
+external intrinsic     right  identity        100.0 identity        100.0    100.0   f:0/0/0/0 b:0/0/0/0 l:0/0/1/0 r:0/0/0/0
+external relative      back   rot180          100.0 swap F/B         33.3      0.0   f:0/1/0/0 b:1/0/0/0 l:0/0/0/3 r:0/0/1/0
+external relative      front  swap L/R         83.3 swap L/R         83.3     50.0   f:1/0/0/0 b:0/1/0/0 l:0/0/1/2 r:0/0/1/0
+external relative      left   rot180           83.3 F<->L,B<->R       0.0     16.7   f:1/0/0/0 b:1/0/0/0 l:0/0/0/3 r:0/0/1/0
+external relative      right  rot180           66.7 F<->R,B<->L       0.0     16.7   f:0/0/1/0 b:1/0/0/0 l:0/0/1/2 r:0/0/1/0
+internal relative      back   rot270          100.0 swap F/B          0.0      0.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:1/0/0/0
+internal relative      front  rot270          100.0 swap L/R          0.0      0.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:1/0/0/0
+internal relative      left   rot180          100.0 F<->L,B<->R       0.0      0.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:0/0/1/0
+internal relative      right  rot270          100.0 F<->R,B<->L     100.0      0.0   f:0/0/0/0 b:0/0/0/0 l:0/0/0/0 r:1/0/0/0
+
+=== smoke raw outputs (first 4) ===
+{"id": "FRCLTEXT000000_front", "data": "C-split_QA_relatum_total.json", "pred": "front", "raw": "Answer: front.", "cands": ["left"], "label": ["internal relative"], "relation": "right", "obj2_dir": "front"}
+{"id": "FRCLTEXT000000_left", "data": "C-split_QA_relatum_total.json", "pred": "left", "raw": "Answer: left.", "cands": ["back"], "label": ["internal relative"], "relation": "right", "obj2_dir": "left"}
+{"id": "FRCLTEXT000000_back", "data": "C-split_QA_relatum_total.json", "pred": "front", "raw": "Answer: front.", "cands": ["right"], "label": ["internal relative"], "relation": "right", "obj2_dir": "back"}
+{"id": "FRCLTEXT000000_right", "data": "C-split_QA_relatum_total.json", "pred": "front", "raw": "Answer: front.", "cands": ["front"], "label": ["internal relative"], "relation": "right", "obj2_dir": "right"}
+=== smoke ok ===
+=== C-split_QA_relatum_total ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   0%|          | 1/291 [00:00<00:32,  8.95it/s]Loading weights:   1%|          | 2/291 [00:00<00:49,  5.89it/s]Loading weights:   5%|▍         | 14/291 [00:00<00:06, 41.45it/s]Loading weights:   9%|▉         | 27/291 [00:00<00:03, 67.85it/s]Loading weights:  14%|█▎        | 40/291 [00:00<00:03, 82.63it/s]Loading weights:  18%|█▊        | 51/291 [00:00<00:02, 86.37it/s]Loading weights:  23%|██▎       | 67/291 [00:00<00:02, 102.33it/s]Loading weights:  27%|██▋       | 78/291 [00:01<00:02, 100.63it/s]Loading weights:  31%|███       | 89/291 [00:01<00:02, 69.29it/s] Loading weights:  34%|███▎      | 98/291 [00:01<00:03, 60.20it/s]Loading weights:  38%|███▊      | 112/291 [00:01<00:02, 74.40it/s]Loading weights:  42%|████▏     | 123/291 [00:01<00:02, 78.86it/s]Loading weights:  48%|████▊     | 139/291 [00:01<00:01, 94.18it/s]Loading weights:  52%|█████▏    | 150/291 [00:01<00:01, 93.49it/s]Loading weights:  57%|█████▋    | 166/291 [00:02<00:01, 105.95it/s]Loading weights:  61%|██████    | 178/291 [00:02<00:01, 103.81it/s]Loading weights:  66%|██████▋   | 193/291 [00:02<00:00, 109.90it/s]Loading weights:  70%|███████   | 205/291 [00:02<00:00, 109.99it/s]Loading weights:  76%|███████▌  | 220/291 [00:02<00:00, 119.22it/s]Loading weights:  80%|████████  | 233/291 [00:02<00:00, 116.81it/s]Loading weights:  85%|████████▍ | 247/291 [00:02<00:00, 117.51it/s]Loading weights:  89%|████████▉ | 259/291 [00:02<00:00, 110.66it/s]Loading weights:  94%|█████████▍| 274/291 [00:03<00:00, 113.14it/s]Loading weights:  98%|█████████▊| 286/291 [00:03<00:00, 113.14it/s]Loading weights: 100%|██████████| 291/291 [00:03<00:00, 92.90it/s] 
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+16/8384
+32/8384
+48/8384
+64/8384
+80/8384
+96/8384
+112/8384
+128/8384
+144/8384
+160/8384
+176/8384
+192/8384
+208/8384
+224/8384
+240/8384
+256/8384
+272/8384
+288/8384
+304/8384
+320/8384
+336/8384
+352/8384
+368/8384
+384/8384
+400/8384
+416/8384
+432/8384
+448/8384
+464/8384
+480/8384
+496/8384
+512/8384
+528/8384
+544/8384
+560/8384
+576/8384
+592/8384
+608/8384
+624/8384
+640/8384
+656/8384
+672/8384
+688/8384
+704/8384
+720/8384
+736/8384
+752/8384
+768/8384
+784/8384
+800/8384
+816/8384
+832/8384
+848/8384
+864/8384
+880/8384
+896/8384
+912/8384
+928/8384
+944/8384
+960/8384
+976/8384
+992/8384
+1008/8384
+1024/8384
+1040/8384
+1056/8384
+1072/8384
+1088/8384
+1104/8384
+1120/8384
+1136/8384
+1152/8384
+1168/8384
+1184/8384
+1200/8384
+1216/8384
+1232/8384
+1248/8384
+1264/8384
+1280/8384
+1296/8384
+1312/8384
+1328/8384
+1344/8384
+1360/8384
+1376/8384
+1392/8384
+1408/8384
+1424/8384
+1440/8384
+1456/8384
+1472/8384
+1488/8384
+1504/8384
+1520/8384
+1536/8384
+1552/8384
+1568/8384
+1584/8384
+1600/8384
+1616/8384
+1632/8384
+1648/8384
+1664/8384
+1680/8384
+1696/8384
+1712/8384
+1728/8384
+1744/8384
+1760/8384
+1776/8384
+1792/8384
+1808/8384
+1824/8384
+1840/8384
+1856/8384
+1872/8384
+1888/8384
+1904/8384
+1920/8384
+1936/8384
+1952/8384
+1968/8384
+1984/8384
+2000/8384
+2016/8384
+2032/8384
+2048/8384
+2064/8384
+2080/8384
+2096/8384
+2112/8384
+2128/8384
+2144/8384
+2160/8384
+2176/8384
+2192/8384
+2208/8384
+2224/8384
+2240/8384
+2256/8384
+2272/8384
+2288/8384
+2304/8384
+2320/8384
+2336/8384
+2352/8384
+2368/8384
+2384/8384
+2400/8384
+2416/8384
+2432/8384
+2448/8384
+2464/8384
+2480/8384
+2496/8384
+2512/8384
+2528/8384
+2544/8384
+2560/8384
+2576/8384
+2592/8384
+2608/8384
+2624/8384
+2640/8384
+2656/8384
+2672/8384
+2688/8384
+2704/8384
+2720/8384
+2736/8384
+2752/8384
+2768/8384
+2784/8384
+2800/8384
+2816/8384
+2832/8384
+2848/8384
+2864/8384
+2880/8384
+2896/8384
+2912/8384
+2928/8384
+2944/8384
+2960/8384
+2976/8384
+2992/8384
+3008/8384
+3024/8384
+3040/8384
+3056/8384
+3072/8384
+3088/8384
+3104/8384
+3120/8384
+3136/8384
+3152/8384
+3168/8384
+3184/8384
+3200/8384
+3216/8384
+3232/8384
+3248/8384
+3264/8384
+3280/8384
+3296/8384
+3312/8384
+3328/8384
+3344/8384
+3360/8384
+3376/8384
+3392/8384
+3408/8384
+3424/8384
+3440/8384
+3456/8384
+3472/8384
+3488/8384
+3504/8384
+3520/8384
+3536/8384
+3552/8384
+3568/8384
+3584/8384
+3600/8384
+3616/8384
+3632/8384
+3648/8384
+3664/8384
+3680/8384
+3696/8384
+3712/8384
+3728/8384
+3744/8384
+3760/8384
+3776/8384
+3792/8384
+3808/8384
+3824/8384
+3840/8384
+3856/8384
+3872/8384
+3888/8384
+3904/8384
+3920/8384
+3936/8384
+3952/8384
+3968/8384
+3984/8384
+4000/8384
+4016/8384
+4032/8384
+4048/8384
+4064/8384
+4080/8384
+4096/8384
+4112/8384
+4128/8384
+4144/8384
+4160/8384
+4176/8384
+4192/8384
+4208/8384
+4224/8384
+4240/8384
+4256/8384
+4272/8384
+4288/8384
+4304/8384
+4320/8384
+4336/8384
+4352/8384
+4368/8384
+4384/8384
+4400/8384
+4416/8384
+4432/8384
+4448/8384
+4464/8384
+4480/8384
+4496/8384
+4512/8384
+4528/8384
+4544/8384
+4560/8384
+4576/8384
+4592/8384
+4608/8384
+4624/8384
+4640/8384
+4656/8384
+4672/8384
+4688/8384
+4704/8384
+4720/8384
+4736/8384
+4752/8384
+4768/8384
+4784/8384
+4800/8384
+4816/8384
+4832/8384
+4848/8384
+4864/8384
+4880/8384
+4896/8384
+4912/8384
+4928/8384
+4944/8384
+4960/8384
+4976/8384
+4992/8384
+5008/8384
+5024/8384
+5040/8384
+5056/8384
+5072/8384
+5088/8384
+5104/8384
+5120/8384
+5136/8384
+5152/8384
+5168/8384
+5184/8384
+5200/8384
+5216/8384
+5232/8384
+5248/8384
+5264/8384
+5280/8384
+5296/8384
+5312/8384
+5328/8384
+5344/8384
+5360/8384
+5376/8384
+5392/8384
+5408/8384
+5424/8384
+5440/8384
+5456/8384
+5472/8384
+5488/8384
+5504/8384
+5520/8384
+5536/8384
+5552/8384
+5568/8384
+5584/8384
+5600/8384
+5616/8384
+5632/8384
+5648/8384
+5664/8384
+5680/8384
+5696/8384
+5712/8384
+5728/8384
+5744/8384
+5760/8384
+5776/8384
+5792/8384
+5808/8384
+5824/8384
+5840/8384
+5856/8384
+5872/8384
+5888/8384
+5904/8384
+5920/8384
+5936/8384
+5952/8384
+5968/8384
+5984/8384
+6000/8384
+6016/8384
+6032/8384
+6048/8384
+6064/8384
+6080/8384
+6096/8384
+6112/8384
+6128/8384
+6144/8384
+6160/8384
+6176/8384
+6192/8384
+6208/8384
+6224/8384
+6240/8384
+6256/8384
+6272/8384
+6288/8384
+6304/8384
+6320/8384
+6336/8384
+6352/8384
+6368/8384
+6384/8384
+6400/8384
+6416/8384
+6432/8384
+6448/8384
+6464/8384
+6480/8384
+6496/8384
+6512/8384
+6528/8384
+6544/8384
+6560/8384
+6576/8384
+6592/8384
+6608/8384
+6624/8384
+6640/8384
+6656/8384
+6672/8384
+6688/8384
+6704/8384
+6720/8384
+6736/8384
+6752/8384
+6768/8384
+6784/8384
+6800/8384
+6816/8384
+6832/8384
+6848/8384
+6864/8384
+6880/8384
+6896/8384
+6912/8384
+6928/8384
+6944/8384
+6960/8384
+6976/8384
+6992/8384
+7008/8384
+7024/8384
+7040/8384
+7056/8384
+7072/8384
+7088/8384
+7104/8384
+7120/8384
+7136/8384
+7152/8384
+7168/8384
+7184/8384
+7200/8384
+7216/8384
+7232/8384
+7248/8384
+7264/8384
+7280/8384
+7296/8384
+7312/8384
+7328/8384
+7344/8384
+7360/8384
+7376/8384
+7392/8384
+7408/8384
+7424/8384
+7440/8384
+7456/8384
+7472/8384
+7488/8384
+7504/8384
+7520/8384
+7536/8384
+7552/8384
+7568/8384
+7584/8384
+7600/8384
+7616/8384
+7632/8384
+7648/8384
+7664/8384
+7680/8384
+7696/8384
+7712/8384
+7728/8384
+7744/8384
+7760/8384
+7776/8384
+7792/8384
+7808/8384
+7824/8384
+7840/8384
+7856/8384
+7872/8384
+7888/8384
+7904/8384
+7920/8384
+7936/8384
+7952/8384
+7968/8384
+7984/8384
+8000/8384
+8016/8384
+8032/8384
+8048/8384
+8064/8384
+8080/8384
+8096/8384
+8112/8384
+8128/8384
+8144/8384
+8160/8384
+8176/8384
+8192/8384
+8208/8384
+8224/8384
+8240/8384
+8256/8384
+8272/8384
+8288/8384
+8304/8384
+8320/8384
+8336/8384
+8352/8384
+8368/8384
+8384/8384
+feats (8384, 4096) finite True
+C-split_QA_relatum_total.json: prompt=qa shots=0 n=8384 acc=52.7 unparsed=15 mean_new_tokens=3.6
+=== C-split_QA_camera_total ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   0%|          | 1/291 [00:00<00:29,  9.71it/s]Loading weights:   1%|          | 2/291 [00:00<00:45,  6.36it/s]Loading weights:   5%|▌         | 15/291 [00:00<00:05, 47.56it/s]Loading weights:  11%|█         | 31/291 [00:00<00:03, 82.28it/s]Loading weights:  14%|█▍        | 42/291 [00:00<00:02, 86.02it/s]Loading weights:  20%|█▉        | 58/291 [00:00<00:02, 106.01it/s]Loading weights:  24%|██▍       | 70/291 [00:00<00:02, 107.51it/s]Loading weights:  29%|██▉       | 85/291 [00:00<00:01, 115.71it/s]Loading weights:  33%|███▎      | 97/291 [00:01<00:01, 108.19it/s]Loading weights:  38%|███▊      | 112/291 [00:01<00:01, 114.55it/s]Loading weights:  43%|████▎     | 124/291 [00:01<00:01, 109.75it/s]Loading weights:  48%|████▊     | 139/291 [00:01<00:01, 115.66it/s]Loading weights:  52%|█████▏    | 151/291 [00:01<00:01, 112.19it/s]Loading weights:  57%|█████▋    | 166/291 [00:01<00:01, 118.42it/s]Loading weights:  61%|██████    | 178/291 [00:01<00:01, 111.11it/s]Loading weights:  66%|██████▋   | 193/291 [00:01<00:00, 115.52it/s]Loading weights:  70%|███████   | 205/291 [00:02<00:00, 115.33it/s]Loading weights:  76%|███████▌  | 220/291 [00:02<00:00, 124.24it/s]Loading weights:  80%|████████  | 233/291 [00:02<00:00, 117.09it/s]Loading weights:  85%|████████▍ | 247/291 [00:02<00:00, 120.28it/s]Loading weights:  89%|████████▉ | 260/291 [00:02<00:00, 114.50it/s]Loading weights:  94%|█████████▍| 274/291 [00:02<00:00, 119.29it/s]Loading weights:  99%|█████████▊| 287/291 [00:02<00:00, 116.44it/s]Loading weights: 100%|██████████| 291/291 [00:02<00:00, 106.89it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+16/9112
+32/9112
+48/9112
+64/9112
+80/9112
+96/9112
+112/9112
+128/9112
+144/9112
+160/9112
+176/9112
+192/9112
+208/9112
+224/9112
+240/9112
+256/9112
+272/9112
+288/9112
+304/9112
+320/9112
+336/9112
+352/9112
+368/9112
+384/9112
+400/9112
+416/9112
+432/9112
+448/9112
+464/9112
+480/9112
+496/9112
+512/9112
+528/9112
+544/9112
+560/9112
+576/9112
+592/9112
+608/9112
+624/9112
+640/9112
+656/9112
+672/9112
+688/9112
+704/9112
+720/9112
+736/9112
+752/9112
+768/9112
+784/9112
+800/9112
+816/9112
+832/9112
+848/9112
+864/9112
+880/9112
+896/9112
+912/9112
+928/9112
+944/9112
+960/9112
+976/9112
+992/9112
+1008/9112
+1024/9112
+1040/9112
+1056/9112
+1072/9112
+1088/9112
+1104/9112
+1120/9112
+1136/9112
+1152/9112
+1168/9112
+1184/9112
+1200/9112
+1216/9112
+1232/9112
+1248/9112
+1264/9112
+1280/9112
+1296/9112
+1312/9112
+1328/9112
+1344/9112
+1360/9112
+1376/9112
+1392/9112
+1408/9112
+1424/9112
+1440/9112
+1456/9112
+1472/9112
+1488/9112
+1504/9112
+1520/9112
+1536/9112
+1552/9112
+1568/9112
+1584/9112
+1600/9112
+1616/9112
+1632/9112
+1648/9112
+1664/9112
+1680/9112
+1696/9112
+1712/9112
+1728/9112
+1744/9112
+1760/9112
+1776/9112
+1792/9112
+1808/9112
+1824/9112
+1840/9112
+1856/9112
+1872/9112
+1888/9112
+1904/9112
+1920/9112
+1936/9112
+1952/9112
+1968/9112
+1984/9112
+2000/9112
+2016/9112
+2032/9112
+2048/9112
+2064/9112
+2080/9112
+2096/9112
+2112/9112
+2128/9112
+2144/9112
+2160/9112
+2176/9112
+2192/9112
+2208/9112
+2224/9112
+2240/9112
+2256/9112
+2272/9112
+2288/9112
+2304/9112
+2320/9112
+2336/9112
+2352/9112
+2368/9112
+2384/9112
+2400/9112
+2416/9112
+2432/9112
+2448/9112
+2464/9112
+2480/9112
+2496/9112
+2512/9112
+2528/9112
+2544/9112
+2560/9112
+2576/9112
+2592/9112
+2608/9112
+2624/9112
+2640/9112
+2656/9112
+2672/9112
+2688/9112
+2704/9112
+2720/9112
+2736/9112
+2752/9112
+2768/9112
+2784/9112
+2800/9112
+2816/9112
+2832/9112
+2848/9112
+2864/9112
+2880/9112
+2896/9112
+2912/9112
+2928/9112
+2944/9112
+2960/9112
+2976/9112
+2992/9112
+3008/9112
+3024/9112
+3040/9112
+3056/9112
+3072/9112
+3088/9112
+3104/9112
+3120/9112
+3136/9112
+3152/9112
+3168/9112
+3184/9112
+3200/9112
+3216/9112
+3232/9112
+3248/9112
+3264/9112
+3280/9112
+3296/9112
+3312/9112
+3328/9112
+3344/9112
+3360/9112
+3376/9112
+3392/9112
+3408/9112
+3424/9112
+3440/9112
+3456/9112
+3472/9112
+3488/9112
+3504/9112
+3520/9112
+3536/9112
+3552/9112
+3568/9112
+3584/9112
+3600/9112
+3616/9112
+3632/9112
+3648/9112
+3664/9112
+3680/9112
+3696/9112
+3712/9112
+3728/9112
+3744/9112
+3760/9112
+3776/9112
+3792/9112
+3808/9112
+3824/9112
+3840/9112
+3856/9112
+3872/9112
+3888/9112
+3904/9112
+3920/9112
+3936/9112
+3952/9112
+3968/9112
+3984/9112
+4000/9112
+4016/9112
+4032/9112
+4048/9112
+4064/9112
+4080/9112
+4096/9112
+4112/9112
+4128/9112
+4144/9112
+4160/9112
+4176/9112
+4192/9112
+4208/9112
+4224/9112
+4240/9112
+4256/9112
+4272/9112
+4288/9112
+4304/9112
+4320/9112
+4336/9112
+4352/9112
+4368/9112
+4384/9112
+4400/9112
+4416/9112
+4432/9112
+4448/9112
+4464/9112
+4480/9112
+4496/9112
+4512/9112
+4528/9112
+4544/9112
+4560/9112
+4576/9112
+4592/9112
+4608/9112
+4624/9112
+4640/9112
+4656/9112
+4672/9112
+4688/9112
+4704/9112
+4720/9112
+4736/9112
+4752/9112
+4768/9112
+4784/9112
+4800/9112
+4816/9112
+4832/9112
+4848/9112
+4864/9112
+4880/9112
+4896/9112
+4912/9112
+4928/9112
+4944/9112
+4960/9112
+4976/9112
+4992/9112
+5008/9112
+5024/9112
+5040/9112
+5056/9112
+5072/9112
+5088/9112
+5104/9112
+5120/9112
+5136/9112
+5152/9112
+5168/9112
+5184/9112
+5200/9112
+5216/9112
+5232/9112
+5248/9112
+5264/9112
+5280/9112
+5296/9112
+5312/9112
+5328/9112
+5344/9112
+5360/9112
+5376/9112
+5392/9112
+5408/9112
+5424/9112
+5440/9112
+5456/9112
+5472/9112
+5488/9112
+5504/9112
+5520/9112
+5536/9112
+5552/9112
+5568/9112
+5584/9112
+5600/9112
+5616/9112
+5632/9112
+5648/9112
+5664/9112
+5680/9112
+5696/9112
+5712/9112
+5728/9112
+5744/9112
+5760/9112
+5776/9112
+5792/9112
+5808/9112
+5824/9112
+5840/9112
+5856/9112
+5872/9112
+5888/9112
+5904/9112
+5920/9112
+5936/9112
+5952/9112
+5968/9112
+5984/9112
+6000/9112
+6016/9112
+6032/9112
+6048/9112
+6064/9112
+6080/9112
+6096/9112
+6112/9112
+6128/9112
+6144/9112
+6160/9112
+6176/9112
+6192/9112
+6208/9112
+6224/9112
+6240/9112
+6256/9112
+6272/9112
+6288/9112
+6304/9112
+6320/9112
+6336/9112
+6352/9112
+6368/9112
+6384/9112
+6400/9112
+6416/9112
+6432/9112
+6448/9112
+6464/9112
+6480/9112
+6496/9112
+6512/9112
+6528/9112
+6544/9112
+6560/9112
+6576/9112
+6592/9112
+6608/9112
+6624/9112
+6640/9112
+6656/9112
+6672/9112
+6688/9112
+6704/9112
+6720/9112
+6736/9112
+6752/9112
+6768/9112
+6784/9112
+6800/9112
+6816/9112
+6832/9112
+6848/9112
+6864/9112
+6880/9112
+6896/9112
+6912/9112
+6928/9112
+6944/9112
+6960/9112
+6976/9112
+6992/9112
+7008/9112
+7024/9112
+7040/9112
+7056/9112
+7072/9112
+7088/9112
+7104/9112
+7120/9112
+7136/9112
+7152/9112
+7168/9112
+7184/9112
+7200/9112
+7216/9112
+7232/9112
+7248/9112
+7264/9112
+7280/9112
+7296/9112
+7312/9112
+7328/9112
+7344/9112
+7360/9112
+7376/9112
+7392/9112
+7408/9112
+7424/9112
+7440/9112
+7456/9112
+7472/9112
+7488/9112
+7504/9112
+7520/9112
+7536/9112
+7552/9112
+7568/9112
+7584/9112
+7600/9112
+7616/9112
+7632/9112
+7648/9112
+7664/9112
+7680/9112
+7696/9112
+7712/9112
+7728/9112
+7744/9112
+7760/9112
+7776/9112
+7792/9112
+7808/9112
+7824/9112
+7840/9112
+7856/9112
+7872/9112
+7888/9112
+7904/9112
+7920/9112
+7936/9112
+7952/9112
+7968/9112
+7984/9112
+8000/9112
+8016/9112
+8032/9112
+8048/9112
+8064/9112
+8080/9112
+8096/9112
+8112/9112
+8128/9112
+8144/9112
+8160/9112
+8176/9112
+8192/9112
+8208/9112
+8224/9112
+8240/9112
+8256/9112
+8272/9112
+8288/9112
+8304/9112
+8320/9112
+8336/9112
+8352/9112
+8368/9112
+8384/9112
+8400/9112
+8416/9112
+8432/9112
+8448/9112
+8464/9112
+8480/9112
+8496/9112
+8512/9112
+8528/9112
+8544/9112
+8560/9112
+8576/9112
+8592/9112
+8608/9112
+8624/9112
+8640/9112
+8656/9112
+8672/9112
+8688/9112
+8704/9112
+8720/9112
+8736/9112
+8752/9112
+8768/9112
+8784/9112
+8800/9112
+8816/9112
+8832/9112
+8848/9112
+8864/9112
+8880/9112
+8896/9112
+8912/9112
+8928/9112
+8944/9112
+8960/9112
+8976/9112
+8992/9112
+9008/9112
+9024/9112
+9040/9112
+9056/9112
+9072/9112
+9088/9112
+9104/9112
+9112/9112
+feats (9112, 4096) finite True
+C-split_QA_camera_total.json: prompt=qa shots=0 n=9112 acc=48.9 unparsed=0 mean_new_tokens=3.5
+=== A-split_QA_relatum_total ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   0%|          | 1/291 [00:00<00:36,  7.94it/s]Loading weights:   1%|          | 2/291 [00:00<00:41,  6.95it/s]Loading weights:   4%|▍         | 13/291 [00:00<00:06, 43.72it/s]Loading weights:  10%|▉         | 28/291 [00:00<00:03, 78.20it/s]Loading weights:  14%|█▍        | 41/291 [00:00<00:02, 88.12it/s]Loading weights:  19%|█▊        | 54/291 [00:00<00:02, 99.70it/s]Loading weights:  23%|██▎       | 67/291 [00:00<00:02, 107.03it/s]Loading weights:  27%|██▋       | 79/291 [00:00<00:01, 107.85it/s]Loading weights:  32%|███▏      | 94/291 [00:01<00:01, 113.38it/s]Loading weights:  36%|███▋      | 106/291 [00:01<00:01, 108.97it/s]Loading weights:  42%|████▏     | 121/291 [00:01<00:01, 117.22it/s]Loading weights:  46%|████▌     | 133/291 [00:01<00:01, 110.38it/s]Loading weights:  51%|█████     | 148/291 [00:01<00:01, 118.39it/s]Loading weights:  55%|█████▍    | 160/291 [00:01<00:01, 115.03it/s]Loading weights:  60%|██████    | 175/291 [00:01<00:00, 121.08it/s]Loading weights:  65%|██████▍   | 188/291 [00:01<00:00, 114.69it/s]Loading weights:  69%|██████▉   | 202/291 [00:01<00:00, 121.20it/s]Loading weights:  74%|███████▍  | 215/291 [00:02<00:00, 119.65it/s]Loading weights:  79%|███████▊  | 229/291 [00:02<00:00, 119.00it/s]Loading weights:  83%|████████▎ | 241/291 [00:02<00:00, 114.41it/s]Loading weights:  88%|████████▊ | 256/291 [00:02<00:00, 118.99it/s]Loading weights:  92%|█████████▏| 268/291 [00:02<00:00, 113.25it/s]Loading weights:  97%|█████████▋| 283/291 [00:02<00:00, 116.78it/s]Loading weights: 100%|██████████| 291/291 [00:02<00:00, 106.62it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+16/3680
+32/3680
+48/3680
+64/3680
+80/3680
+96/3680
+112/3680
+128/3680
+144/3680
+160/3680
+176/3680
+192/3680
+208/3680
+224/3680
+240/3680
+256/3680
+272/3680
+288/3680
+304/3680
+320/3680
+336/3680
+352/3680
+368/3680
+384/3680
+400/3680
+416/3680
+432/3680
+448/3680
+464/3680
+480/3680
+496/3680
+512/3680
+528/3680
+544/3680
+560/3680
+576/3680
+592/3680
+608/3680
+624/3680
+640/3680
+656/3680
+672/3680
+688/3680
+704/3680
+720/3680
+736/3680
+752/3680
+768/3680
+784/3680
+800/3680
+816/3680
+832/3680
+848/3680
+864/3680
+880/3680
+896/3680
+912/3680
+928/3680
+944/3680
+960/3680
+976/3680
+992/3680
+1008/3680
+1024/3680
+1040/3680
+1056/3680
+1072/3680
+1088/3680
+1104/3680
+1120/3680
+1136/3680
+1152/3680
+1168/3680
+1184/3680
+1200/3680
+1216/3680
+1232/3680
+1248/3680
+1264/3680
+1280/3680
+1296/3680
+1312/3680
+1328/3680
+1344/3680
+1360/3680
+1376/3680
+1392/3680
+1408/3680
+1424/3680
+1440/3680
+1456/3680
+1472/3680
+1488/3680
+1504/3680
+1520/3680
+1536/3680
+1552/3680
+1568/3680
+1584/3680
+1600/3680
+1616/3680
+1632/3680
+1648/3680
+1664/3680
+1680/3680
+1696/3680
+1712/3680
+1728/3680
+1744/3680
+1760/3680
+1776/3680
+1792/3680
+1808/3680
+1824/3680
+1840/3680
+1856/3680
+1872/3680
+1888/3680
+1904/3680
+1920/3680
+1936/3680
+1952/3680
+1968/3680
+1984/3680
+2000/3680
+2016/3680
+2032/3680
+2048/3680
+2064/3680
+2080/3680
+2096/3680
+2112/3680
+2128/3680
+2144/3680
+2160/3680
+2176/3680
+2192/3680
+2208/3680
+2224/3680
+2240/3680
+2256/3680
+2272/3680
+2288/3680
+2304/3680
+2320/3680
+2336/3680
+2352/3680
+2368/3680
+2384/3680
+2400/3680
+2416/3680
+2432/3680
+2448/3680
+2464/3680
+2480/3680
+2496/3680
+2512/3680
+2528/3680
+2544/3680
+2560/3680
+2576/3680
+2592/3680
+2608/3680
+2624/3680
+2640/3680
+2656/3680
+2672/3680
+2688/3680
+2704/3680
+2720/3680
+2736/3680
+2752/3680
+2768/3680
+2784/3680
+2800/3680
+2816/3680
+2832/3680
+2848/3680
+2864/3680
+2880/3680
+2896/3680
+2912/3680
+2928/3680
+2944/3680
+2960/3680
+2976/3680
+2992/3680
+3008/3680
+3024/3680
+3040/3680
+3056/3680
+3072/3680
+3088/3680
+3104/3680
+3120/3680
+3136/3680
+3152/3680
+3168/3680
+3184/3680
+3200/3680
+3216/3680
+3232/3680
+3248/3680
+3264/3680
+3280/3680
+3296/3680
+3312/3680
+3328/3680
+3344/3680
+3360/3680
+3376/3680
+3392/3680
+3408/3680
+3424/3680
+3440/3680
+3456/3680
+3472/3680
+3488/3680
+3504/3680
+3520/3680
+3536/3680
+3552/3680
+3568/3680
+3584/3680
+3600/3680
+3616/3680
+3632/3680
+3648/3680
+3664/3680
+3680/3680
+A-split_QA_relatum_total.json: prompt=qa shots=0 n=3680 acc=55.0 unparsed=0 mean_new_tokens=3.7
+=== A-split_QA_camera_total ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   0%|          | 1/291 [00:00<00:32,  8.87it/s]Loading weights:   1%|          | 2/291 [00:00<00:48,  5.91it/s]Loading weights:   5%|▍         | 14/291 [00:00<00:06, 42.72it/s]Loading weights:  10%|▉         | 28/291 [00:00<00:03, 72.72it/s]Loading weights:  14%|█▎        | 40/291 [00:00<00:02, 86.52it/s]Loading weights:  18%|█▊        | 51/291 [00:00<00:02, 87.77it/s]Loading weights:  23%|██▎       | 67/291 [00:00<00:02, 104.70it/s]Loading weights:  27%|██▋       | 79/291 [00:00<00:01, 107.53it/s]Loading weights:  32%|███▏      | 94/291 [00:01<00:01, 115.13it/s]Loading weights:  36%|███▋      | 106/291 [00:01<00:01, 110.09it/s]Loading weights:  42%|████▏     | 121/291 [00:01<00:01, 117.99it/s]Loading weights:  46%|████▌     | 133/291 [00:01<00:01, 112.31it/s]Loading weights:  51%|█████     | 148/291 [00:01<00:01, 118.30it/s]Loading weights:  55%|█████▌    | 161/291 [00:01<00:01, 121.05it/s]Loading weights:  60%|██████    | 175/291 [00:01<00:00, 121.77it/s]Loading weights:  65%|██████▍   | 188/291 [00:01<00:00, 115.69it/s]Loading weights:  69%|██████▉   | 202/291 [00:02<00:00, 117.62it/s]Loading weights:  74%|███████▎  | 214/291 [00:02<00:00, 115.41it/s]Loading weights:  79%|███████▊  | 229/291 [00:02<00:00, 119.31it/s]Loading weights:  83%|████████▎ | 241/291 [00:02<00:00, 112.88it/s]Loading weights:  88%|████████▊ | 256/291 [00:02<00:00, 118.88it/s]Loading weights:  92%|█████████▏| 268/291 [00:02<00:00, 115.50it/s]Loading weights:  97%|█████████▋| 283/291 [00:02<00:00, 121.50it/s]Loading weights: 100%|██████████| 291/291 [00:02<00:00, 105.96it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+16/4288
+32/4288
+48/4288
+64/4288
+80/4288
+96/4288
+112/4288
+128/4288
+144/4288
+160/4288
+176/4288
+192/4288
+208/4288
+224/4288
+240/4288
+256/4288
+272/4288
+288/4288
+304/4288
+320/4288
+336/4288
+352/4288
+368/4288
+384/4288
+400/4288
+416/4288
+432/4288
+448/4288
+464/4288
+480/4288
+496/4288
+512/4288
+528/4288
+544/4288
+560/4288
+576/4288
+592/4288
+608/4288
+624/4288
+640/4288
+656/4288
+672/4288
+688/4288
+704/4288
+720/4288
+736/4288
+752/4288
+768/4288
+784/4288
+800/4288
+816/4288
+832/4288
+848/4288
+864/4288
+880/4288
+896/4288
+912/4288
+928/4288
+944/4288
+960/4288
+976/4288
+992/4288
+1008/4288
+1024/4288
+1040/4288
+1056/4288
+1072/4288
+1088/4288
+1104/4288
+1120/4288
+1136/4288
+1152/4288
+1168/4288
+1184/4288
+1200/4288
+1216/4288
+1232/4288
+1248/4288
+1264/4288
+1280/4288
+1296/4288
+1312/4288
+1328/4288
+1344/4288
+1360/4288
+1376/4288
+1392/4288
+1408/4288
+1424/4288
+1440/4288
+1456/4288
+1472/4288
+1488/4288
+1504/4288
+1520/4288
+1536/4288
+1552/4288
+1568/4288
+1584/4288
+1600/4288
+1616/4288
+1632/4288
+1648/4288
+1664/4288
+1680/4288
+1696/4288
+1712/4288
+1728/4288
+1744/4288
+1760/4288
+1776/4288
+1792/4288
+1808/4288
+1824/4288
+1840/4288
+1856/4288
+1872/4288
+1888/4288
+1904/4288
+1920/4288
+1936/4288
+1952/4288
+1968/4288
+1984/4288
+2000/4288
+2016/4288
+2032/4288
+2048/4288
+2064/4288
+2080/4288
+2096/4288
+2112/4288
+2128/4288
+2144/4288
+2160/4288
+2176/4288
+2192/4288
+2208/4288
+2224/4288
+2240/4288
+2256/4288
+2272/4288
+2288/4288
+2304/4288
+2320/4288
+2336/4288
+2352/4288
+2368/4288
+2384/4288
+2400/4288
+2416/4288
+2432/4288
+2448/4288
+2464/4288
+2480/4288
+2496/4288
+2512/4288
+2528/4288
+2544/4288
+2560/4288
+2576/4288
+2592/4288
+2608/4288
+2624/4288
+2640/4288
+2656/4288
+2672/4288
+2688/4288
+2704/4288
+2720/4288
+2736/4288
+2752/4288
+2768/4288
+2784/4288
+2800/4288
+2816/4288
+2832/4288
+2848/4288
+2864/4288
+2880/4288
+2896/4288
+2912/4288
+2928/4288
+2944/4288
+2960/4288
+2976/4288
+2992/4288
+3008/4288
+3024/4288
+3040/4288
+3056/4288
+3072/4288
+3088/4288
+3104/4288
+3120/4288
+3136/4288
+3152/4288
+3168/4288
+3184/4288
+3200/4288
+3216/4288
+3232/4288
+3248/4288
+3264/4288
+3280/4288
+3296/4288
+3312/4288
+3328/4288
+3344/4288
+3360/4288
+3376/4288
+3392/4288
+3408/4288
+3424/4288
+3440/4288
+3456/4288
+3472/4288
+3488/4288
+3504/4288
+3520/4288
+3536/4288
+3552/4288
+3568/4288
+3584/4288
+3600/4288
+3616/4288
+3632/4288
+3648/4288
+3664/4288
+3680/4288
+3696/4288
+3712/4288
+3728/4288
+3744/4288
+3760/4288
+3776/4288
+3792/4288
+3808/4288
+3824/4288
+3840/4288
+3856/4288
+3872/4288
+3888/4288
+3904/4288
+3920/4288
+3936/4288
+3952/4288
+3968/4288
+3984/4288
+4000/4288
+4016/4288
+4032/4288
+4048/4288
+4064/4288
+4080/4288
+4096/4288
+4112/4288
+4128/4288
+4144/4288
+4160/4288
+4176/4288
+4192/4288
+4208/4288
+4224/4288
+4240/4288
+4256/4288
+4272/4288
+4288/4288
+A-split_QA_camera_total.json: prompt=qa shots=0 n=4288 acc=80.1 unparsed=0 mean_new_tokens=3.4
+=== orbit metrics ===
+=== predictions on A-split_QA_camera_total.json: A-split, camera perspective, 4288 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Box                       120   84.2       -      -
+Car                       512   80.1    89.1   10.9
+Cow                      3168   79.5    88.8   11.2
+Pen                       488   83.0       -      -
+all                      4288   80.1
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either        34.4     3.9    24.2   1536     39.8 of 128
+Car                    intrinsic     96.9    71.1    88.3   1536      0.0 of 128
+Car                    relative      37.5    32.8    35.9   1536     39.8 of 128
+Cow                    either        32.8     5.1    23.6   9504     38.3 of 792
+Cow                    intrinsic     96.8    69.0    87.5   9504      0.1 of 792
+Cow                    relative      36.0    36.1    36.0   9504     38.1 of 792
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+Car                    back   swap L/R         75.8 identity         52.3     52.3   f:31/1/0/0 b:13/19/0/0 l:0/0/4/28 r:0/0/19/13
+Car                    front  identity         79.7 identity         79.7     79.7   f:30/2/0/0 b:7/25/0/0 l:0/0/19/13 r:0/0/4/28
+Car                    left   identity         72.7 identity         72.7     72.7   f:26/0/0/6 b:1/27/0/4 l:0/0/20/12 r:0/0/12/20
+Car                    right  identity         86.7 identity         86.7     86.7   f:28/0/4/0 b:0/30/2/0 l:0/0/24/8 r:0/0/3/29
+Cow                    back   swap L/R         71.0 identity         59.6     59.6   f:166/32/0/0 b:45/153/0/0 l:0/0/57/141 r:0/0/102/96
+Cow                    front  identity         79.0 identity         79.0     79.0   f:182/16/0/0 b:35/163/0/0 l:0/0/124/74 r:0/0/41/157
+Cow                    left   identity         71.5 identity         71.5     71.5   f:141/0/1/56 b:10/172/0/16 l:0/0/102/96 r:0/0/47/151
+Cow                    right  identity         79.3 identity         79.3     79.3   f:163/6/21/8 b:4/185/9/0 l:0/0/127/71 r:0/0/45/153
+
+=== predictions on A-split_QA_relatum_total.json: A-split, relatum perspective, 3680 items, 0 unparsed ===
+class                       n    acc      R%     I%
+Car                       512   62.9    22.9   77.1
+Cow                      3168   53.7    37.6   62.4
+all                      3680   55.0
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+Car                    either        37.7     3.1    26.2   1536     29.7 of 128
+Car                    intrinsic     39.8    43.0    40.9   1536     28.9 of 128
+Car                    relative      97.9    60.2    85.3   1536      0.8 of 128
+Cow                    either        39.5     9.9    29.6   9504     25.8 of 792
+Cow                    intrinsic     46.8    46.0    46.5   9504     25.1 of 792
+Cow                    relative      92.7    64.0    83.1   9504      0.6 of 792
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+Car                    back   swap L/R         67.2 swap F/B         31.2     50.0   f:27/5/0/0 b:15/17/0/0 l:2/0/6/24 r:0/0/18/14
+Car                    front  swap L/R         67.2 swap L/R         67.2     59.4   f:28/4/0/0 b:11/21/0/0 l:0/0/16/16 r:0/0/21/11
+Car                    left   swap L/R         73.4 F<->L,B<->R       0.8     43.0   f:25/4/0/3 b:14/18/0/0 l:1/0/8/23 r:0/0/28/4
+Car                    right  swap L/R         60.2 F<->R,B<->L       0.0     53.9   f:23/5/4/0 b:14/18/0/0 l:0/0/15/17 r:0/0/19/13
+Cow                    back   rot180           69.6 swap F/B         35.4     29.3   f:112/86/0/0 b:136/62/0/0 l:6/0/15/177 r:3/0/152/43
+Cow                    front  swap L/R         58.8 swap L/R         58.8     53.5   f:156/42/0/0 b:102/96/0/0 l:8/0/73/117 r:2/0/97/99
+Cow                    left   swap L/R         57.7 F<->L,B<->R       6.1     29.5   f:96/20/3/79 b:106/59/2/31 l:14/0/34/150 r:1/0/152/45
+Cow                    right  swap L/R         60.7 F<->R,B<->L       5.1     36.4   f:100/37/52/9 b:74/88/30/6 l:2/0/49/147 r:1/0/146/51
+
+=== predictions on C-split_QA_camera_total.json: C-split, camera perspective, 9112 items, 0 unparsed ===
+class                       n    acc
+external intrinsic       3680   26.4
+external relative        4288   67.6
+internal intrinsic        512   26.2
+internal relative         632   72.5
+all                      9112   48.9
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     91.4    62.9    81.9  11040      2.0 of 920
+external relative      relative      37.9    35.7    37.2  11040     37.8 of 920
+internal intrinsic     intrinsic     94.9    54.3    81.4   1536      0.0 of 128
+internal relative      relative      34.8    33.6    34.4   1536     39.8 of 128
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   swap L/R         68.6 swap F/B         31.3     33.4   f:132/97/0/1 b:123/107/0/0 l:0/0/19/211 r:0/0/181/49
+external intrinsic     front  identity         72.6 swap L/R         60.0     72.6   f:210/20/0/0 b:60/170/0/0 l:0/0/123/107 r:0/0/65/165
+external intrinsic     left   swap L/R         58.9 F<->L,B<->R       9.5     40.4   f:100/0/7/123 b:19/127/4/80 l:0/0/48/182 r:0/0/133/97
+external intrinsic     right  swap L/R         61.2 F<->R,B<->L       4.7     54.9   f:137/3/81/9 b:15/167/34/14 l:0/0/68/162 r:0/0/97/133
+external relative      back   identity         65.0 identity         65.0     65.0   f:185/45/0/0 b:62/168/0/0 l:0/0/104/126 r:0/0/89/141
+external relative      front  identity         72.2 identity         72.2     72.2   f:195/35/0/0 b:56/174/0/0 l:0/0/131/99 r:0/0/66/164
+external relative      left   identity         59.5 identity         59.5     59.5   f:148/0/3/79 b:17/154/3/56 l:0/0/92/138 r:0/0/77/153
+external relative      right  identity         63.3 identity         63.3     63.3   f:141/6/64/19 b:18/169/34/9 l:0/0/119/111 r:0/0/77/153
+internal intrinsic     back   rot180           83.6 swap F/B         43.0     16.4   f:8/24/0/0 b:25/7/0/0 l:0/0/3/29 r:0/0/29/3
+internal intrinsic     front  identity         75.0 swap L/R         51.6     75.0   f:30/2/0/0 b:13/19/0/0 l:0/0/23/9 r:0/0/8/24
+internal intrinsic     left   swap L/R         54.7 F<->L,B<->R       7.8     51.6   f:20/1/2/9 b:7/16/1/8 l:0/0/11/21 r:0/0/13/19
+internal intrinsic     right  identity         64.1 F<->R,B<->L       2.3     64.1   f:21/1/7/3 b:8/23/0/1 l:0/0/19/13 r:0/0/13/19
+internal relative      back   identity         71.1 identity         71.1     71.1   f:25/7/0/0 b:9/23/0/0 l:0/0/19/13 r:0/0/8/24
+internal relative      front  identity         75.8 identity         75.8     75.8   f:29/3/0/0 b:13/19/0/0 l:0/0/24/8 r:0/0/7/25
+internal relative      left   identity         63.3 identity         63.3     63.3   f:28/0/1/3 b:14/16/2/0 l:0/0/19/13 r:0/0/14/18
+internal relative      right  identity         71.1 identity         71.1     71.1   f:23/6/3/0 b:8/19/3/2 l:0/0/23/9 r:0/0/6/26
+
+=== predictions on C-split_QA_relatum_total.json: C-split, relatum perspective, 8384 items, 15 unparsed ===
+class                       n    acc
+external intrinsic       3680   73.9
+external relative        3680   30.8
+internal intrinsic        512   83.0
+internal relative         512   27.7
+all                      8384   52.7
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     22.5    22.6    22.5  11040     61.6 of 920
+external relative      relative      87.0    71.1    81.7  11040      2.3 of 920
+internal intrinsic     intrinsic     20.7    21.1    20.8   1536     62.5 of 128
+internal relative      relative      91.1    69.1    83.8   1454      0.0 of 116
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         72.3 identity         72.3     72.3   f:196/34/0/0 b:53/177/0/0 l:1/0/134/95 r:3/0/69/158
+external intrinsic     front  identity         78.7 identity         78.7     78.7   f:210/20/0/0 b:50/180/0/0 l:0/0/168/62 r:0/0/64/166
+external intrinsic     left   identity         72.5 identity         72.5     72.5   f:203/4/2/21 b:46/165/1/18 l:3/0/143/84 r:3/0/71/156
+external intrinsic     right  identity         72.2 identity         72.2     72.2   f:197/16/11/6 b:47/171/7/5 l:3/0/157/70 r:6/0/85/139
+external relative      back   rot180           79.3 swap F/B         41.3     20.3   f:77/153/0/0 b:173/56/0/1 l:0/0/17/213 r:2/0/191/37
+external relative      front  rot180           68.9 swap L/R         58.7     31.0   f:122/108/0/0 b:169/61/0/0 l:1/0/52/177 r:0/0/180/50
+external relative      left   rot180           60.0 F<->L,B<->R      11.3     10.5   f:30/33/3/164 b:94/37/2/97 l:4/0/13/213 r:1/0/212/17
+external relative      right  rot180           58.3 F<->R,B<->L      12.0     15.1   f:30/48/129/23 b:95/42/87/6 l:0/0/21/209 r:0/0/184/46
+internal intrinsic     back   identity         80.5 identity         80.5     80.5   f:22/10/0/0 b:6/26/0/0 l:0/0/27/5 r:0/0/4/28
+internal intrinsic     front  identity         90.6 identity         90.6     90.6   f:31/1/0/0 b:6/26/0/0 l:0/0/30/2 r:0/0/3/29
+internal intrinsic     left   identity         75.8 identity         75.8     75.8   f:27/5/0/0 b:8/23/1/0 l:0/0/23/9 r:1/0/7/24
+internal intrinsic     right  identity         85.2 identity         85.2     85.2   f:28/3/1/0 b:6/26/0/0 l:0/0/30/2 r:2/0/5/25
+internal relative      back   swap L/R         49.2 swap F/B         42.7     46.8   f:19/12/0/0 b:17/15/0/0 l:1/2/14/13 r:4/3/14/10
+internal relative      front  swap L/R         56.9 swap L/R         56.9     56.1   f:21/9/0/0 b:13/19/0/0 l:0/0/16/15 r:2/0/15/13
+internal relative      left   swap L/R         54.8 F<->L,B<->R       7.1     31.7   f:17/7/4/3 b:18/9/5/0 l:5/0/8/18 r:1/0/25/6
+internal relative      right  swap L/R         47.6 F<->R,B<->L       8.1     40.3   f:14/6/9/2 b:14/13/3/1 l:2/0/14/15 r:5/0/17/9
+
+=== probes C-split_QA_relatum_total ===
+# C-split_QA_relatum_total.json: 8384 items, 1628 test (scene % 5 == 0), features (8384, 4096)
+probe answer       test acc  84.40 +- 0.00  per seed [84.4, 84.4, 84.4, 84.4, 84.4]
+probe relation     test acc  99.94 +- 0.00  per seed [99.9, 99.9, 99.9, 99.9, 99.9]
+probe orientation  test acc  99.63 +- 0.00  per seed [99.6, 99.6, 99.6, 99.6, 99.6]
+=== TEXT answers, test scenes: C-split, relatum perspective, 1628 items, 7 unparsed ===
+class                       n    acc
+external intrinsic        720   76.0
+external relative         712   30.3
+internal intrinsic         96   86.5
+internal relative         100   30.0
+all                      1628   53.8
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     18.8    19.2    18.9   2160     67.8 of 180
+external relative      relative      87.2    73.0    82.5   2136      1.7 of 178
+internal intrinsic     intrinsic     18.8    22.9    20.1    288     62.5 of 24
+internal relative      relative      88.4    59.1    78.5    260      0.0 of 19
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         72.8 identity         72.8     72.8   f:36/4/0/0 b:11/41/0/0 l:0/0/25/23 r:0/0/11/29
+external intrinsic     front  identity         81.1 identity         81.1     81.1   f:38/2/0/0 b:7/45/0/0 l:0/0/33/15 r:0/0/10/30
+external intrinsic     left   identity         74.4 identity         74.4     74.4   f:35/2/1/2 b:9/41/0/2 l:1/0/28/19 r:1/0/9/30
+external intrinsic     right  identity         75.6 identity         75.6     75.6   f:34/2/3/1 b:6/44/1/1 l:1/0/34/13 r:0/0/16/24
+external relative      back   rot180           80.9 swap F/B         40.4     19.1   f:17/31/0/0 b:33/9/0/0 l:0/0/2/43 r:0/0/37/6
+external relative      front  rot180           70.2 swap L/R         62.4     29.8   f:25/23/0/0 b:29/13/0/0 l:0/0/6/39 r:0/0/34/9
+external relative      left   rot180           61.8 F<->L,B<->R       7.9     11.8   f:7/8/0/33 b:21/7/0/14 l:0/0/4/41 r:0/0/40/3
+external relative      right  rot180           58.4 F<->R,B<->L      10.7     16.3   f:9/9/25/5 b:18/9/14/1 l:0/0/6/39 r:0/0/38/5
+internal intrinsic     back   identity         79.2 identity         79.2     79.2   f:2/2/0/0 b:1/4/0/0 l:0/0/7/1 r:0/0/1/6
+internal intrinsic     front  identity         95.8 identity         95.8     95.8   f:4/0/0/0 b:1/4/0/0 l:0/0/8/0 r:0/0/0/7
+internal intrinsic     left   identity         75.0 identity         75.0     75.0   f:3/1/0/0 b:2/3/0/0 l:0/0/6/2 r:0/0/1/6
+internal intrinsic     right  identity         95.8 identity         95.8     95.8   f:4/0/0/0 b:1/4/0/0 l:0/0/8/0 r:0/0/0/7
+internal relative      back   rot180           62.5 swap F/B         41.7     33.3   f:3/5/0/0 b:2/2/0/0 l:0/0/2/2 r:1/0/6/1
+internal relative      front  swap L/R         63.6 swap L/R         63.6     45.5   f:4/3/0/0 b:1/3/0/0 l:0/0/1/4 r:1/0/3/2
+internal relative      left   rot180           70.8 F<->L,B<->R       0.0     20.8   f:4/4/0/0 b:2/1/1/0 l:0/0/0/4 r:1/0/7/0
+internal relative      right  swap L/R         39.1 F<->R,B<->L      26.1     26.1   f:2/0/3/2 b:2/1/1/0 l:0/0/1/3 r:3/0/3/2
+
+=== answer PROBE (seed 0), test scenes: C-split, relatum perspective, 1628 items, 0 unparsed ===
+class                       n    acc
+external intrinsic        720   96.5
+external relative         712   74.0
+internal intrinsic         96   94.8
+internal relative         100   61.0
+all                      1628   84.4
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic      6.7     6.4     6.6   2160     87.2 of 180
+external relative      relative      43.5    42.1    43.1   2136     24.2 of 178
+internal intrinsic     intrinsic      7.3     8.3     7.6    288     87.5 of 24
+internal relative      relative      56.0    58.0    56.7    300     12.0 of 25
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   identity         96.7 identity         96.7     96.7   f:38/2/0/0 b:1/51/0/0 l:0/0/46/2 r:0/0/1/39
+external intrinsic     front  identity         97.2 identity         97.2     97.2   f:40/0/0/0 b:0/52/0/0 l:0/0/44/4 r:0/0/1/39
+external intrinsic     left   identity         96.1 identity         96.1     96.1   f:40/0/0/0 b:0/52/0/0 l:3/0/43/2 r:0/1/1/38
+external intrinsic     right  identity         96.1 identity         96.1     96.1   f:39/0/0/1 b:0/51/0/1 l:0/0/45/3 r:1/0/1/38
+external relative      back   swap F/B         74.2 swap F/B         74.2     50.6   f:13/33/2/0 b:32/10/0/0 l:0/0/34/11 r:1/1/8/33
+external relative      front  identity         77.0 swap L/R         64.0     77.0   f:45/3/0/0 b:5/37/0/0 l:1/0/24/20 r:0/0/12/31
+external relative      left   F<->L,B<->R      79.2 F<->L,B<->R      79.2      4.5   f:0/0/31/17 b:1/4/11/26 l:44/0/1/0 r:0/40/0/3
+external relative      right  F<->R,B<->L      78.7 F<->R,B<->L      78.7      2.8   f:1/1/12/34 b:0/1/23/18 l:1/40/3/1 r:43/0/0/0
+internal intrinsic     back   identity        100.0 identity        100.0    100.0   f:4/0/0/0 b:0/5/0/0 l:0/0/8/0 r:0/0/0/7
+internal intrinsic     front  identity         95.8 identity         95.8     95.8   f:4/0/0/0 b:0/5/0/0 l:0/0/8/0 r:0/0/1/6
+internal intrinsic     left   identity         87.5 identity         87.5     87.5   f:4/0/0/0 b:0/5/0/0 l:2/0/6/0 r:0/0/1/6
+internal intrinsic     right  identity         95.8 identity         95.8     95.8   f:4/0/0/0 b:0/5/0/0 l:0/0/8/0 r:1/0/0/6
+internal relative      back   swap F/B         68.0 swap F/B         68.0     52.0   f:2/5/0/1 b:2/1/1/0 l:0/0/3/2 r:0/0/1/7
+internal relative      front  identity         84.0 swap L/R         52.0     84.0   f:7/1/0/0 b:0/4/0/0 l:0/0/5/0 r:1/0/2/5
+internal relative      left   F<->L,B<->R      60.0 F<->L,B<->R      60.0      8.0   f:1/0/4/3 b:0/0/2/2 l:4/1/0/0 r:0/5/2/1
+internal relative      right  F<->R,B<->L      64.0 F<->R,B<->L      64.0     16.0   f:1/1/3/3 b:0/1/3/0 l:1/2/2/0 r:8/0/0/0
+
+equivariance error over all test pairs: text 50.2  probe 25.7 +- 0.0 (per seed [25.7, 25.7, 25.7, 25.7, 25.7])
+=== probes C-split_QA_camera_total ===
+# C-split_QA_camera_total.json: 9112 items, 1786 test (scene % 5 == 0), features (9112, 4096)
+probe answer       test acc  89.87 +- 0.00  per seed [89.9, 89.9, 89.9, 89.9, 89.9]
+probe relation     test acc  99.83 +- 0.00  per seed [99.8, 99.8, 99.8, 99.8, 99.8]
+probe orientation  test acc  99.83 +- 0.00  per seed [99.8, 99.8, 99.8, 99.8, 99.8]
+=== TEXT answers, test scenes: C-split, camera perspective, 1786 items, 0 unparsed ===
+class                       n    acc
+external intrinsic        720   27.2
+external relative         846   65.7
+internal intrinsic         96   21.9
+internal relative         124   71.8
+all                      1786   48.3
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     92.2    58.1    80.8   2160      1.1 of 180
+external relative      relative      39.6    38.2    39.1   2136     33.7 of 178
+internal intrinsic     intrinsic     95.8    52.1    81.2    288      0.0 of 24
+internal relative      relative      34.0    38.0    35.3    300     36.0 of 25
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   rot180           69.4 swap F/B         36.1     30.6   f:21/19/0/0 b:32/20/0/0 l:0/0/2/46 r:0/0/28/12
+external intrinsic     front  identity         72.8 swap L/R         56.1     72.8   f:36/4/0/0 b:16/36/0/0 l:0/0/28/20 r:0/0/9/31
+external intrinsic     left   swap L/R         53.3 F<->L,B<->R      12.8     42.2   f:18/0/2/20 b:7/24/0/21 l:0/0/14/34 r:0/0/20/20
+external intrinsic     right  swap L/R         62.2 F<->R,B<->L       3.9     57.8   f:25/0/14/1 b:5/39/6/2 l:0/0/17/31 r:0/0/17/23
+external relative      back   swap L/R         62.4 identity         60.1     60.1   f:36/12/0/0 b:13/29/0/0 l:0/0/18/27 r:0/0/19/24
+external relative      front  identity         71.3 identity         71.3     71.3   f:42/6/0/0 b:9/33/0/0 l:0/0/22/23 r:0/0/13/30
+external relative      left   swap L/R         59.0 identity         53.4     53.4   f:29/0/1/18 b:4/27/1/10 l:0/0/16/29 r:0/0/20/23
+external relative      right  identity         65.2 identity         65.2     65.2   f:32/0/12/4 b:4/30/7/1 l:0/0/24/21 r:0/0/13/30
+internal intrinsic     back   rot180           91.7 swap F/B         45.8      8.3   f:0/4/0/0 b:5/0/0/0 l:0/0/2/6 r:0/0/7/0
+internal intrinsic     front  identity         66.7 swap L/R         37.5     66.7   f:3/1/0/0 b:3/2/0/0 l:0/0/5/3 r:0/0/1/6
+internal intrinsic     left   identity         58.3 F<->L,B<->R       4.2     58.3   f:2/0/0/2 b:1/3/0/1 l:0/0/4/4 r:0/0/2/5
+internal intrinsic     right  identity         58.3 F<->R,B<->L       0.0     58.3   f:3/0/1/0 b:2/3/0/0 l:0/0/4/4 r:0/0/3/4
+internal relative      back   identity         68.0 identity         68.0     68.0   f:6/2/0/0 b:1/3/0/0 l:0/0/4/1 r:0/0/4/4
+internal relative      front  identity         80.0 identity         80.0     80.0   f:8/0/0/0 b:3/1/0/0 l:0/0/4/1 r:0/0/1/7
+internal relative      left   swap L/R         64.0 identity         60.0     60.0   f:7/0/0/1 b:2/2/0/0 l:0/0/2/3 r:0/0/4/4
+internal relative      right  identity         72.0 identity         72.0     72.0   f:6/2/0/0 b:1/2/1/0 l:0/0/4/1 r:0/0/2/6
+
+=== answer PROBE (seed 0), test scenes: C-split, camera perspective, 1786 items, 0 unparsed ===
+class                       n    acc
+external intrinsic        720   81.7
+external relative         846   98.1
+internal intrinsic         96   69.8
+internal relative         124   96.8
+all                      1786   89.9
+equivariance error     hyp          90deg  180deg     all  pairs   orbits consistent
+external intrinsic     intrinsic     32.6    30.0    31.8   2160     43.3 of 180
+external relative      relative       4.1     4.2     4.1   2136     92.1 of 178
+internal intrinsic     intrinsic     46.9    50.0    47.9    288     25.0 of 24
+internal relative      relative       8.0     8.0     8.0    300     84.0 of 25
+D4 fit                 dir    best element    agree gold element    agree identity   relation->pred counts
+external intrinsic     back   swap F/B         88.9 swap F/B         88.9     50.0   f:3/37/0/0 b:44/8/0/0 l:0/0/44/4 r:0/0/5/35
+external intrinsic     front  swap L/R         75.0 swap L/R         75.0     72.2   f:39/0/1/0 b:0/50/2/0 l:0/0/23/25 r:1/0/21/18
+external intrinsic     left   F<->L,B<->R      82.2 F<->L,B<->R      82.2      2.2   f:0/0/32/8 b:0/0/20/32 l:45/0/3/0 r:0/39/0/1
+external intrinsic     right  F<->R,B<->L      80.6 F<->R,B<->L      80.6      3.9   f:0/0/9/31 b:1/7/32/12 l:1/43/0/4 r:39/0/1/0
+external relative      back   identity         98.3 identity         98.3     98.3   f:47/1/0/0 b:0/42/0/0 l:0/0/44/1 r:0/0/1/42
+external relative      front  identity         99.4 identity         99.4     99.4   f:48/0/0/0 b:0/42/0/0 l:0/0/44/1 r:0/0/0/43
+external relative      left   identity         96.6 identity         96.6     96.6   f:48/0/0/0 b:0/42/0/0 l:1/0/43/1 r:1/1/2/39
+external relative      right  identity         96.6 identity         96.6     96.6   f:47/0/0/1 b:0/42/0/0 l:0/0/43/2 r:0/0/3/40
+internal intrinsic     back   swap F/B         91.7 swap F/B         91.7     62.5   f:0/4/0/0 b:4/1/0/0 l:0/1/7/0 r:0/0/0/7
+internal intrinsic     front  identity         87.5 swap L/R         41.7     87.5   f:3/1/0/0 b:0/5/0/0 l:0/0/7/1 r:0/0/1/6
+internal intrinsic     left   F<->L,B<->R      75.0 F<->L,B<->R      75.0     12.5   f:0/0/3/1 b:0/0/1/4 l:6/1/1/0 r:0/5/0/2
+internal intrinsic     right  F<->R,B<->L      70.8 F<->R,B<->L      70.8     12.5   f:0/0/1/3 b:1/0/4/0 l:0/5/2/1 r:5/0/1/1
+internal relative      back   identity         96.0 identity         96.0     96.0   f:8/0/0/0 b:1/3/0/0 l:0/0/5/0 r:0/0/0/8
+internal relative      front  identity         96.0 identity         96.0     96.0   f:8/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/1/7
+internal relative      left   identity         92.0 identity         92.0     92.0   f:7/0/1/0 b:0/4/0/0 l:0/0/5/0 r:0/0/1/7
+internal relative      right  identity        100.0 identity        100.0    100.0   f:8/0/0/0 b:0/4/0/0 l:0/0/5/0 r:0/0/0/8
+
+equivariance error over all test pairs: text 59.8  probe 19.2 +- 0.0 (per seed [19.2, 19.2, 19.2, 19.2, 19.2])
+##### DONE qa llama_qa #####

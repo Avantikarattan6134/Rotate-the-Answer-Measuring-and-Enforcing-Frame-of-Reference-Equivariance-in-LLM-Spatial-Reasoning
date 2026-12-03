@@ -1,0 +1,47 @@
+##### C3 FULL olmo #####
+=== smoke (20 steps) ===
+# stage2 cut-var=theta cut=270 K=8 width=256 eq-weight=1
+# features (12472, 4096)  items 12472  naive_wrong fraction 0.366
+split    head   eq           seed     err  bin acc   ntr   nte
+xscenes  naive  readout+span1    0    82.3     20.8  7411  2509   eq_dev=64.7deg eq_err90=0.505 (pairs 1648)   acc_in=23.1 acc_out=13.5 (n_out 616)   acc_nw=20.8 acc_ok=20.8 (n_nw 881)
+xscenes  lie3   readout+span1    0    78.3     22.8  7411  2509   f_err=69.2 u_err=31.3 d_err=67.6   eq_dev=61.4deg eq_err90=0.623 (pairs 1648)   acc_in=25.1 acc_out=15.7 (n_out 616)   acc_nw=20.5 acc_ok=24.0 (n_nw 881)
+=== smoke ok ===
+=== olmo digit tokens (clean), xscenes, 5 seeds, eight heads ===
+# stage2 cut-var=theta cut=270 K=8 width=256 eq-weight=1
+# features (12472, 16384)  items 12472  naive_wrong fraction 0.366
+split    head   eq           seed     err  bin acc   ntr   nte
+xscenes  mlp    out+span1       0     5.9     95.3  7411  2509   eq_dev=6.3deg eq_err90=0.067 (pairs 1648)   acc_in=95.4 acc_out=94.8 (n_out 616)   acc_nw=94.7 acc_ok=95.6 (n_nw 881)
+xscenes  mlp    out+span1       1     6.2     95.7  7411  2509   eq_dev=6.5deg eq_err90=0.061 (pairs 1648)   acc_in=96.3 acc_out=93.8 (n_out 616)   acc_nw=94.9 acc_ok=96.1 (n_nw 881)
+xscenes  mlp    out+span1       2     5.4     97.3  7411  2509   eq_dev=5.8deg eq_err90=0.042 (pairs 1648)   acc_in=97.3 acc_out=97.4 (n_out 616)   acc_nw=96.7 acc_ok=97.6 (n_nw 881)
+xscenes  mlp    out+span1       3     5.9     95.6  7411  2509   eq_dev=6.3deg eq_err90=0.062 (pairs 1648)   acc_in=95.8 acc_out=95.0 (n_out 616)   acc_nw=95.7 acc_ok=95.6 (n_nw 881)
+xscenes  mlp    out+span1       4     5.6     96.1  7411  2509   eq_dev=6.2deg eq_err90=0.040 (pairs 1648)   acc_in=96.4 acc_out=95.3 (n_out 616)   acc_nw=95.0 acc_ok=96.7 (n_nw 881)
+xscenes  naive  readout+span1    0    26.2     75.2  7411  2509   eq_dev=29.0deg eq_err90=0.078 (pairs 1648)   acc_in=75.4 acc_out=74.5 (n_out 616)   acc_nw=37.8 acc_ok=95.4 (n_nw 881)
+xscenes  naive  readout+span1    1    26.3     73.7  7411  2509   eq_dev=29.3deg eq_err90=0.090 (pairs 1648)   acc_in=73.6 acc_out=73.7 (n_out 616)   acc_nw=33.9 acc_ok=95.1 (n_nw 881)
+xscenes  naive  readout+span1    2    26.1     74.8  7411  2509   eq_dev=29.2deg eq_err90=0.084 (pairs 1648)   acc_in=75.0 acc_out=74.0 (n_out 616)   acc_nw=35.3 acc_ok=96.1 (n_nw 881)
+xscenes  naive  readout+span1    3    26.4     73.5  7411  2509   eq_dev=29.3deg eq_err90=0.103 (pairs 1648)   acc_in=73.4 acc_out=73.5 (n_out 616)   acc_nw=32.8 acc_ok=95.5 (n_nw 881)
+xscenes  naive  readout+span1    4    26.5     73.1  7411  2509   eq_dev=29.4deg eq_err90=0.083 (pairs 1648)   acc_in=73.0 acc_out=73.5 (n_out 616)   acc_nw=32.0 acc_ok=95.4 (n_nw 881)
+xscenes  frame  readout+span1    0     2.5     99.6  7411  2509   f_err=1.3 u_err=1.0 d_err=2.1   eq_dev=2.5deg eq_err90=0.009 (pairs 1648)   acc_in=99.6 acc_out=99.5 (n_out 616)   acc_nw=99.4 acc_ok=99.7 (n_nw 881)
+xscenes  frame  readout+span1    1     2.6     99.7  7411  2509   f_err=1.2 u_err=1.1 d_err=2.3   eq_dev=2.6deg eq_err90=0.007 (pairs 1648)   acc_in=99.7 acc_out=99.5 (n_out 616)   acc_nw=99.5 acc_ok=99.8 (n_nw 881)
+xscenes  frame  readout+span1    2     2.3     99.8  7411  2509   f_err=1.1 u_err=1.0 d_err=2.0   eq_dev=2.3deg eq_err90=0.004 (pairs 1648)   acc_in=99.7 acc_out=99.8 (n_out 616)   acc_nw=99.7 acc_ok=99.8 (n_nw 881)
+xscenes  frame  readout+span1    3     2.4     99.8  7411  2509   f_err=1.2 u_err=1.1 d_err=2.0   eq_dev=2.3deg eq_err90=0.004 (pairs 1648)   acc_in=99.7 acc_out=99.8 (n_out 616)   acc_nw=99.8 acc_ok=99.8 (n_nw 881)
+xscenes  frame  readout+span1    4     2.6     99.7  7411  2509   f_err=1.3 u_err=1.3 d_err=2.2   eq_dev=2.6deg eq_err90=0.002 (pairs 1648)   acc_in=99.7 acc_out=99.8 (n_out 616)   acc_nw=99.4 acc_ok=99.9 (n_nw 881)
+xscenes  vn3    readout+span1    0     2.6     99.5  7411  2509   f_err=1.1 u_err=1.0 d_err=2.3   eq_dev=2.6deg eq_err90=0.005 (pairs 1648)   acc_in=99.4 acc_out=99.8 (n_out 616)   acc_nw=99.5 acc_ok=99.4 (n_nw 881)
+xscenes  vn3    readout+span1    1     2.4     99.8  7411  2509   f_err=1.1 u_err=1.2 d_err=2.0   eq_dev=2.4deg eq_err90=0.004 (pairs 1648)   acc_in=99.8 acc_out=99.7 (n_out 616)   acc_nw=99.8 acc_ok=99.8 (n_nw 881)
+xscenes  vn3    readout+span1    2     2.6     99.5  7411  2509   f_err=1.2 u_err=1.2 d_err=2.3   eq_dev=2.7deg eq_err90=0.009 (pairs 1648)   acc_in=99.6 acc_out=99.2 (n_out 616)   acc_nw=99.0 acc_ok=99.8 (n_nw 881)
+xscenes  vn3    readout+span1    3     2.5     99.8  7411  2509   f_err=1.3 u_err=1.1 d_err=2.2   eq_dev=2.5deg eq_err90=0.006 (pairs 1648)   acc_in=99.8 acc_out=99.7 (n_out 616)   acc_nw=99.8 acc_ok=99.8 (n_nw 881)
+xscenes  vn3    readout+span1    4     2.9     99.2  7411  2509   f_err=1.3 u_err=1.3 d_err=2.5   eq_dev=2.8deg eq_err90=0.005 (pairs 1648)   acc_in=99.2 acc_out=99.2 (n_out 616)   acc_nw=98.9 acc_ok=99.3 (n_nw 881)
+xscenes  lie3   readout+span1    0     3.1     99.4  7411  2509   f_err=1.3 u_err=1.4 d_err=2.8   eq_dev=3.0deg eq_err90=0.007 (pairs 1648)   acc_in=99.2 acc_out=99.8 (n_out 616)   acc_nw=99.4 acc_ok=99.3 (n_nw 881)
+xscenes  lie3   readout+span1    1     2.8     99.4  7411  2509   f_err=1.6 u_err=1.1 d_err=2.2   eq_dev=2.8deg eq_err90=0.009 (pairs 1648)   acc_in=99.4 acc_out=99.7 (n_out 616)   acc_nw=99.0 acc_ok=99.7 (n_nw 881)
+xscenes  lie3   readout+span1    2     2.7     99.4  7411  2509   f_err=1.2 u_err=1.1 d_err=2.4   eq_dev=2.7deg eq_err90=0.008 (pairs 1648)   acc_in=99.5 acc_out=99.2 (n_out 616)   acc_nw=99.5 acc_ok=99.3 (n_nw 881)
+xscenes  lie3   readout+span1    3     2.6     99.6  7411  2509   f_err=1.4 u_err=1.4 d_err=2.1   eq_dev=2.7deg eq_err90=0.005 (pairs 1648)   acc_in=99.5 acc_out=99.8 (n_out 616)   acc_nw=99.5 acc_ok=99.6 (n_nw 881)
+xscenes  lie3   readout+span1    4     2.9     99.2  7411  2509   f_err=1.5 u_err=1.1 d_err=2.6   eq_dev=2.8deg eq_err90=0.011 (pairs 1648)   acc_in=99.2 acc_out=99.4 (n_out 616)   acc_nw=99.0 acc_ok=99.4 (n_nw 881)
+xscenes  liefu3 readout+span1    0     2.8     99.5  7411  2509   f_err=1.4 u_err=1.2 d_err=2.4   eq_dev=2.7deg eq_err90=0.005 (pairs 1648)   acc_in=99.5 acc_out=99.4 (n_out 616)   acc_nw=99.0 acc_ok=99.8 (n_nw 881)
+xscenes  liefu3 readout+span1    1     2.4     99.6  7411  2509   f_err=1.2 u_err=1.1 d_err=2.1   eq_dev=2.4deg eq_err90=0.013 (pairs 1648)   acc_in=99.6 acc_out=99.7 (n_out 616)   acc_nw=99.5 acc_ok=99.7 (n_nw 881)
+xscenes  liefu3 readout+span1    2     2.5     99.7  7411  2509   f_err=1.0 u_err=1.1 d_err=2.2   eq_dev=2.4deg eq_err90=0.004 (pairs 1648)   acc_in=99.8 acc_out=99.5 (n_out 616)   acc_nw=99.7 acc_ok=99.8 (n_nw 881)
+xscenes  liefu3 readout+span1    3     2.7     99.6  7411  2509   f_err=1.3 u_err=1.3 d_err=2.3   eq_dev=2.7deg eq_err90=0.002 (pairs 1648)   acc_in=99.6 acc_out=99.5 (n_out 616)   acc_nw=99.8 acc_ok=99.4 (n_nw 881)
+xscenes  liefu3 readout+span1    4     2.7     99.6  7411  2509   f_err=1.3 u_err=1.2 d_err=2.3   eq_dev=2.8deg eq_err90=0.007 (pairs 1648)   acc_in=99.6 acc_out=99.4 (n_out 616)   acc_nw=99.1 acc_ok=99.8 (n_nw 881)
+xscenes  vnd3   readout+span1    0     2.8     99.5  7411  2509   f_err=1.2 u_err=1.0 d_err=2.4   eq_dev=2.6deg eq_err90=0.005 (pairs 1648)   acc_in=99.7 acc_out=98.9 (n_out 616)   acc_nw=99.3 acc_ok=99.6 (n_nw 881)
+xscenes  vnd3   readout+span1    1     2.4     99.7  7411  2509   f_err=1.0 u_err=0.9 d_err=2.1   eq_dev=2.3deg eq_err90=0.003 (pairs 1648)   acc_in=99.7 acc_out=99.7 (n_out 616)   acc_nw=99.5 acc_ok=99.8 (n_nw 881)
+xscenes  vnd3   readout+span1    2     2.7     99.6  7411  2509   f_err=1.2 u_err=1.2 d_err=2.3   eq_dev=2.5deg eq_err90=0.008 (pairs 1648)   acc_in=99.7 acc_out=99.5 (n_out 616)   acc_nw=99.7 acc_ok=99.6 (n_nw 881)
+xscenes  vnd3   readout+span1    3     2.6     99.6  7411  2509   f_err=1.4 u_err=1.1 d_err=2.2   eq_dev=2.6deg eq_err90=0.005 (pairs 1648)   acc_in=99.6 acc_out=99.7 (n_out 616)   acc_nw=99.7 acc_ok=99.6 (n_nw 881)
+[2026-12-03T04:43:59.009] error: *** JOB 159948 ON gl3009 CANCELLED AT 2026-12-03T04:43:59 DUE TO TIME LIMIT ***

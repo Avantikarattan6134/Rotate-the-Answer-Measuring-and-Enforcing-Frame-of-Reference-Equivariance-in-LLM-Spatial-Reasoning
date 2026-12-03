@@ -20,6 +20,8 @@ ids (2358 to 101751). Feature arrays (`*.npy`, `*.npz`) present locally are not 
 | `qa_66387548_olmo_cot4.out`, `olmo_cot4_*.jsonl` | `run_qa.sh olmo cot 4` | OLMo-2-7B, CoT, 4 | 2026-11-18 | 11, rung 4 |
 | `qa_66411230_qwen_cot4.out`, `qwen_cot4_*.jsonl` | `run_qa.sh qwen cot 4` | Qwen2.5-7B, CoT, 4 | 2026-11-18 | 11, rung 5 |
 | `qa_66158_qwen3.out`, `qwen3_qa_*.jsonl` | `run_qa.sh qwen3 qa 0` | Qwen3-8B (thinking off), one-word, 0 (+ probes) | 2026-12-02 | 13, Q1 |
+| `qa_161264_gemma.out` | `run_qa.sh gemma` | Gemma-3-12B-it, one-word, 0 (+ probes); predictions `gemma_qa_*.jsonl` still on the cluster | 2026-12-03 | Results of the 2026-12-03 GPU jobs; GM1, GM2 |
+| `qa_161266_llama.out` | `run_qa.sh llama` | Llama-3.1-8B-Instruct, one-word, 0 (+ probes); predictions `llama_qa_*.jsonl` still on the cluster | 2026-12-03 | Results of the 2026-12-03 GPU jobs; L1 |
 | `qa_departures_ladder.txt` | `qa_departures.py` | per-item departure analysis of the six CoT / few-shot runs | 2026-11-19 | 11, ladder summary |
 
 Each `*_total.jsonl` group has four files: `A-split_QA_camera`, `A-split_QA_relatum`, `C-split_QA_camera`,
@@ -49,6 +51,8 @@ the fields and the error attribution; `python -I ../a2_ctx_leak.py <relatum file
 | `a3_12537_qwen_A.out` | `run_a3.sh qwen A` | Qwen2.5, base / sup / sup+cons | 2026-12-01 | 12, Qwen replication |
 | `a3_65410_olmo_W_labfront.out` | `run_a3.sh olmo W front 0.1,0.3,3,10` | OLMo-2, consistency-weight sweep, labels at "front" | 2026-12-02 | 12, weight sweep |
 | `a3_100875_olmo_W_seeds.out` | `run_a3.sh olmo W front 1,10 1,2` | OLMo-2, weights 1 and 10 at seeds 1 and 2 | 2026-12-02 | 12, seed check |
+| `a3_160509_qwen_B.out` | `run_a3.sh qwen B` | Qwen2.5, cons / supall / supall+cons | 2026-12-03 | Results of the 2026-12-03 GPU jobs; QB1-QB3 |
+| `a3_160510_qwen_W_seeds.out` | `run_a3.sh qwen W front 1,10 1,2` | Qwen2.5, weights 1 and 10 at seeds 1 and 2 | 2026-12-03 | Results of the 2026-12-03 GPU jobs; QS1-QS3 |
 | `a3_{olmo,qwen}_<condition>.json`, `_preds.jsonl` | written by `lora_forest.py` | per-condition summaries and predictions (`partition` field: indist / object / template / both / A-split) | | 12 |
 
 Condition names: `base`, `sup`, `sup+cons`, `cons`, `supall`, `supall+cons` (labels withheld at "right" for `sup*`);
@@ -77,6 +81,7 @@ Condition names: `base`, `sup`, `sup+cons`, `cons`, `supall`, `supall+cons` (lab
 | `headolmo_65618727.out` | `run_head_olmo.sh` | OLMo-2 Stage 1 heads, 3 seeds | 2026-11-07 | 8, OLMo third family |
 | `final_65619637_qwen.out`, `final_65619639_qwen3.out`, `final_65619640_olmo.out` | `run_final.sh` | five-seed tables, three models, last-token and number-token features | 2026-11-07 | 8, final tables |
 | `vnfill_159841_qwen.out`, `vnfill_159842_qwen3.out` | `run_vnfill.sh` | wave-1 VN head on the Stage 1 cells it was never run on (extrap + pairs, number tokens), 5 seeds | 2026-12-03 | Stage 1 fill results, part 1 |
+| `vnfill_159843_olmo_timeout.out` | `run_vnfill.sh olmo` | OLMo: two seeds of the check block only, then the 3 h limit (torch at 36 threads on 8 cores); the two seeds reproduce the logged cell; rerun as job 175552 | 2026-12-03 | Results of the 2026-12-03 GPU jobs, last paragraph |
 | `canon_65626033.out` | `run_canon.sh` | levers 1 (readout consistency) and 2 (test-time canonicalisation) | 2026-11-07 | 8, levers |
 | `reach_65636888_qwen.out`, `reach_65636890_olmo.out` | `run_reach.sh` | reach of the consistency pairs | 2026-11-07 | 8, wave 2 |
 | `eff_65636889_qwen.out` | `run_eff.sh` | data efficiency of the spanning pairs | 2026-11-07 | 8, wave 2 |
@@ -102,3 +107,4 @@ Condition names: `base`, `sup`, `sup+cons`, `cons`, `supall`, `supall+cons` (lab
 | `c3hyb_100876_olmo.out` | `run_c3_hyb.sh olmo` | Stage 2c: hyb3 and vnd3 (single-lift locatum readout) | 2026-12-02 | Stage 2c results |
 | `c3cfeats_101750_olmo.out` | `run_c3c_feats.sh olmo` | Stage 2d: corners rendering, generation, zero-shot, features | 2026-12-02 | Stage 2d results, part 1 |
 | `c3cheads_101751_olmo.out` | `run_c3c_heads.sh olmo` | Stage 2d: the heads on the corners rendering | 2026-12-02 | Stage 2d results, part 2 |
+| `c3full_159948_olmo_timeout.out` | `run_c3_full.sh olmo` | the single-job Stage 2 table: digit-token set up to vnd3 seed 3, then the 4 h limit (same thread cause); rerun per set as jobs 175553-175555 | 2026-12-03 | Results of the 2026-12-03 GPU jobs, last paragraph |

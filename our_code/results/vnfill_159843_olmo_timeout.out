@@ -1,0 +1,8 @@
+##### VNFILL olmo #####
+=== 0 check: last token, vn, random (expect the logged five-seed cell) ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 4096)
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   vn   none            0    17.0     82.2  3900  2000
+random   vn   none            1    12.7     87.6  3900  2000
+[2026-12-03T03:42:23.007] error: *** JOB 159843 ON gl3021 CANCELLED AT 2026-12-03T03:42:23 DUE TO TIME LIMIT ***

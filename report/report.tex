@@ -94,8 +94,8 @@ scorer. Our contributions:
   actions, and a "corners" rendering in which the frame is only implicit; and a study of heads on frozen features showing
   that the exact decomposition is what matters (99--100\% where the model's own answer is at chance), that learned
   equivariant layers never beat it, and where the VN trust gate and the Lie bracket buy consistency instead (A4).
-\item Every experiment pre-registered in a public lab log and scored on return, with 91 predictions of which 42 held,
-  26 held in part and 22 failed; the failures are reported with the same prominence as the successes.
+\item Every experiment pre-registered in a public lab log and scored on return, with 107 predictions of which 48 held,
+  26 held in part and 25 failed (8 pending at the time of writing); the failures are reported with the same prominence as the successes.
 \end{itemize}
 
 \section{Background and definitions}
@@ -181,7 +181,8 @@ work measures or trains FoR equivariance in text-only LLMs, and no FoR benchmark
 \subsection{Protocol shared by all approaches}
 \label{sec:protocol}
 
-\paragraph{Models and prompts.} OLMo-2-7B-Instruct, Qwen2.5-7B-Instruct and Qwen3-8B (thinking disabled) on one GPU of
+\paragraph{Models and prompts.} OLMo-2-7B-Instruct, Qwen2.5-7B-Instruct and Qwen3-8B (thinking disabled), plus
+Llama-3.1-8B-Instruct and Gemma-3-12B-it at the zero-shot rung and the probes only (run 2026-12-03), on one GPU of
 the Great Lakes cluster, greedy decoding, the paper's own QA instruction (one-word or chain of thought) and the paper's
 own four worked examples for the few-shot rows; Gemini 3.5 Flash Lite through the AI Studio free tier on a stratified
 1{,}000-item subset (250 complete orbits, 62--63 per file, classes in proportion), compared with the open models re-scored
@@ -192,7 +193,7 @@ thresholds; after the job they were scored and the failures recorded. The decisi
 was fixed in wave 4 of A4 and used everywhere after: a paired $t$-test over shared seeds with $p<0.05$ \emph{and} an
 item-level paired bootstrap win rate $\geq 0.95$ on most seeds. Per-seed numbers are not comparable across jobs (CPU-level
 non-determinism across cluster nodes moves individual seeds by up to 2 degrees over 2{,}000 Adam steps), so every
-comparison is within a job. Appendix~\ref{app:prereg} lists all 91 predictions and their verdicts.
+comparison is within a job. Appendix~\ref{app:prereg} lists all 107 predictions and their verdicts.
 
 \subsection{A1: equivariance error, $D_4$ fit and probes on FoREST}
 \label{sec:a1}
@@ -359,12 +360,34 @@ cam. & ext.\ intrinsic (mov.) & 26.4 & 81.8 & 0.4 & identity 2, rot180 2 \\
 cam. & ext.\ relative (inv.) & 50.8 & 57.1 & 14.9 & identity 3, swap L/R 1 \\
 cam. & int.\ intrinsic (mov.) & 30.9 & 81.2 & 0.0 & identity 2, rot180 1, swap L/R 1 \\
 cam. & int.\ relative (inv.) & 66.0 & 47.8 & 23.4 & identity 4 \\
+\midrule
+\multicolumn{6}{l}{\emph{Gemma-3-12B-it, one-word zero-shot; all: rel.\ 53.8, cam.\ 59.1}} \\
+rel. & ext.\ intrinsic (inv.) & 81.3 & 27.4 & 53.9 & identity 4 \\
+rel. & ext.\ relative (mov.) & 25.7 & 84.2 & 0.2 & rot180 4 \\
+rel. & int.\ intrinsic (inv.) & 89.5 & 18.9 & 65.6 & identity 4 \\
+rel. & int.\ relative (mov.) & 22.3 & 83.5 & 0.0 & identity 2, rot180 1, swap L/R 1 \\
+cam. & ext.\ intrinsic (mov.) & 26.4 & 89.9 & 0.0 & identity 3, rot180 1 \\
+cam. & ext.\ relative (inv.) & 86.6 & 21.3 & 61.6 & identity 4 \\
+cam. & int.\ intrinsic (mov.) & 24.2 & 95.7 & 0.0 & identity 4 \\
+cam. & int.\ relative (inv.) & 91.6 & 12.6 & 77.7 & identity 4 \\
+\midrule
+\multicolumn{6}{l}{\emph{Llama-3.1-8B-Instruct, one-word zero-shot; all: rel.\ 52.7, cam.\ 48.9}} \\
+rel. & ext.\ intrinsic (inv.) & 73.9 & 22.5 & 61.6 & identity 4 \\
+rel. & ext.\ relative (mov.) & 30.8 & 81.7 & 2.3 & rot180 4 \\
+rel. & int.\ intrinsic (inv.) & 83.0 & 20.8 & 62.5 & identity 4 \\
+rel. & int.\ relative (mov.) & 27.7 & 83.8 & 0.0 & swap L/R 4 \\
+cam. & ext.\ intrinsic (mov.) & 26.4 & 81.9 & 2.0 & swap L/R 3, identity 1 \\
+cam. & ext.\ relative (inv.) & 67.6 & 37.2 & 37.8 & identity 4 \\
+cam. & int.\ intrinsic (mov.) & 26.2 & 81.4 & 0.0 & identity 2, rot180 1, swap L/R 1 \\
+cam. & int.\ relative (inv.) & 72.5 & 34.4 & 39.8 & identity 4 \\
 \bottomrule
 \end{tabular}
 \caption{A1 on the C-split, per FoR class. ``mov.'': the gold answer rotates along the orbit; ``inv.'': it does not.
 eq\_err is over the 90- and 180-degree orbit pairs together; ``orb.'': per cent of orbits whose four answers fit one
 hypothesis; ``$D_4$ best'': the best-fitting group element at each of the four orientations (identity = the stated
-relation is copied). OLMo and Qwen2.5 copy at every orientation; Qwen3 copies or applies rot180, the opposite word.}
+relation is copied). OLMo and Qwen2.5 copy at every orientation; Qwen3 copies or applies rot180, the opposite word;
+Gemma and Llama (zero-shot, 2026-12-03) apply rot180 on the relatum file's relative classes and copy (Gemma) or swap
+left and right (Llama) on the camera file, with the invariant classes 8--32 points below the copy baseline.}
 \label{tab:a1}
 \end{table}
 
@@ -383,7 +406,13 @@ and the drifted answer is mostly the facing word. Qwen2.5-7B replicates the resu
 15 of 16 moving cells; the exception is a one-way ``facing away $\to$ back'' association). Qwen3-8B without thinking is
 not a copier: it answers below the copy baseline on both files, its invariant classes are not invariant (eq\_err 24--57),
 and the best element is the opposite word (rot180) at 7 of 16 moving cells, the same pattern Qwen2.5 shows once it is
-given examples (Sec.~\ref{sec:ladder}). A model that stops copying does not start rotating.
+given examples (Sec.~\ref{sec:ladder}). A model that stops copying does not start rotating. Llama-3.1-8B and
+Gemma-3-12B, added at this rung once the gated weights were available, say the same a fourth and fifth time: both are at
+chance on the moving classes (22--31) and 8--32 points below the copy baseline on the invariant ones (68--92), the
+rotated word is the best element at none of their 16 moving cells (gold-reflection agreement 1--12 at the side
+orientations), and where they depart from copying it is to the opposite word (rot180 at 4 of 4 external relative cells
+on the relatum file, for both) or the mirrored one (Llama, swap L/R at 3 of 4 external intrinsic cells on the camera
+file). Gemma is otherwise a clean copier on the camera file (identity at 11 of 12 cells, invariant eq\_err 13--21).
 
 \paragraph{Probes.} Linear probes on the last token recover the relation at 99.7--100 and the orientation at 99.8--99.9
 on all three models, and the composed answer on the moving classes at 55--72 (OLMo), 72--87 (Qwen2.5) and 85--87 (Qwen3),
@@ -391,7 +420,9 @@ against 25 for word-reading. The probes' equivariance error on the moving classe
 and 22--25 (Qwen3) against 82--100 for the text, and their $D_4$ fit picks the correct reflection at the back, left and
 right orientations (62--96 agreement). The ingredients are linearly present; their composition is partly present; the
 one-word output uses neither. Four worked examples raise OLMo's answer probe from 80 to 85 while its text answer does not
-move (Sec.~\ref{sec:ladder}): the examples are read, not used.
+move (Sec.~\ref{sec:ladder}): the examples are read, not used. Gemma-3-12B and Llama-3.1-8B behave alike: relation
+99.8--100, orientation 99.6--100, the composed answer on the moving classes at 72--85 (Gemma) and 61--82 (Llama), probe
+eq\_err 28--45 and 32--57 against 82--96 for their text answers.
 
 \subsection{The prompting ladder}
 \label{sec:ladder}
@@ -411,6 +442,8 @@ Qwen2.5-7B & one-word & 0 & 27.4 / 27.5; 29.6 / 30.7 & 94.1 / 97.1; 90.6 / 95.1 
 Qwen2.5-7B & one-word & 4 & 30.7 / 21.1; 33.3 / 27.3 & 61.9 / 88.9; 81.9 / 94.1 & 47.3 / 60.1 & 89 / 73 & 58.9 / 71.4 \\
 Qwen2.5-7B & CoT & 0 & 32.3 / 33.6; 38.6 / 41.4 & 71.0 / 75.0; 77.7 / 75.0 & 52.0 / 59.7 & 76 / 66 & 70.3 / 82.9 \\
 Qwen2.5-7B & CoT & 4 & 36.7 / 35.7; 41.7 / 44.3 & 72.6 / 72.7; 65.4 / 58.5 & 54.6 / 54.2 & 75 / 62 & 61.0 / 74.5 \\
+Gemma-3-12B & one-word & 0 & 25.7 / 22.3; 26.4 / 24.2 & 81.3 / 89.5; 86.6 / 91.6 & 53.8 / 59.1 & 84 / 96 & 64.2 / 95.2 \\
+Llama-3.1-8B & one-word & 0 & 30.8 / 27.7; 26.4 / 26.2 & 73.9 / 83.0; 67.6 / 72.5 & 52.7 / 48.9 & 84 / 82 & 55.0 / 80.1 \\
 \midrule
 copy baseline & stated relation & -- & 25 everywhere & 100 everywhere & 62.5 / 65.5 & 100 & 100 / 100 \\
 \midrule
@@ -499,17 +532,18 @@ labels & condition & unlab.\ orient. & 1st-person cam. & unlab.\ orient. & 1st-p
 \midrule
 none & base & 1.3 / 3.7 & 99.7 & -- & -- \\
 front & sup & 0.4 / 0.0 & 96.7 & 1.3 / 2.7 & 87.7 \\
-front & sup+cons & \textbf{100 / 100} & 61.5$^\dagger$ & \textbf{100 / 100} & 52.7 \\
+front & sup+cons & \textbf{100 / 100} & 61.5$^\dagger$ & \textbf{100 / 100} & 52.7$^\ddagger$ \\
 F, L, B & sup & 86.7 / 95.6 & 93.3 & 100 / 100 & 28.6 \\
 F, L, B & sup+cons & 100 / 100 & 39.5 & 100 / 100 & 47.9 \\
-all & supall & 100 / 100 & 100 & & \\
-all & supall+cons & 100 / 100 & 73.5 & & \\
-none & cons & 30.7 / 21.5 & 22.3 & & \\
+all & supall & 100 / 100 & 100 & 100 / 100 & 25.8 \\
+all & supall+cons & 100 / 100 & 73.5 & 100 / 100 & 34.5 \\
+none & cons & 30.7 / 21.5 & 22.3 & 29.3 / 24.4 & 24.0 \\
 \bottomrule
 \end{tabular}
 \caption{A3 on FoREST. ``unlab.\ orient.'': moving-class accuracy at the orientation(s) that were never labelled,
 in-distribution partition, relatum / camera file. ``1st-person cam.'': the camera-perspective items of the held-out
-first-person wording, whose gold answer is a copy. $^\dagger$seed 0; 49--93 over nine runs (mean 75, SD 13).}
+first-person wording, whose gold answer is a copy. $^\dagger$seed 0; 49--93 over nine runs (mean 75, SD 13).
+$^\ddagger$seed 0; 26.5--60.6 over five runs (mean 44.5, SD 12). Qwen's supall / supall+cons / cons rows: 2026-12-03.}
 \label{tab:a3}
 \end{table}
 
@@ -538,6 +572,16 @@ accuracy non-monotonically (76 / 80 / 62 / 49 / 89), and a three-seed check at w
 reported was the worst of three draws. The honest statement is that learning the conversion from one labelled
 orientation costs 7 to 48 points on the first-person wording (labels alone: 96.7), the size depending on the training
 run and not on the weight, while the 0$\to$100 result holds in nine of nine runs.
+
+Qwen2.5 was run on the remaining conditions and on the same seed check on 2026-12-03 (predictions QB1--QB3, QS1--QS3).
+With every orientation labelled it reaches 100 / 100 like OLMo, but its first-person camera items fall to 25.8 without
+the term (OLMo: 100), and the term raises them to 34.5 rather than lowering them (QB1 and QB2 failed; the term alone is
+at chance everywhere, QB3 held). Its seed check gives 100 / 100 in four of four further runs (thirteen of thirteen over
+both models) and first-person values of 26.5--60.6 across five runs (mean 44.5, SD 12), the weight-1 and weight-10 ranges
+overlapping (QS1--QS3 held). On Qwen the first-person cost is thus 27--61 points from labels alone (87.7) and present in
+every run, and it is installed by the labels themselves wherever they cover the conversion completely; the term's
+direction on it differs by model (down on OLMo, up on Qwen), which is why ``the term over-generalises'' was the wrong
+mechanism and ``whatever teaches the conversion most completely also teaches the lexical gate'' is the right one.
 
 \subsection{Gemini on the stratified subset}
 \label{sec:gemini}
@@ -753,7 +797,7 @@ $SO(3)$ both lower the orbit deviation at equal accuracy, and the bracket reache
 the frame. The Lie-Neuron comparison, as a reviewer anticipated, is an ablation of a nonlinearity on $\mathfrak{so}(3)$,
 and its answer is that the nonlinearity matters exactly when it has something to compute.
 
-\paragraph{What we learned about method.} Pre-registering every job made the failures legible: 22 of 91 predictions
+\paragraph{What we learned about method.} Pre-registering every job made the failures legible: 25 of 107 predictions
 failed, and the most informative results of the project are among them (OLMo is a pure copier rather than a weak
 rotator; labels at three orientations already give the fourth; the first-person cost is seed noise, not a weight
 effect; the implicit frame did not hurt the exact head). Several claims survived only because of the decision rule: the
@@ -766,11 +810,11 @@ phrase split, the opposite-word rule) were the checks that changed conclusions m
 \section{Limitations}
 \label{sec:limitations}
 
-Models: three open 7--8B models and one small Gemini on FoREST; Llama-3.1-8B and Gemma-3-12B (no access token on the
-cluster), Gemini Pro (outside the free tier), Qwen3-8B with thinking on, and the paper's SG prompting were proposed and
-not run, and GPT-4o is cited from the paper. Whether the copying result persists in larger or newer models is open; the
-probes and the rotator would apply unchanged. A3 is one seed per condition except for the OLMo seed check, and Qwen's
-single first-person collapse should be read with the same spread in mind. A4's heads are on OLMo-2 features in Stage 2
+Models: five open 7--12B models (Llama-3.1-8B and Gemma-3-12B at the zero-shot rung and the probes only) and one small
+Gemini on FoREST; Gemini Pro (outside the free tier), Qwen3-8B with thinking on, and the paper's SG prompting were
+proposed and not run, and GPT-4o is cited from the paper. Whether the copying result persists in larger or newer models is open; the
+probes and the rotator would apply unchanged. A3 is one seed per condition except for the labels-front seed checks on
+both models (Appendix~\ref{app:a3}). A4's heads are on OLMo-2 features in Stage 2
 (Stage 1 used three models); the Stage 2 relatum has no roll and six bins; the corners rendering was run on last-token
 features only. The Stage 1 ``extrapolation $+$ pairs'' results are semi-supervised (features, not labels, from the test
 range are seen) and the strict numbers are reported next to them. FoREST-C is template-generated like FoREST, and we did
@@ -817,7 +861,8 @@ lab log and the repository. Introduction, related work and discussion: TODO.
 
 Each job was preceded by written predictions with thresholds in \texttt{our\_code/forest\_c\_design.md}; the table
 counts them by part and verdict (a multi-clause prediction is counted once by its overall verdict; the log has the
-clause-level scoring). Totals: 91 predictions, 42 held, 26 held in part, 22 failed, 1 pending (G2).
+clause-level scoring). Totals: 107 predictions, 48 held, 26 held in part, 25 failed, 8 pending (G2; V1--V4 and
+F1--F3, which await the OLMo Stage 1 fill and the single-job Stage 2 table resubmitted on 2026-12-03).
 
 \begin{table}[h]
 \centering\footnotesize
@@ -830,6 +875,7 @@ A2, ladder (sec.\ 11) & 29 & 9 & 14 & 6 & the question leak; OLMo's frame-phrase
 A3 (sec.\ 12) & 17 & 8 & 4 & 5 & three labelled orientations give the fourth (P2); the term alone collapses to chance (P4); the term is not inert when all is labelled (P5); the first-person cost is not a weight effect (P13, P14) \\
 A4 Stage 2--2d & 27 & 17 & 2 & 8 & VN heads lose on noisy features (readout gap); no bracket placement beats vn3; hyb3 does not beat frame; the implicit frame does not hurt frame \\
 Sec.\ 13 & 5 & 2 & 1 & 1 & Qwen3-8B is not a copier (Q1); G2 pending \\
+Dec.\ 3 fill-in (sec.\ 14) & 16 & 6 & 0 & 3 & Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); V1--V4, F1--F3 pending \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -859,6 +905,26 @@ weight & seed & unlab. & 1st-p.\ cam. & A-split rel.\ R\% \\
 10 & 2 & 100 & 73.2 & 88.6 \\
 \midrule
 \multicolumn{2}{l}{mean (SD) over the nine runs} & & 75.1 (13.5) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Qwen2.5-7B, same condition, seed check of 2026-12-03 (labels alone: 87.7); ``unlab.'' is 100 at every reading in every
+run.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{llrrr}
+\toprule
+weight & seed & unlab. & 1st-p.\ cam. & A-split rel.\ R\% \\
+\midrule
+1 & 0 & 100 & 52.7 & 88.3 \\
+1 & 1 & 100 & 26.5 & 94.1 \\
+1 & 2 & 100 & 42.9 & 98.1 \\
+10 & 1 & 100 & 39.7 & 88.9 \\
+10 & 2 & 100 & 60.6 & 99.8 \\
+\midrule
+\multicolumn{2}{l}{mean (SD) over the five runs} & & 44.5 (11.6) & \\
 \bottomrule
 \end{tabular}
 \end{table}

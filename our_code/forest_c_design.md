@@ -2610,11 +2610,13 @@ reason to expect the up arrow to improve.
 | 100876 | `run_c3_hyb.sh olmo` | `c3hyb_100876.out` (saved as `results/c3hyb_100876_olmo.out`), `c3hyb_olmo_lt.txt`, `c3hyb_olmo_num.txt`, dumps `dumps/c3hyb_olmo_*` | COMPLETED 1:34 (2026-12-02 ~13:00): Stage 2c. H1 FAILED (hyb3 ties frame: +0.14, p 0.82; readout predictions held: d_err 15.5 vs 15.2, u_err 7.5 vs 8.2), H2 holds (vnd3 between, closer to hyb3), H3 holds in substance (99.5-99.7; one pair p 0.025 at -0.11), H4 holds (hyb3 eq_dev 14.2 vs frame 14.7). Bracket vs no bracket at equal accuracy: eq_dev -0.9 (p 0.005), eq_err90 -0.013 (p 0.026) |
 | 101750 | `run_c3c_feats.sh olmo` | `c3cfeats_101750.out`, `forest_c3c_*.jsonl`, `olmo_c3c_base.jsonl`, `olmo_c3c_orbit_{rel,pitch,loc,scene}_feats.npy` | COMPLETED 17 min (2026-12-02 ~13:55): Stage 2d corners rendering generated (base 2000, orbits 3643 / 3238 / 3374 / 2261, balanced bins, naive_wrong 0.35-0.40) and featurised. Z1 holds: zero-shot six-way 12.7 on the base set (chance 16.7), "Below" on every parsed item, 31% unparsed. Saved as `results/c3cfeats_101750_olmo.out` |
 | 101751 | `run_c3c_heads.sh olmo` (afterok:101750) | `c3cheads_101751.out`, `c3c_olmo_lt.txt`, dumps `dumps/c3c_olmo_lt_*` | COMPLETED 41 min (2026-12-02 ~14:40): Stage 2d heads. C1 FAILED (frame 77.7, unchanged from the angle rendering), C2 FAILED (hyb3 +0.93 vs frame, p 0.14, bootstrap 2/5; acc_out -3.3), C3 holds (mlp -17.4), C4 holds for hyb3 only (eq_dev 20.7 vs 21.3, p 0.09). Bracket vs no bracket: +2.24 (p < 0.001, bootstrap 4/5), u_err 12.0 vs 18.1. Saved as `results/c3cheads_101751_olmo.out` |
-| 159841 / 159842 / 159843 | `run_vnfill.sh qwen` / `qwen3` / `olmo` | `vnfill_<id>.out` (saved as `results/vnfill_159841_qwen.out`, `results/vnfill_159842_qwen3.out`) | qwen and qwen3 COMPLETED 2026-12-03 (~20 min each), scored under "Stage 1 fill results, part 1": V1 holds, V2 holds / fails (Qwen3), V3 partly, V4 holds / partly; olmo RUNNING |
-| 159948 | `run_c3_full.sh olmo` | `c3full_<id>.out`, `c3full_olmo_{num,lt,corners}.txt`, dumps `dumps/c3full_olmo_*` | PENDING (submitted 2026-12-03, queued behind the account limit of two running jobs): the complete Stage 2 table from one job, predictions F1-F3 below |
-| 159949 -> 160509 | `run_a3.sh qwen B` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_{cons,supall,supall+cons}.json` + `_preds.jsonl` | Qwen2.5 job B (cons alone, every orientation labelled), predictions QB1-QB3 below |
-| 159950 -> 160510 | `run_a3.sh qwen W front 1,10 1,2` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | Qwen2.5 seed check, predictions QS1-QS3 below |
-| 161264 / 161266 | `run_qa.sh gemma` / `run_qa.sh llama` (`HF_HOME=/tmp/arattan_hf`) | `qa_<id>.out`, `gemma_qa_*.jsonl`, `llama_qa_*.jsonl`, `*_feats.npy` | PENDING (submitted 2026-12-03 evening): one-word zero-shot on the four QA files + orbit metrics + probes, predictions L1 / GM1 / GM2 |
+| 159841 / 159842 / 159843 | `run_vnfill.sh qwen` / `qwen3` / `olmo` | `vnfill_<id>.out` (saved as `results/vnfill_159841_qwen.out`, `results/vnfill_159842_qwen3.out`) | qwen and qwen3 COMPLETED 2026-12-03 (~20 min each), scored under "Stage 1 fill results, part 1": V1 holds, V2 holds / fails (Qwen3), V3 partly, V4 holds / partly; olmo TIMEOUT after 3 h with two seeds of block 0 done (both reproduce the logged cell: 82.2 / 87.6; torch at 36 threads on 8 cores, see "Results of the 2026-12-03 GPU jobs"), saved as `results/vnfill_159843_olmo_timeout.out`, rerun as 175552 |
+| 159948 | `run_c3_full.sh olmo` | `c3full_<id>.out`, `c3full_olmo_{num,lt,corners}.txt`, dumps `dumps/c3full_olmo_*` | TIMEOUT after 4 h at vnd3 seed 3 of the first (digit-token) set, same thread cause; saved as `results/c3full_159948_olmo_timeout.out`; rerun one set per job as 175553 / 175554 / 175555. Predictions F1-F3 below |
+| 159949 -> 160509 | `run_a3.sh qwen B` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_{cons,supall,supall+cons}.json` + `_preds.jsonl` | COMPLETED 2026-12-03 (~1.3 h; saved as `results/a3_160509_qwen_B.out`): QB1 FAILS (supall first-person camera 25.8), QB2 FAILS (the term raises it to 34.5), QB3 holds. Scored under "Results of the 2026-12-03 GPU jobs" |
+| 159950 -> 160510 | `run_a3.sh qwen W front 1,10 1,2` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2026-12-03 (~2.1 h; saved as `results/a3_160510_qwen_W_seeds.out`): QS1-QS3 hold; first-person camera 26.5 / 39.7 / 42.9 / 60.6. Scored under "Results of the 2026-12-03 GPU jobs" |
+| 161264 / 161266 | `run_qa.sh gemma` / `run_qa.sh llama` (`HF_HOME=/tmp/arattan_hf`) | `qa_<id>.out`, `gemma_qa_*.jsonl`, `llama_qa_*.jsonl`, `*_feats.npy` | COMPLETED 2026-12-03 (saved as `results/qa_161264_gemma.out`, `results/qa_161266_llama.out`; token line "present", Gemma loaded on transformers 5.22.1): one-word zero-shot on the four QA files + orbit metrics + probes. L1 FAILS (Llama is a partial copier: invariants 68-83, rot180 / swap L/R best), GM1 holds, GM2 holds. Scored under "Results of the 2026-12-03 GPU jobs" |
+| 175552 | `run_vnfill.sh olmo "1 2 3"` (threads pinned, block 0 skipped) | `vnfill_175552.out` | RUNNING from 2026-12-03 ~11:00 on gl3133, header `threads 8`; the OLMo VN cells (V1-V4 for OLMo) |
+| 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 RUNNING from ~11:00 on gl3366 (`threads 8`); the other two queued behind the two-job limit. The complete Stage 2 table, F1-F3 |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -5224,3 +5226,138 @@ loads through `AutoModelForCausalLM`.
 The `.refs` files of the blob store name only the three known models (OLMo 3 blobs, Qwen2.5 4, Qwen3 6), so the store
 and the two broken model folders are deleted (2026-12-03 evening); nothing in the queue reads from `~/hf` any more.
 Rule from now on: every GPU job is submitted with `HF_HOME=/tmp/arattan_hf` (weights on node-local disk).
+
+### Results of the 2026-12-03 GPU jobs: A3 Qwen job B (160509), Qwen seed check (160510), Gemma-3-12B (161264), Llama-3.1-8B (161266)
+
+Files: `results/a3_160509_qwen_B.out`, `results/a3_160510_qwen_W_seeds.out`, `results/qa_161264_gemma.out`,
+`results/qa_161266_llama.out`. All four ended with their DONE line; the token line printed "present" (never the token);
+Gemma loaded through `AutoModelForCausalLM` on transformers 5.22.1. Unparsed one-word answers: Gemma 2 (relatum) / 14
+(camera), Llama 15 / 0, scored as wrong.
+
+**A3 Qwen2.5 job B** (cons / supall / supall+cons; train 888 / 460 / 1360 s, eval ~545 s each). Same layout as the OLMo
+tables of 2026-11-30; moving-class accuracy at the never-labelled RIGHT orientation (relatum / camera file), then the
+first-person-wording partitions of the camera file (gold = copy), then the A-split relative-reading share.
+
+| condition | indist right | indist moving eq_err | object right | template right (rel) | both right (rel) | template camera acc | template inv. eq_err | both camera acc | A-split R% (rel / cam) |
+|---|---|---|---|---|---|---|---|---|---|
+| cons | 29.3 / 24.4 | 84.9 / 89.1 | 29.2 / 26.7 | 29.2 | 22.2 | 24.0 | 34.0 | 24.1 | 51.6 / 47.4 |
+| supall | 100 / 100 | 0.0 / 0.0 | 100 / 100 | 100 | 100 | **25.8** | 99.4 | **26.3** | 4.1 / 16.8 |
+| supall+cons | 100 / 100 | 0.0 / 0.0 | 100 / 100 | 100 | 100 | **34.5** | 90.6 | **36.1** | 72.5 / 0.1 |
+
+OLMo, same cells (2026-11-30): template camera 22.3 / 100 / 73.5; A-split relatum R% 59.5 / 32.4 / 83.4.
+
+Scoring.
+
+- **QB1 FAILS.** supall is 100 / 100 at every orientation on the moving classes (clause holds), but the template-camera
+  cell is 25.8, not >= 90: Qwen with every orientation labelled collapses the first-person camera items (invariant eq_err
+  99.4, both partition 26.3), exactly as its `sup` alone did at three labels (28.6, P12 of 2026-12-01). On OLMo the same
+  condition kept 100.
+- **QB2 FAILS, with the opposite sign.** supall+cons RAISES the cell, 25.8 -> 34.5 (both: 26.3 -> 36.1), moving classes
+  unchanged at 100. The term lowers the cell on OLMo (100 -> 73.5) and raises it on Qwen, as at three labels (28.6 ->
+  47.9). The A-split relatum R% goes 4.1 -> 72.5: the term pushes the ambiguous relatum question toward the relative
+  reading on both models (OLMo 32.4 -> 83.4), the one effect of the term that has the same sign everywhere.
+- **QB3 HOLDS.** cons alone: 11-34 on every class and partition (chance 25), template camera 24.0, A-split R% 51.6 / 47.4
+  (a coin flip). The trivial solution of the consistency loss, found in 50 steps on a second model.
+
+Reading. On Qwen the lexical gate ("camera / observer wording -> copy, anything else -> convert") is installed by the
+labels alone whenever they cover the conversion completely (three or four orientations: 28.6, 25.8), and the term, which
+on OLMo is what installs it, on Qwen partially undoes it (47.9, 34.5). Across the eight (model, labels, term) cells the
+first-person accuracy is lowest where the conversion is learned most thoroughly WITHOUT the term; the term's own
+direction depends on the model. The report sentence "every model that fully learns the conversion also applies it to the
+first-person items" holds for all six fully-learned Qwen conditions (25.8-60.6) and for five of six on OLMo (supall at
+100 is the exception). The mechanism statement for the report is therefore: whatever teaches the conversion most
+completely also teaches the gate; the term is one such teacher on OLMo and a weak corrective on Qwen.
+
+**Qwen2.5 seed check** (labels at front only, sup+cons, weights 1 and 10 x seeds 1 and 2; four runs of 1360 s train +
+543 s eval). "unlabelled moving" is the lowest of the six readings at left / back / right over the indist, object,
+template and both partitions.
+
+| weight | seed | unlabelled moving | moving eq_err | template camera acc | both camera acc | A-split rel. R% / cam. R% |
+|---|---|---|---|---|---|---|
+| 1 | 0 (job 12536, 2026-12-01) | 100 | 0.0 | 52.7 | 54.7 | 88.3 / 4.8 |
+| 1 | 1 | 100 | 0.0 | 26.5 | 26.3 | 94.1 / 0.0 |
+| 10 | 1 | 100 | 0.0 | 39.7 | 42.1 | 88.9 / 18.7 |
+| 1 | 2 | 100 | 0.0 | 42.9 | 43.8 | 98.1 / 0.6 |
+| 10 | 2 | 100 | 0.0 | 60.6 | 60.7 | 99.8 / 0.0 |
+
+Template camera over the five Qwen runs: mean 44.5, population SD 11.6 (OLMo: 75.1, 13.5 over nine). A-split accuracy
+98.1-100 in every run.
+
+- **QS1 HOLDS.** 100 at the three unlabelled orientations in all four runs, moving eq_err 0.0 on every partition; with the
+  nine OLMo runs that is 13 of 13 for the 0 -> 100 result.
+- **QS2 HOLDS.** Weight-1 values 52.7 / 26.5 / 42.9 span 26.2 points (>= 15) and the range [26.5, 52.7] overlaps the
+  weight-10 pair [39.7, 60.6]; the spread is seed noise, as on OLMo.
+- **QS3 HOLDS.** Weight-10 relatum R% 88.9 and 99.8 (>= 80); every Qwen run is 88-100 here (OLMo 53-95).
+
+Reading. Qwen's first-person cost is 27-61 points from labels alone (87.7) and present in all five runs; the 52.7 of
+2026-12-01 sat near the middle of its distribution. The limitations sentence "Qwen's single run should be read with the
+same spread in mind" is replaced in the report by the measured spread (appendix table added).
+
+**Gemma-3-12B-it and Llama-3.1-8B-Instruct, one-word zero-shot** (A1 protocol: four QA files, orbit metrics, last-token
+probes on the two C files; `HF_HOME=/tmp/arattan_hf`, weights on node-local disk).
+
+Per class, acc / eq_err (all pairs) / orbits consistent % / D4 best element over the four orientations:
+
+| file | class | Gemma-3-12B | Llama-3.1-8B |
+|---|---|---|---|
+| relatum | ext. intrinsic (inv.) | 81.3 / 27.4 / 53.9 / identity 4 | 73.9 / 22.5 / 61.6 / identity 4 |
+| relatum | ext. relative (mov.) | 25.7 / 84.2 / 0.2 / rot180 4 (agree 53-69) | 30.8 / 81.7 / 2.3 / rot180 4 (58-79) |
+| relatum | int. intrinsic (inv.) | 89.5 / 18.9 / 65.6 / identity 4 | 83.0 / 20.8 / 62.5 / identity 4 |
+| relatum | int. relative (mov.) | 22.3 / 83.5 / 0.0 / identity 2, rot180 1, swap L/R 1 | 27.7 / 83.8 / 0.0 / swap L/R 4 |
+| camera | ext. intrinsic (mov.) | 26.4 / 89.9 / 0.0 / identity 3, rot180 1 (back) | 26.4 / 81.9 / 2.0 / swap L/R 3, identity 1 (front) |
+| camera | ext. relative (inv.) | 86.6 / 21.3 / 61.6 / identity 4 | 67.6 / 37.2 / 37.8 / identity 4 |
+| camera | int. intrinsic (mov.) | 24.2 / 95.7 / 0.0 / identity 4 | 26.2 / 81.4 / 0.0 / identity 2, rot180 1, swap L/R 1 |
+| camera | int. relative (inv.) | 91.6 / 12.6 / 77.7 / identity 4 | 72.5 / 34.4 / 39.8 / identity 4 |
+| all C (rel / cam) | | 53.8 / 59.1 | 52.7 / 48.9 |
+| A-split acc (rel / cam) | | 64.2 / 95.2 | 55.0 / 80.1 |
+
+Copy baseline 62.5 / 65.5: Gemma is 9 / 6 points below it, Llama 10 / 17. Gold-reflection agreement at the side
+orientations on the moving classes: Gemma 1.4-5.1, Llama 4.7-12.0; neither rotates anywhere. Where Gemma departs from
+copying it is the opposite word on the relatum file's relative classes (rot180 at 4 of 4 external cells, agreement
+53-69, i.e. Qwen3's pattern) while the camera file is a clean copy (identity at 11 of 12 cells, invariant eq_err 13-21);
+Llama does the same on the relatum file (rot180 ext, swap L/R int) and swaps left and right on the camera file's
+external intrinsic items (3 of 4 cells), and its invariant classes are 68-83.
+
+Probes (5 seeds, SD 0.0 everywhere): relation 100 / 100 (Gemma rel / cam), 99.9 / 99.8 (Llama); orientation 99.9 / 100,
+99.6 / 99.8; answer probe, all classes, 88.7 / 91.5 (Gemma), 84.4 / 89.9 (Llama); answer probe on the moving classes
+Gemma 80.8, 72.0 (rel ext / int), 84.7, 75.0 (cam), Llama 74.0, 61.0, 81.7, 69.8. Probe eq_err on the moving classes:
+Gemma 32.6 / 45.3 (rel), 27.9 / 43.8 (cam); Llama 43.1 / 56.7, 31.8 / 47.9; over all test pairs, probe vs text: Gemma
+19.4 vs 53.8 (rel), 16.9 vs 57.8 (cam); Llama 25.7 vs 50.2, 19.2 vs 59.8. The probes' D4 fit picks the gold reflection at
+the side orientations (Gemma 76-79, Llama lower) where the text picks identity or rot180.
+
+Scoring.
+
+- **L1 FAILS (one clause of three holds).** Moving classes 26.2-30.8 (<= 35: holds). Invariant classes 67.6-83.0, not
+  >= 85; identity is the best element at 1 of the 8 external moving cells (camera ext. intrinsic, front), not >= 6.
+  Llama is not a copier like OLMo and Qwen2.5; it is a partial copier of the Qwen3 kind, answering the opposite or the
+  mirrored word on a sixth to a third of the invariant items and the rotated word nowhere.
+- **GM1 HOLDS.** Moving 22.3-26.4 (< 50), invariant 81.3-91.6 (>= 70). The "like Gemini Flash Lite" comparison in the
+  prediction was loose: Gemini's moving classes were 37-46 on the subset, Gemma's are at chance; Gemma is closer to a
+  copier with a rot180 habit on the relatum file than to Gemini's partial rotation.
+- **GM2 HOLDS.** Best moving-class accuracy 30.8 (Llama, relatum ext. relative) against 93.3-98.7 for the Qwen2.5
+  extract+rotate pipeline.
+
+Reading. Fifth and sixth models, same conclusion: both lose accuracy relative to the copy baseline without gaining
+anything on the moving classes, the "stop copying" step shows up as the opposite word on the relatum file as for Qwen3
+and as a left/right swap on Llama's camera file, and both carry the relation and the orientation linearly at 99.6-100
+and the composed answer at 61-85 on the moving classes. The A1 probe conclusion (ingredients present, composition partly
+present, the one-word output uses neither) holds on five of five models. Report: Table 1 gains both groups, the ladder
+table both rows, the probe paragraph one sentence, the limitations drop the "no token" clause.
+
+**The two CPU fill jobs timed out (same day).** 159843 (`run_vnfill.sh olmo`) hit its 3 h limit after two seeds of block
+0; 159948 (`run_c3_full.sh olmo`) hit its 4 h limit at vnd3 seed 3 of the first set. The seeds that finished reproduce
+the logged values to the decimal (82.2 / 87.6 = seeds 0 and 1 of the 2026-11-07 OLMo check cell), so the code is
+unchanged and only the speed was: the identical earlier jobs did 45 head runs (`final`, 2026-11-07) and 60 head runs
+(`c3heads`, 2026-11-16) inside 4 h on the same partition. Cause, confirmed on the login node: torch 2.14.1 defaults to 36
+threads (the node's physical cores; `nproc` 72) regardless of the 8-core cgroup, so eight threads' worth of work was
+spread over 36 contending threads. Both scripts now export `OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK` (and MKL) and print
+`nproc` and `torch.get_num_threads()` in their header; a 10 h request was refused (AssocMaxWallDurationPerJobLimit: the
+account caps a job at 4 h), so the limits stay at 4 h and the work is split: `run_vnfill.sh olmo "1 2 3"` (block 0
+skipped, its answer known) and `run_c3_full.sh olmo num|lt|corners`, one set per job. Resubmitted as 175552-175555; the
+first two started at ~11:00 with `threads 8` in the header. GPU for these heads was considered and rejected: neither
+trainer has device handling, and GPU arithmetic would break the to-the-decimal reproduction that makes the new cells
+comparable with the logged ones.
+
+**Pre-registration count after this entry.** 91 + 16 = 107. Of the 16 new predictions: QB3, QS1, QS2, QS3, GM1, GM2 held
+(6); QB1, QB2, L1 failed (3); V1-V4 and F1-F3 pending the OLMo jobs (7; V1-V4 are scored for Qwen2.5 and Qwen3 above and
+await OLMo for their overall verdict). Running totals: 48 held, 26 held in part, 25 failed, 8 pending (the 7 plus G2).
