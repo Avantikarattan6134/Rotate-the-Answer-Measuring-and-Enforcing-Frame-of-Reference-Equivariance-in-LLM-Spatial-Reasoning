@@ -5102,3 +5102,29 @@ against 25-33 for the open copiers and 6-38 for Qwen3), and the worst-but-one on
 Qwen2.5 extract+rotate pipeline on the moving classes") already holds for the no-thinking configuration (46 vs 99-100);
 the thinking configuration is scored when its file completes. The one-word Qwen3 row is the Q1 result restricted to the
 subset: 44.4 / 34.1 against 44.3 / 40.9 on the full files, so the subset is representative for it too.
+
+### Stage 1 table fill: the wave-1 VN head on the cells it was never run on (planned 2026-12-03, `run_vnfill.sh`)
+
+The Stage 1 five-seed tables (2026-11-07) have no VN entry for the extrap + spanning-pairs split and for the number-token
+features, because the plain VN head had already come out worst of the three heads on last-token features when those
+runs were added, and the number-token VN-style head that did run (vnprod) is a different architecture on the rich
+features. The report table shows those cells blank; the team wants them filled rather than explained. `run_vnfill.sh`
+runs `vn:none` / `vn:out` with exactly the data, features, splits, seeds (0-4) and step count (5000) of `run_final.sh`,
+one CPU job per model (qwen, qwen3, olmo), plus a check block that re-runs the last-token random cell with the current
+trimmed `train_head.py`.
+
+Predictions, written before the jobs run:
+
+- V1 (check): the current `train_head.py` reproduces the logged last-token random VN cell within one seed-SD
+  (88.9 +- 0.9 Qwen2.5, 78.4 +- 3.0 Qwen3, 84.0 +- 1.9 OLMo). If it does not, the trimming at c64f70f changed the
+  head and every new cell is reported with that caveat.
+- V2: last-token `vn:out` + spanning pairs restores bin accuracy to within 3 points of `mlp:out` + pairs
+  (91.6 / 83.7 / 85.0), i.e. the spanning-pair lever works for the VN head as it does for every other head.
+- V3: on number-token features the VN head in range (random, objects) lands at or below the mlp (93-97), not above
+  `decomp` (98-99): a plain projection of the concatenated [theta | beta] tokens has no readout structure to exploit the
+  separability that makes decomp win there.
+- V4: number-token strict extrap fails for the VN head as for every head (below 60); with spanning pairs it recovers to
+  94 or more.
+
+Scoring rule: a prediction holds if the five-seed mean is inside the stated range; partly if within one pooled seed-SD
+of the boundary; fails otherwise. Results and the filled table rows go below this entry when the three jobs are done.
