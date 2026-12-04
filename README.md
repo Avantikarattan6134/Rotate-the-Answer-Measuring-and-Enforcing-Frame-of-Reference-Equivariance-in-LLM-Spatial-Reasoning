@@ -10,7 +10,7 @@ camera-frame relation into the relatum's own frame is an element of the dihedral
 locates the failure, and tests three ways of enforcing the symmetry (a deterministic rotator, a consistency-regularised
 LoRA, and equivariant heads on frozen features for a continuous-orientation extension of the benchmark).
 
-Everything here was run between 2026-11-03 and 2026-12-02 on Great Lakes (one GPU at a time) and on a laptop (Gemini free
+Everything here was run between 2026-11-03 and 2026-12-04 on Great Lakes (one GPU at a time) and on a laptop (Gemini free
 tier). Every number in this file is traced to a job output in `our_code/results/` and to a dated entry in the lab log
 `our_code/forest_c_design.md`; the section numbers below refer to that log. Every experiment was pre-registered in the
 log before the job was submitted and scored afterwards, failures included (see "Pre-registration record").
@@ -76,7 +76,7 @@ paper's prompt, temperature 0, 16-token non-answers re-queried at 512 tokens (st
 | Qwen2.5 one-word | 33.3 / 31.2 | 95.4 / 100 | 64.5 | 31.5 / 25.0 | 92.0 / 93.8 | 61.9 | 96.4 / 94.0 |
 | Qwen3-8B one-word, no thinking | 27.8 / 37.5 | 57.4 / 75.0 | 44.4 | 25.9 / 6.2 | 43.8 / 50.0 | 34.1 | 42.3 / 58.3 |
 | Gemini 3.5 Flash Lite, no thinking | 46.3 / 43.8 | 85.2 / 93.8 | 66.1 | 44.4 / 37.5 | 93.8 / 75.0 | 67.9 | 89.5 / 98.0 |
-| Gemini 3.5 Flash Lite, thinking (low) | *in progress, completes 2026-12-04* | | | | | | |
+| Gemini 3.5 Flash Lite, thinking (low) | 57.4 / 62.5 | 93.5 / 100 | 76.2 | 59.3 / 31.2 | 91.1 / 87.5 | 73.4 | 87.1 / 98.4 |
 | OLMo-2 extract + rotate | 95.4 / 93.8 | 66.7 / 68.8 | 81.0 | 56.5 / 31.2 | 100 / 100 | 77.0 | 100 / 100 |
 | Qwen2.5 extract + rotate | 99.1 / 100 | 99.1 / 81.2 | 98.0 | 100 / 93.8 | 100 / 100 | 99.6 | 100 / 100 |
 | Qwen3-8B extract + rotate | 100 / 100 | 100 / 100 | 100 | 100 / 100 | 100 / 100 | 100 | 100 / 100 |
@@ -84,6 +84,10 @@ paper's prompt, temperature 0, 16-token non-answers re-queried at 512 tokens (st
 Gemini without thinking is a partial copier (best one-word answerer on the moving classes, worst-but-one on the invariant
 ones) and 30-55 points below the extract-then-rotate pipelines. Its dominant rule on the relatum-perspective relative
 items is "swap left and right at every orientation", the same rule the one-orientation LoRA learns from labels alone.
+With thinking on (low) the moving classes rise 11-19 points on the relatum file and 15 on the camera external-intrinsic
+class, and the invariant classes do not pay for it (91.1 / 87.5 against 93.8 / 75.0): G2 held in part (the rise, not the
+predicted invariant drop). At the side orientations the thinking model turns the frame with the wrong handedness (best
+element a rotation where the gold is a reflection). It stays 37-63 points under the extract-then-rotate pipelines (G3 held).
 
 ### 3. A3: LoRA with the orbit-consistency term on FoREST (sec. 12; OLMo jobs 2358, 2359, 4099, 65410, 100875; Qwen jobs 12536, 12537, 160509, 160510)
 
@@ -248,10 +252,10 @@ they fared (a prediction with several clauses is counted once, by its overall ve
 | A2 and ladder (sec. 11) | 29 | 9 | 14 | 6 | the camera-file question leak was not predicted; OLMo's context-only extraction fell on one frame phrase; Qwen four-shot one-word is not a copier (it applies a wrong rule) |
 | A3 (sec. 12) | 17 (P1-P15 less the exploratory P7, S1-S3) | 8 | 4 | 5 | labels at three orientations already give the fourth (P2); the term alone collapses to chance (P4); the term is not inert when everything is labelled (P5); the first-person cost is not a monotone function of the weight (P13, P14) |
 | A4 Stage 2, 2b, 2c, 2d | 27 (gate, 12, 5, 4, 5) | 17 | 2 | 8 | VN heads do not tie frame on noisy features (readout gap); no bracket placement beats vn3; hyb3 does not beat frame on either rendering; the corners rendering did not lower frame |
-| Section 13 | 5 (Q1, Q2, G1-G3) | 2 | 1 | 1 | Qwen3-8B is not a copier; G2 pending |
+| Section 13 | 5 (Q1, Q2, G1-G3) | 2 | 2 | 1 | Qwen3-8B is not a copier; thinking raises Gemini's moving classes by 11-19 points without the predicted invariant cost (G2 in part) |
 | Dec 3 fill-in (sec. 14: V1-V4, F1-F3, QB1-QB3, QS1-QS3, L1, GM1, GM2) | 16 | 9 | 4 | 3 | Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part); in range it is under the mlp and on strict extrapolation from digit tokens the best head on all three models (V3, V4 in part); naive on corners is under the mlp by 1.6, not 2-20 (F2 in part); the single-job Stage 2 table reproduces every logged cell to the decimal (F1); lie3 on corners sits in the VN band, 1.1 above vn3 and 1.6 under liefu3 (F3) |
 
-Totals: 107 predictions, 51 held, 30 held in part, 25 failed, 1 pending (G2, the Gemini thinking run).
+Totals: 107 predictions, 51 held, 31 held in part, 25 failed.
 
 The failed predictions are reported in the log and in the report with the same prominence as the ones that held.
 
@@ -320,7 +324,7 @@ python gemini_qa.py ... --thinking low --max-tokens 1024 --retries 500 --out res
 
 Heads on frozen features train on CPU in minutes; example in `run_vnhyb.sh` and `run_c3_heads.sh`.
 
-## Status (2026-12-02)
+## Status (2026-12-04)
 
-All cluster experiments are complete and logged. Pending: the Gemini thinking-on file (predictions G2 and G3). Next:
-final report (`report/`), presentation (Dec 7 or 9), submission (Dec 16).
+All experiments are complete and logged, the Gemini thinking-on file included (G2 held in part, G3 held). Next:
+final report (`report/`), presentation (Dec 6), submission (Dec 16).

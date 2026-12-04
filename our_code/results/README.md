@@ -67,7 +67,7 @@ Condition names: `base`, `sup`, `sup+cons`, `cons`, `supall`, `supall+cons` (lab
 | `gemini_subset.json` | `gemini_subset.py` (seed 0) | 1,000 item ids: 250 complete orbits, 62-63 per file, classes in proportion | 2026-11-30 |
 | `gemini35lite_nothink_strict.jsonl`, `_score.txt` | `gemini_qa.py --max-tokens 16` | Gemini 3.5 Flash Lite, no thinking, the paper's 16-token protocol (197 non-answers) | 2026-11-30 to 12-01 |
 | `gemini35lite_nothink.jsonl`, `_score.txt` | `gemini_qa.py --redo-nonanswer --max-tokens 512` | same run with the non-answers re-queried at 512 tokens; the G1 file | 2026-12-02 |
-| `gemini35lite_think.jsonl` | `gemini_qa.py --thinking low --max-tokens 1024` | Gemini 3.5 Flash Lite, thinking on; in progress (quota 500 requests per day) | 2026-12-02 to 12-04 |
+| `gemini35lite_think.jsonl`, `_score.txt` | `gemini_qa.py --thinking low --max-tokens 1024` | Gemini 3.5 Flash Lite, thinking on (low); the G2 / G3 file, 1,000 rows, complete 2026-12-04 (three daily quotas; 15 network-error rows re-queried in a last pass) | 2026-12-02 to 12-04 |
 | `gemini36flash_nothink.jsonl` | `gemini_qa.py` | 16-row smoke test from the 2026-11-30 key check (Gemini 3.6 Flash answered; the run was not continued because the daily quota was given to 3.5 Flash Lite); not used in any table | 2026-11-30 |
 | `subset_rescore_{olmo,qwen,qwen3}_{qa,extctx}.txt` | `forest_orbits.py --subset` | the open models' one-word and context-only extract+rotate rows re-scored on the subset (the rows Gemini is compared with) | 2026-12-02 |
 

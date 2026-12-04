@@ -5366,7 +5366,7 @@ comparable with the logged ones.
 await OLMo for their overall verdict). Running totals: 48 held, 26 held in part, 25 failed, 8 pending (the 7 plus G2).
 [Updated 2026-12-03 evening, after the OLMo fill and the partial corners set: V1 held, V2-V4 and F2 held in part, so 49 held,
 30 held in part, 25 failed, 3 pending (F1, F3, G2). Updated 2026-12-04 00:10 after the complete corners set (job 210960):
-F1 and F3 held, so 51 held, 30 held in part, 25 failed, 1 pending (G2).]
+F1 and F3 held, so 51 held, 30 held in part, 25 failed, 1 pending (G2). Updated 2026-12-04 04:20 after the Gemini thinking file: G2 held in part, so 51 held, 31 held in part, 25 failed, none pending.]
 
 ### Stage 2 full table, part 1: digit tokens (2026-12-03, job 175553, `results/c3full_175553_olmo_num.out`, 78 min with the threads pinned)
 
@@ -5499,3 +5499,51 @@ test is now the job's own: naive -1.56 vs mlp, p 0.089 (item-level), which confi
 
 Pre-registration totals after this set: 107 predictions, 51 held, 30 held in part, 25 failed, 1 pending (G2, the Gemini
 thinking run, at 820 / 1000 items on the laptop at 2026-12-03 20:43, daily quota).
+
+### Section 13 scoring: Gemini 3.5 Flash Lite, thinking low (G2, G3; 2026-12-04 04:20, `results/gemini35lite_think.jsonl`, score in `results/gemini35lite_think_score.txt`)
+
+Run on the laptop Dec 2-4 across three daily quotas (`--thinking low --max-tokens 1024 --retries 500`; the runner sleeps
+65 s per 429 and 20 s per 503 and resumes by itself). The last session (Dec 3 evening to Dec 4 03:45) did the final 664
+items at a running accuracy of 88.3 and left 15 ERROR rows from 503 bursts (all on the two camera files); one more pass of
+the same command re-queried them (15 / 15, 66.7). The runner rewrites the file only under `--redo-nonanswer`, so the 15
+superseded ERROR rows stayed in the file behind the new rows (the scorer keys on (data, id) and takes the last row, so the
+score was already right); they were removed by hand, 1,000 rows, 1,000 distinct (data, id) pairs, 0 unparsed, score
+identical before and after. Every reply contains "Answer: X" at 1,024 tokens (157 echo the context first). Thought-token
+counts are reported by the API for about a third of the rows (median 262 when present).
+
+| file | class | no thinking (rescued, G1 file) | thinking low |
+|---|---|---|---|
+| C relatum | moving (ext rel / int rel) | 46.3 / 43.8 | **57.4 / 62.5** (+11.1 / +18.7) |
+| C relatum | invariant (ext int / int int) | 85.2 / 93.8 | 93.5 / 100 |
+| C relatum | all | 66.1 | 76.2 |
+| C camera | moving (ext int / int int) | 44.4 / 37.5 | **59.3 / 31.2** (+14.9 / -6.3) |
+| C camera | invariant (ext rel / int rel) | 93.8 / 75.0 | 91.1 / 87.5 (-2.7 / +12.5) |
+| C camera | all | 67.9 | 73.4 |
+| A relatum / A camera | all | 89.5 / 98.0 | 87.1 / 98.4 |
+
+Moving-class eq_err (all pairs): relatum ext rel 61.1 (no thinking 71.6), int rel 45.8 (79.2); camera ext int 56.8 (61.1),
+int int 70.8 (83.3). Invariant eq_err: relatum ext int 13.0 (29.0), int int 0.0 (12.5); camera ext rel 17.3 (11.3), int rel
+25.0 (41.7). Orbits fully consistent on the relatum ext rel class: 11.1% (3.7% without thinking).
+
+**G2 HELD IN PART.** Clause 1 ("moving classes rise by >= 15 points over thinking off on the relatum file"): +18.7 on
+internal relative (16 items) meets it, +11.1 on external relative (108 items) does not; both rise. Clause 2 ("camera-file
+invariant classes drop by >= 5", FoREST's reasoning-mode trade-off): FAILS, external relative -2.7 and internal relative
++12.5. So thinking buys 11-19 points on the relatum moving classes and 15 on the camera external-intrinsic class without a
+cost on the invariant classes; the across-mode trade-off the paper reports for its reasoning modes does not appear for
+this model on this subset. (Internal intrinsic on the camera file falls 37.5 -> 31.2, one orbit of four.)
+
+**G3 HELD** for both configurations: thinking's best moving cell is 62.5 (relatum internal relative) against 99.1-100 for
+the Qwen2.5 context-only extract+rotate pipeline on the same items, 37-63 points below cell by cell (relatum 41.7 / 37.5,
+camera 40.7 / 62.6).
+
+D4 reading, relatum external relative (the class the no-thinking model mirrored everywhere): front swap L/R 92.6 (gold,
+81.5 without thinking); back identity 66.7 (without thinking swap L/R 63.0), i.e. with thinking the model copies at
+"facing away" instead of mirroring; left rot90 51.9 and right rot270 44.4 where the gold elements are the reflections
+F<->L,B<->R / F<->R,B<->L (37.0 / 40.7), i.e. at the side orientations it turns the frame but with the wrong handedness
+(a mirror image of the right answer on about half the items). Camera external intrinsic: swap L/R at front 74.1 (gold),
+F<->R,B<->L at right 51.9 (gold), rot270 at left 70.4 (gold reflection 63.0), identity at back 66.7 (gold swap F/B 48.1):
+the gold or its neighbour at three of four orientations, a copier at the fourth. A-split bias: relatum R% 25-43 (no
+thinking 23-27), camera R% 81-94 (96).
+
+Pre-registration totals, final: 107 predictions, 51 held, 31 held in part, 25 failed, none pending. Section 13: Q1
+failed, Q2 held, G1 in part, G2 in part, G3 held. Every table cell in the report and the README is filled.

@@ -2,7 +2,7 @@
 % Compile on Overleaf with acl.sty and acl_natbib.bst from https://github.com/acl-org/acl-style-files.
 % Every number in this report is traced to a job output in our_code/results/ and to a dated entry in
 % our_code/forest_c_design.md (the lab log); section numbers in comments refer to that log.
-% TODO before submission: author names, Team ID, the division-of-work section, the Gemini thinking row (G2),
+% TODO before submission: author names, Team ID, the division-of-work section,
 % trim to the page limit (see report/README.md for what to cut first).
 
 \documentclass[11pt]{article}
@@ -105,7 +105,7 @@ scorer. Our contributions:
   that the exact decomposition is what matters (99--100\% where the model's own answer is at chance), that learned
   equivariant layers never beat it, and where the VN trust gate and the Lie bracket buy consistency instead (A4).
 \item Every experiment pre-registered in a public lab log and scored on return, with 107 predictions of which 51 held,
-  30 held in part and 25 failed (1 pending at the time of writing); the failures are reported with the same prominence as the successes.
+  31 held in part and 25 failed; the failures are reported with the same prominence as the successes.
 \end{itemize}
 
 \section{Background and definitions}
@@ -636,7 +636,7 @@ OLMo-2 one-word & 25.0 / 25.0 & 96.3 / 100 & 60.9 & 25.0 / 25.0 & 100 / 100 & 63
 Qwen2.5 one-word & 33.3 / 31.2 & 95.4 / 100 & 64.5 & 31.5 / 25.0 & 92.0 / 93.8 & 61.9 \\
 Qwen3-8B one-word & 27.8 / 37.5 & 57.4 / 75.0 & 44.4 & 25.9 / 6.2 & 43.8 / 50.0 & 34.1 \\
 Gemini 3.5 FL, no thinking & 46.3 / 43.8 & 85.2 / 93.8 & 66.1 & 44.4 / 37.5 & 93.8 / 75.0 & 67.9 \\
-Gemini 3.5 FL, thinking low & \multicolumn{6}{c}{[G2: run in progress at submission of this draft]} \\
+Gemini 3.5 FL, thinking low & 57.4 / 62.5 & 93.5 / 100 & 76.2 & 59.3 / 31.2 & 91.1 / 87.5 & 73.4 \\
 OLMo-2 extract+rotate & 95.4 / 93.8 & 66.7 / 68.8 & 81.0 & 56.5 / 31.2 & 100 / 100 & 77.0 \\
 Qwen2.5 extract+rotate & 99.1 / 100 & 99.1 / 81.2 & 98.0 & 100 / 93.8 & 100 / 100 & 99.6 \\
 Qwen3-8B extract+rotate & 100 / 100 & 100 / 100 & 100 & 100 / 100 & 100 / 100 & 100 \\
@@ -644,7 +644,7 @@ Qwen3-8B extract+rotate & 100 / 100 & 100 / 100 & 100 & 100 / 100 & 100 / 100 & 
 \end{tabular}
 \caption{The 1{,}000-item stratified subset (250 complete orbits; sampling error about $\pm 5$ points per file). Gemini
 3.5 Flash Lite, the paper's one-word prompt, temperature 0; 16-token non-answers (20\% of replies, reasoning chains cut
-short) re-queried at 512 tokens. Under the strict 16-token protocol its moving classes are 19--33.}
+short) re-queried at 512 tokens; the thinking run uses the same prompt with thinking level low and 1{,}024 tokens. Under the strict 16-token protocol the no-thinking moving classes are 19--33.}
 \label{tab:gemini}
 \end{table}
 
@@ -656,6 +656,16 @@ alone; at the side orientations no single element fits (44--52). It remains 30--
 pipelines of the open models on the same items (G3). The strict 16-token protocol of the paper under-reports it by 11--19
 points on the moving classes, because a fifth of its replies are reasoning chains rather than answers; both numbers are
 reported.
+
+With thinking on (Table~\ref{tab:gemini}, last Gemini row) the moving classes rise to 57 and 63 on the relatum file
+($+11$ and $+19$) and to 59 on the camera external-intrinsic class ($+15$), and the camera-perspective invariant classes do
+not pay for it (91.1 and 87.5 against 93.8 and 75.0): the trade-off between reasoning modes that FoREST reports does
+not appear here (pre-registered G2 held in part: one of the two relatum moving classes rises by the predicted 15 points,
+the predicted invariant drop of 5 or more does not occur). The $D_4$ fit changes shape. At the front orientation the
+model mirrors left and right (92.6, the gold element); at ``facing away'' it now copies (identity 66.7) where without
+thinking it mirrored; at the side orientations the best element is a rotation (rot90 / rot270 at 52 / 44) where the gold
+is a reflection, i.e.\ it turns the frame with the wrong handedness. Thinking stays 37--63 points below the
+extract-then-rotate pipelines of the open models on the moving classes (G3 held for both configurations).
 
 \subsection{A4, Stage 1: the state holds the geometry the answer ignores}
 \label{sec:a4-results}
@@ -863,8 +873,8 @@ both models (Appendix~\ref{app:a3}). A4's heads are on OLMo-2 features in Stage 
 (Stage 1 used three models); the Stage 2 relatum has no roll and six bins; the corners rendering was run on last-token
 features only. The Stage 1 ``extrapolation $+$ pairs'' results are semi-supervised (features, not labels, from the test
 range are seen) and the strict numbers are reported next to them. FoREST-C is template-generated like FoREST, and we did
-not test a third dataset. The Gemini thinking-on run was incomplete at the time of writing (prediction G2 is scored in
-the released log when it completes).
+not test a third dataset. Gemini was run in two modes of one model (3.5 Flash Lite) on the 1{,}000-item subset; the Pro tier was outside the
+free quota.
 
 \section{Conclusion}
 
@@ -906,7 +916,7 @@ lab log and the repository. Introduction, related work and discussion: TODO.
 
 Each job was preceded by written predictions with thresholds in \texttt{our\_code/forest\_c\_design.md}; the table
 counts them by part and verdict (a multi-clause prediction is counted once by its overall verdict; the log has the
-clause-level scoring). Totals: 107 predictions, 51 held, 30 held in part, 25 failed, 1 pending (G2, the Gemini thinking file).
+clause-level scoring). Totals: 107 predictions, 51 held, 31 held in part, 25 failed.
 
 \begin{table}[h]
 \centering\footnotesize
@@ -918,7 +928,7 @@ A1 (sec.\ 10) & 13 & 6 & 5 & 2 & OLMo a pure copier (25.4), not 35--50; answer p
 A2, ladder (sec.\ 11) & 29 & 9 & 14 & 6 & the question leak; OLMo's frame-phrase failure; Qwen four-shot one-word applies a wrong rule instead of copying \\
 A3 (sec.\ 12) & 17 & 8 & 4 & 5 & three labelled orientations give the fourth (P2); the term alone collapses to chance (P4); the term is not inert when all is labelled (P5); the first-person cost is not a weight effect (P13, P14) \\
 A4 Stage 2--2d & 27 & 17 & 2 & 8 & VN heads lose on noisy features (readout gap); no bracket placement beats vn3; hyb3 does not beat frame; the implicit frame does not hurt frame \\
-Sec.\ 13 & 5 & 2 & 1 & 1 & Qwen3-8B is not a copier (Q1); G2 pending \\
+Sec.\ 13 & 5 & 2 & 2 & 1 & Qwen3-8B is not a copier (Q1); thinking raises Gemini's moving classes by 11--19 without the predicted invariant cost (G2 in part) \\
 Dec.\ 3 fill-in (sec.\ 14) & 16 & 9 & 4 & 3 & Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces to the decimal across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part: Qwen2.5 within 1, Qwen3 6 under, OLMo-2 3 under); in range it is under the mlp and never near decomp, and on strict extrapolation from digit tokens it is the best head on all three models (V3, V4 in part); naive on the corners rendering is under the mlp by 1.6, not the 2--20 predicted (F2 in part); the single-job Stage 2 table reproduces every logged cell to the decimal (F1); lie3 on corners sits in the VN band, 1.1 above vn3 and 1.6 under liefu3 (F3) \\
 \bottomrule
 \end{tabular}
