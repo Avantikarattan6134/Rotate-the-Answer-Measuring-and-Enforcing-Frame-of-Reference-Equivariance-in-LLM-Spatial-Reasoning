@@ -9,8 +9,11 @@ reviews against the project record; the report addresses items 1, 2, 3, 4, 6, 7,
 
 No LaTeX on the laptop, so use Overleaf as for the proposal:
 
-1. Open the official ACL template (https://github.com/acl-org/acl-style-files, or search "ACL" in Overleaf templates).
-2. Replace `acl_latex.tex` with `report.tex`; upload `references.bib`.
+1. New blank Overleaf project; upload the four files in this folder that LaTeX needs: `report.tex` (rename to
+   `main.tex` or set it as the main document), `references.bib`, `acl.sty` and `acl_natbib.bst` (the last two are the
+   official style files from https://github.com/acl-org/acl-style-files, copied here 2026-12-04; without them Overleaf
+   stops at line 10 with "File `acl.sty' not found"). Compiler pdfLaTeX.
+2. Compile; the first pass runs BibTeX with `acl_natbib`, which `acl.sty` selects itself.
 3. Keep `\usepackage[final]{acl}` (the final version with author names; the course asks for it for the report).
 4. Set the author block and the Team ID line (the course wants the Team ID right after the author list).
 
@@ -19,9 +22,7 @@ No LaTeX on the laptop, so use Overleaf as for the proposal:
 - Author names, uniqnames, Team ID.
 - Section "Division of work": the file carries the facts from the lab log for Member 4 and `TODO` for the others; the
   team must write it honestly (the course allows different grades per member).
-- The Gemini thinking-on row in Table 5 and the G2 sentence in the limitations (file completes 2026-12-04; score with
-  `python -I forest_orbits.py --data ../FoREST/Dataset --no-selfcheck --subset --preds results/gemini35lite_think.jsonl`
-  from `our_code/`, then fill the row from the per-class table and update the pre-registration count: G2 held / failed).
+- (done 2026-12-04) the Gemini thinking-on row and the G2 scoring are in; no table cell is open.
 - Make the GitHub repository public, or share it with the course staff, and check the URL in the Code section.
 - Page count: the limit is 7 + n pages for n members, excluding references and the appendix. The draft is written
   complete rather than short. Cut in this order if it is over: (1) the probe paragraph of 5.1 to two sentences; (2) the
