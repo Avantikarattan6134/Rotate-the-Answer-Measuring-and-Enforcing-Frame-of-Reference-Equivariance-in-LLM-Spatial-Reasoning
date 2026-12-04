@@ -23,6 +23,11 @@ Record pointers are to `our_code/forest_c_design.md` (design note) unless stated
 | 14 | HEoC | Does the framework generalise to another dataset? | D | FoREST-C is a second, in-house dataset; no third dataset | Limitation sentence |
 | 15 | YuvN | Criteria for "eligible, unambiguous" scenes not specified | A | C-split = one FoR class per item, A-split = two readings; orbits = complete 4-orbits only | One sentence in the data paragraph |
 | 16 | YuvN | Method for selecting lambda (A3) | D | Member 3 | Forward |
+| 17 | Instructor (proposal feedback, received 2026-12-04) | Compressed presentation: explain orbits, the variables of the equivariance equation, A-split / C-split intuitively | A/B | Background sec.: FoREST paragraph (splits), Orbits paragraph + Table 1 (M[d]), Metrics paragraph (pred(d'), transport A = T[d,d']) | Already in the report draft; made concrete by the running example (18) |
+| 18 | Instructor | A running example: original question, transformed version, expected answer mapping | C | - | `report.tex`: "Running example" paragraph + Table `tab:example` in Background (scene FRCLTEXT000003: dog left of a sheep facing camera / left / away / right; camera-perspective gold left x4, sheep's-perspective gold right / front / left / back), referenced from the moving / invariant paragraph and the intro |
+| 19 | Instructor | RQ1: define consistency first; show a model that is consistent yet incorrect | C | - | `report.tex` intro, paragraph before the RQs: correctness vs consistency on the running example (left, back, right, front = 0/4 correct, perfectly consistent, gold turned by 180 deg, which is what Qwen2.5 CoT does; the copier = 1/4 correct, never consistent) |
 
 Order of writing (B and C only): 11 and 1-2 (A1 definitions), 6 (probe control), 9 (A4 lift paragraph), 4 (Lie ablation framing),
 12-13 (intro / glossary / conclusion), limitations (10, 14). Items 5 (A3) and 16 go to Member 3; 10 (frontier models) to Member 2.
+
+Instructor feedback on the proposal (2026-12-04) is rows 17-19: presentation only; 18 and 19 written into the report the same day; the same example and the consistency-vs-correctness contrast go on one slide of the Dec 6 deck.

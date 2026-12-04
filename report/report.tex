@@ -71,6 +71,16 @@ operation a model actually applies (the best-fitting element of $D_4$ at each or
 needs no labels (consistency across an orbit). It also raises the question of what happens when the orientation is a
 continuous angle rather than one of four words, where the group is $SO(2)$ and, with tilt, the non-abelian $SO(3)$.
 
+Two properties of a model's answers along an orbit have to be kept apart. \emph{Correctness} is agreement with the gold
+answer at each orientation. \emph{Consistency} (equivariance) is whether the answers move from one orientation to the next as
+the group action says they should, whatever they are. On the running example of Sec.~\ref{sec:background} (a dog to the
+left of a sheep that faces the camera, left, away, right; gold answers from the sheep's perspective: right, front, left,
+back) a model answering left, back, right, front is wrong four times out of four and perfectly consistent: each answer is
+the gold one turned by $180^\circ$, the same error at every orientation, so it has the rotation and a fixed offset in it.
+A model that answers ``left'' four times, the stated word, is right once and never consistent, because its answer does not
+move at all. The first kind of model has learned the geometry and mislabelled it; the second has not learned the
+geometry. Accuracy alone cannot tell them apart (25 vs.\ 0), and the first question below is which kind the LLMs are.
+
 We asked four questions. (RQ1) How far are LLMs from FoR equivariance, measured directly? (RQ2) Is the failure in
 \emph{reading} the scene or in \emph{rotating} it? (RQ3) Can equivariance be enforced by training on the discrete group,
 and does it generalise to unseen objects and wordings? (RQ4) With continuous orientation, can an equivariant head built
@@ -110,6 +120,34 @@ front (box, pen) carry no orientation and are singletons (728 and 608 per camera
 only. The paper's Spatial-Guided (SG) prompting adds a frame-identification step before the answer; we did not run it
 (Sec.~\ref{sec:limitations}).
 
+\paragraph{Running example.} Scene \texttt{FRCLTEXT000003} of the C-split reads ``A dog is on the left of a sheep from
+my point of view. The sheep is facing toward me.'' The camera-perspective question (``In the camera view, how is dog
+positioned in relation to sheep?'') is answered by the stated word, left, whatever the sheep does. The relatum-perspective
+question (``From the sheep's perspective, what is the relation of the dog to the sheep?'') needs the conversion: with the
+sheep facing the camera the dog is on the sheep's right; facing left, in front of it; facing away, on its left; facing
+right, behind it. The four versions of the scene differ only in the orientation sentence and form one \emph{orbit}
+(Table~\ref{tab:example}); their four gold answers are the four conversions of the stated word in Table~\ref{tab:action}.
+Every number in this paper is a statement about rows like these: accuracy compares a model's answers with a gold column,
+and the equivariance error asks whether the answers move from row to row as the gold column does, right or wrong.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llcc}
+\toprule
+sheep faces & orientation sentence & camera persp. & sheep's persp. \\
+\midrule
+camera & ``facing toward me'' & left & right \\
+left & ``facing left relative to me'' & left & front \\
+away & ``facing away from me'' & left & left \\
+right & ``facing right relative to me'' & left & back \\
+\bottomrule
+\end{tabular}
+\caption{The running example: one C-split scene (``A dog is on the left of a sheep from my point of view'') under its four
+orientation sentences, with the gold answer to the camera-perspective question (invariant: the stated word) and to the
+sheep's-perspective question (moving: the conversion $M[d]$(left) of Table~\ref{tab:action}).}
+\label{tab:example}
+\end{table}
+
 \paragraph{Orbits and the gold action.} Every C-split scene with an oriented relatum appears four times, with the relatum
 facing the camera, left, away, or right, the same relation, the same question, and only the orientation sentence
 changed: 2{,}096 complete 4-orbits per C-split file and 920 per A-split file, none of size 2 or 3. Let $M[d]$ be the map
@@ -146,7 +184,7 @@ direction (rows). Every row is a reflection of the square; the identity never ap
 relatum-perspective question over a relative context and a camera-perspective question over an intrinsic context require
 the conversion, so their gold answer changes with the orientation (gold$(d') = T[d,d']\,$gold$(d)$); the other two
 combinations copy the stated word and are invariant. We call these the \emph{moving} and \emph{invariant} classes of
-each file. The A-split has both readings; its converting reading rotates and its copying reading is invariant.
+each file (Table~\ref{tab:example}: the sheep's-perspective column moves, the camera column does not). The A-split has both readings; its converting reading rotates and its copying reading is invariant.
 
 \paragraph{Metrics.} \emph{Accuracy} as in FoREST (A-split: either reading; R\%/I\% on the items where the readings
 differ). \emph{Equivariance error} eq\_err: the fraction of ordered orbit pairs with $\mathrm{pred}(d') \neq A\,
