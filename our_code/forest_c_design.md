@@ -2615,10 +2615,10 @@ reason to expect the up arrow to improve.
 | 159949 -> 160509 | `run_a3.sh qwen B` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_{cons,supall,supall+cons}.json` + `_preds.jsonl` | COMPLETED 2026-12-03 (~1.3 h; saved as `results/a3_160509_qwen_B.out`): QB1 FAILS (supall first-person camera 25.8), QB2 FAILS (the term raises it to 34.5), QB3 holds. Scored under "Results of the 2026-12-03 GPU jobs" |
 | 159950 -> 160510 | `run_a3.sh qwen W front 1,10 1,2` (`HF_HOME=/tmp/arattan_hf`) | `a3_<id>.out`, `a3_qwen_labfront_w{1,10}_s{1,2}_sup+cons.json` + `_preds.jsonl` | COMPLETED 2026-12-03 (~2.1 h; saved as `results/a3_160510_qwen_W_seeds.out`): QS1-QS3 hold; first-person camera 26.5 / 39.7 / 42.9 / 60.6. Scored under "Results of the 2026-12-03 GPU jobs" |
 | 161264 / 161266 | `run_qa.sh gemma` / `run_qa.sh llama` (`HF_HOME=/tmp/arattan_hf`) | `qa_<id>.out`, `gemma_qa_*.jsonl`, `llama_qa_*.jsonl`, `*_feats.npy` | COMPLETED 2026-12-03 (saved as `results/qa_161264_gemma.out`, `results/qa_161266_llama.out`; token line "present", Gemma loaded on transformers 5.22.1): one-word zero-shot on the four QA files + orbit metrics + probes. L1 FAILS (Llama is a partial copier: invariants 68-83, rot180 / swap L/R best), GM1 holds, GM2 holds. Scored under "Results of the 2026-12-03 GPU jobs" |
-| 175552 | `run_vnfill.sh olmo "1 2 3"` (threads pinned, block 0 skipped) | `vnfill_175552.out` | RUNNING from 2026-12-03 ~11:00 on gl3133, header `threads 8`; the OLMo VN cells (V1-V4 for OLMo) |
-| 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 COMPLETED 2026-12-03 ~12:20 (78 min, `threads 8`; saved as `results/c3full_175553_olmo_num.out`): digit-token set, every logged cell reproduced to the decimal, blanks filled (F1 holds on this set). 175554 COMPLETED 2026-12-03 ~13:55 (~95 min; saved as `results/c3full_175554_olmo_lt.out`): last-token set, every logged cell reproduced to the decimal (F1 holds on two of three sets). 175555 corners running from ~13:55. F2, F3 await 175555 |
+| 175552 | `run_vnfill.sh olmo "1 2 3"` (threads pinned, block 0 skipped) | `vnfill_175552.out` | TIMEOUT 04:00:28 (gl3133, `threads 8`): block 1 complete, block 2 complete, block 3 seeds 0-3, i.e. 24 of 25 runs at ~10 min each; saved as `results/vnfill_175552_olmo_block1.out`. Every one of its 24 rows equals the same seed in 182140-182143 (different nodes) to the decimal |
+| 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 COMPLETED 2026-12-03 ~12:20 (78 min, `threads 8`; saved as `results/c3full_175553_olmo_num.out`): digit-token set, every logged cell reproduced to the decimal, blanks filled (F1 holds on this set). 175554 COMPLETED 2026-12-03 ~13:55 (~95 min; saved as `results/c3full_175554_olmo_lt.out`): last-token set, every logged cell reproduced to the decimal (F1 holds on two of three sets). 175555 TIMEOUT 04:00:11 (gl3048, `threads 8`, ~18 min per head-seed against ~2 min in 175553 / 175554): corners set through mlp, naive, frame (5 seeds each) and vn3 seeds 0-2, no paired tests; saved as `results/c3full_175555_olmo_corners.out`. mlp and frame reproduce the Stage 2d cells to the decimal; naive 58.8 / 53.6 / 36.3 fills one blank (F2 in part). lie3, liefu3, vnd3, hyb3 and the paired tables need the resubmitted corners job (F1, F3) |
 | 175552 (cont.) | | | still ~30 min per 5000-step VN run with `threads 8` (3 runs in 92 min), so the 25 runs cannot fit one 4 h job; block 2 split into 2a / 2b / 2c in `run_vnfill.sh`, and blocks "2a", "2b", "2c", "3" submitted as four more jobs (~2.5 h each). 175552 is left to finish block 1 (its block-2 part is redundant) |
-| 182140 / 182141 / 182142 / 182143 | `run_vnfill.sh olmo 2a` / `2b` / `2c` / `3` | `vnfill_<id>.out` | submitted 2026-12-03 ~12:50, queued behind the two-job limit; OLMo VN head on number tokens: random / extrap / objects / extrap + span, 5 seeds each |
+| 182140 / 182141 / 182142 / 182143 | `run_vnfill.sh olmo 2a` / `2b` / `2c` / `3` | `vnfill_<id>.out` | submitted 2026-12-03 ~12:50; all four COMPLETED in 2:29 / 2:24 / 2:23 / 7:03 on gl3391 / gl3423 / gl3423 / gl3374, i.e. ~30 s per 5000-step run against ~10 min on gl3133 (175552) and ~30-50 min on gl3133 earlier in the day. Saved as `results/vnfill_18214{0,1,2,3}_olmo_{2a,2b,2c,3}.out`; OLMo VN cells filled, V1-V4 scored (part 2 below) |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -5363,6 +5363,8 @@ comparable with the logged ones.
 **Pre-registration count after this entry.** 91 + 16 = 107. Of the 16 new predictions: QB3, QS1, QS2, QS3, GM1, GM2 held
 (6); QB1, QB2, L1 failed (3); V1-V4 and F1-F3 pending the OLMo jobs (7; V1-V4 are scored for Qwen2.5 and Qwen3 above and
 await OLMo for their overall verdict). Running totals: 48 held, 26 held in part, 25 failed, 8 pending (the 7 plus G2).
+[Updated 2026-12-03 evening, after the OLMo fill and the partial corners set: V1 held, V2-V4 and F2 held in part, so 49 held,
+30 held in part, 25 failed, 3 pending (F1, F3, G2).]
 
 ### Stage 2 full table, part 1: digit tokens (2026-12-03, job 175553, `results/c3full_175553_olmo_num.out`, 78 min with the threads pinned)
 
@@ -5412,3 +5414,57 @@ vnd3, hyb3) reproduce to the decimal, as do the paired numbers quoted in the rep
 filled; its provenance is now one job (175554) instead of three. Reading unchanged: on noisy features the single-lift
 locatum (vnd3, hyb3) closes the vn3 gap to frame, the cross-bank bracket adds equivariance at equal accuracy, and the
 in-mixer bracket (lie3) does not help. F1 is scored in full once 175555 (corners) is in.
+
+### Stage 1 fill results, part 2: OLMo-2 (2026-12-03, jobs 175552 and 182140-182143, `results/vnfill_175552_olmo_block1.out`, `results/vnfill_18214{0,1,2,3}_olmo_{2a,2b,2c,3}.out`)
+
+Mean +- population SD over seeds 0-4, bin accuracy (MAE deg in brackets). The check block (block 0) is from job 159843
+(`results/vnfill_159843_olmo_timeout.out`), which ran seeds 0 and 1 before its time limit.
+
+| features / split | OLMo-2 vn | mlp / decomp (logged) |
+|---|---|---|
+| last token, random (check, seeds 0-1 only) | 82.2, 87.6 = the wave-1 rows 0-1 of `final_65619640_olmo.out` to the decimal | 88.2 / 89.0 |
+| last token, extrap + span | 81.9 +- 5.0 (15.6; seed 1 at 72.2, the other four 82.4-85.7) | 85.0 / 85.7 |
+| number token, random | 92.5 +- 3.5 (8.7; seed 2 at 86.3) | 97.0 / 99.2 |
+| number token, extrap strict | 46.5 +- 3.9 (52.7) | 38.4 / 27.3 |
+| number token, objects | 91.9 +- 1.7 (9.3) | 96.2 / 98.8 |
+| number token, extrap + span | 96.0 +- 0.6 (5.7) | 96.6 / 99.2 |
+
+Reproduction across nodes: job 175552 (gl3133) got through block 1, all of block 2 and seeds 0-3 of block 3 before its
+4 h limit, and every one of those 24 rows equals the same seed in jobs 182140-182143 (gl3391 / gl3423 / gl3374) to the
+decimal (MAE and accuracy). Training is deterministic per seed across nodes for this head as well.
+
+Scoring for OLMo. V1 HOLDS (the two check seeds reproduce exactly; the 24 cross-node rows say the same). V2 PARTLY:
+81.9 against 85.0 for mlp:out + pairs is 3.1 under, 0.1 outside the 3-point band and well inside one SD (5.0); the gap
+is one seed (72.2) and the other four average 84.4. V3 PARTLY: random 92.5 and objects 91.9 are below the mlp and far
+below decomp (direction holds), but under the stated 93-97 band (92.5 within one SD of 93; 91.9 within one SD). V4
+HOLDS: strict 46.5 (below 60), with pairs 96.0 (94 or more).
+
+Overall verdicts across the three models (a prediction stated for all models is "held" only if it holds on every
+model, "held in part" if the verdicts are mixed or partly everywhere, "failed" if it fails on every model): V1 HELD
+(exact on all three); V2 HELD IN PART (Qwen2.5 holds, Qwen3 fails by 6 points, OLMo partly); V3 HELD IN PART (partly
+on all three, same direction everywhere); V4 HELD IN PART (holds on Qwen3 and OLMo, Qwen2.5's pairs cell 0.3 under
+94). The unforeseen result of part 1 is now three for three: on number tokens the VN head is the best head on strict
+extrapolation (58.7 / 55.7 / 46.5 against 46.9 / 55.4 / 38.4 for the mlp and 33.4 / 48.5 / 27.3 for decomp), and all
+of them are still far below the 92-98 the spanning pairs give. The Stage 1 table has no blank cell left.
+
+Timing: the four single-block jobs took 2.5 to 7 min for five 5000-step runs each (~30 s a run) while the same runs took
+~10 min each on gl3133 (175552) and 30-50 min each earlier in the day on the same node, all with `threads 8`. The
+corners job 175555 on gl3048 was slow in the same way (~18 min per head-seed against ~2 min for the digit-token and
+last-token sets on gl3026 and the 175553 node). So the thread pin was necessary but the remaining 20x spread is
+node-specific (contention on a shared node, or a different CPU); the fix for the resubmitted corners job is
+`--exclude=gl3133,gl3048` on the sbatch line and a check of the per-row rate in the first 15 minutes.
+
+### Stage 2 full table, part 3: corners rendering, partial (2026-12-03, job 175555, `results/c3full_175555_olmo_corners.out`, TIMEOUT after mlp, naive, frame and vn3 seeds 0-2)
+
+Corners rendering, last-token features (12516 x 4096), xscenes, readout + span1, 2000 steps. Means over the five seeds
+that finished: mlp 60.3 / 56.9 / 30.8 / 0.406 (acc / acc_out / eq_dev deg / eq_err90), naive 58.8 / 53.6 / 36.3 /
+0.268, frame 77.7 / 77.7 / 21.3 / 0.274; vn3 over seeds 0-2: 74.3 / 68.5 / 24.1. mlp and frame equal the Stage 2d cells
+(60.3 / 56.9 / 30.8; 77.7 / 77.8 / 21.3) to the decimal and the three vn3 seeds sit on the logged 74.3 / 68.4 / 24.3, so
+F1 holds on every head the job reached (F1 stays pending until the full set is in). naive on the corners rendering:
+acc 58.8 +- 1.3 against the mlp's 60.3 +- 2.6 (per-seed differences -1.6, +0.2, -3.9, -1.9, -0.6, mean -1.6, seed-level
+t = -2.3, p ~ 0.09), acc_out 53.6 vs 56.9, eq_dev 36.3 vs 30.8 deg (worse than the mlp by 5.5 deg, as on the angle
+rendering). On the items where the planar rule is right it reaches 75.6 and on the items where it is wrong 29.1 (mlp
+62.3 / 56.8): the head still applies the coordinate-wise rule even though the frame it needs is never stated, and does
+about as well as on the angle rendering's naive-wrong items (34). F2 HELD IN PART: naive is below the mlp (the stated
+direction) but by 1.6 points, not the 2-20 of the predicted 40-58 band; 58.8 is within one SD of 58. The job's own
+paired test (item-level bootstrap) was not reached; the resubmitted job supplies it. F3 (lie3) pending.

@@ -94,8 +94,8 @@ scorer. Our contributions:
   actions, and a "corners" rendering in which the frame is only implicit; and a study of heads on frozen features showing
   that the exact decomposition is what matters (99--100\% where the model's own answer is at chance), that learned
   equivariant layers never beat it, and where the VN trust gate and the Lie bracket buy consistency instead (A4).
-\item Every experiment pre-registered in a public lab log and scored on return, with 107 predictions of which 48 held,
-  26 held in part and 25 failed (8 pending at the time of writing); the failures are reported with the same prominence as the successes.
+\item Every experiment pre-registered in a public lab log and scored on return, with 107 predictions of which 49 held,
+  30 held in part and 25 failed (3 pending at the time of writing); the failures are reported with the same prominence as the successes.
 \end{itemize}
 
 \section{Background and definitions}
@@ -655,13 +655,13 @@ Qwen3 digits & mlp & 96.1 & 96.4 & 55.4 & 96.8 \\
  & VN (wave 1) & 92.7 & 94.3 & \textbf{55.7} & 96.3 \\
 OLMo-2 last & mlp & 88.2 & 78.0 & 55.0 & 85.0 \\
  & decomp & \textbf{89.0} & \textbf{79.4} & 36.5 & 85.7 \\
- & VN (wave 1) & 84.0 & 65.8 & 55.7 & [159843] \\
+ & VN (wave 1) & 84.0 & 65.8 & 55.7 & 81.9 \\
 OLMo-2 digits & mlp & 97.0 & 96.2 & 38.4 & 96.6 \\
  & decomp & \textbf{99.2} & \textbf{98.8} & 27.3 & \textbf{99.2} \\
- & VN (wave 1) & [159843] & [159843] & [159843] & [159843] \\
+ & VN (wave 1) & 92.5 & 91.9 & \textbf{46.5} & 96.0 \\
 \bottomrule
 \end{tabular}
-\caption{Stage 1 heads on frozen features, bin accuracy, mean of five seeds (SD 0.1--3.3). ``extrap.'': train $\theta <
+\caption{Stage 1 heads on frozen features, bin accuracy, mean of five seeds (SD 0.1--3.3; 5.0 for the OLMo-2 VN pairs cell, one seed at 72.2). ``extrap.'': train $\theta <
 270^\circ$, test $\theta \geq 270^\circ$, no unlabelled pairs; ``+pairs'': the consistency loss sees unlabelled orbit pairs
 that cross into the unseen range. VN = the wave-1 VN head (5000 steps); its pairs and digit-token cells were run on
 2026-12-03 with the same data and seeds (design note, V1--V4); bold in the extrap.\ column marks the only head above the
@@ -686,7 +686,7 @@ on OLMo-2 (600 steps, labels at $\theta < 270^\circ$) lifts out-of-range accurac
 equivariance error (0.290 $\to$ 0.126), ten points under the head on the same features (99.8), and the term alone reaches
 its trivial solution in 50 steps and learns nothing, which is the A3 result in miniature.
 
-\paragraph{The VN head.} The wave-1 VN head never beats the mlp (Table~\ref{tab:stage1}): a plain projection of the
+\paragraph{The VN head.} The wave-1 VN head never beats the mlp in range (Table~\ref{tab:stage1}; on strict extrapolation from the digit tokens it is the best head on all three models, 46--59, which is still a failure): a plain projection of the
 whole state into vectors is not a readout of the two stated angles. Four waves of ablation produced \texttt{vnhyb}
 ($K=8$ lifted arrows per angle, VN mixing on the $\theta$ bank only, Gram trust on both), compared with \texttt{decomp}
 at 15 shared seeds on OLMo-2 last-token features (xscenes split, readout and spanning losses for both): accuracy 94.16
@@ -709,7 +709,7 @@ head knows; they make it place answers more consistently along the orbit.
 head & acc & acc\_out & eq\_dev & acc & acc\_out & eq\_dev & acc & acc\_out & eq\_dev \\
 \midrule
 mlp & 96.0 & 95.3 & 6.2 & 70.4 & 64.3 & 21.3 & 60.3 & 56.9 & 30.8 \\
-naive (planar rule twice) & 74.0 & 73.9 & 29.2 & 60.7 & 57.1 & 32.5 & \multicolumn{3}{c}{[175555]} \\
+naive (planar rule twice) & 74.0 & 73.9 & 29.2 & 60.7 & 57.1 & 32.5 & 58.8 & 53.6 & 36.3 \\
 frame (exact $R^\top d$) & \textbf{99.7} & 99.7 & \textbf{2.5} & \textbf{77.9} & \textbf{73.5} & \textbf{14.7} & 77.7 & \textbf{77.8} & 21.3 \\
 vn3 & 99.5 & 99.5 & 2.6 & 75.5 & 69.1 & 17.2 & 74.3 & 68.4 & 24.3 \\
 lie3 (bracket in the mixers) & 99.4 & 99.6 & 2.8 & 75.8 & 69.9 & 17.0 & \multicolumn{3}{c}{[175555]} \\
@@ -721,8 +721,10 @@ hyb3 (vnd3 + cross-bank bracket) & 99.5 & 99.5 & 2.5 & 78.0 & 74.3 & 14.2 & \tex
 \caption{Stage 2 heads on OLMo-2 features, six-way accuracy on held-out scenes, accuracy on the out-of-range yaw
 quarter, and orbit deviation in degrees; five seeds. Zero-shot OLMo-2 answers ``Below'' on 88--94\% of items (16.8 on the
 angle rendering, 12.7 on the corners rendering). The digit-token and last-token columns are from the single-job reruns of
-2026-12-03 (jobs 175553, 175554; all eight heads, same five seeds), which reproduced every earlier cell to the decimal; the
-corners columns are from the Stage 2c and 2d jobs until their rerun (job 175555) replaces them.}
+2026-12-03 (jobs 175553, 175554; all eight heads, same five seeds), which reproduced every earlier cell to the decimal; in the
+corners columns, mlp, naive and frame are from the corners rerun (job 175555, which hit the 4 h limit on a slow node after vn3
+seed 2; mlp and frame reproduced the Stage 2d cells to the decimal) and the other heads from the Stage 2c and 2d jobs until
+the resubmitted rerun replaces them; lie3 on corners was never run before and waits for it.}
 \label{tab:stage2}
 \end{table*}
 
@@ -757,7 +759,10 @@ are harder to read ($f$ error $9.5 \to 14.7^\circ$, $u$ error $8.2 \to 17.6^\cir
 13.5^\circ$), and the two cancel in the bin, so a free lift on the last-token state learns the linear combination of
 three arrows as well as it reads a stated angle (pre-registered C1 failed). The unstructured MLP loses 17.4 points to
 frame ($p < 0.001$, every seed), against 7.5 on the angle rendering: when the frame is implicit the cost of having no
-geometric structure more than doubles (C3). \texttt{hyb3} is the best head at 78.6 but not significantly above frame
+geometric structure more than doubles (C3). The planar shortcut (\texttt{naive}) sits 1.6 points under the MLP here
+(58.8; seed-level $p \approx 0.09$) and $5.5^\circ$ worse in orbit deviation: it still applies the coordinate-wise rule to a
+frame it was never given, and does no better than on its own naive-wrong items of the angle rendering (pre-registered F2
+held in part: under the MLP, but not by the 2--20 points predicted). \texttt{hyb3} is the best head at 78.6 but not significantly above frame
 ($+0.9$, $p = 0.14$, bootstrap win on 2 of 5 seeds) and worse out of range (74.4 vs.\ 77.8; every VN head extrapolates
 worse here), so C2 failed as well. What did move is the bracket: \texttt{hyb3} vs.\ \texttt{vnd3}, the same head with and
 without it, is $+2.24 \pm 0.46$ points ($p < 0.001$, bootstrap win on 4 of 5 seeds, 0.948 on the fifth), $+3.8$ out of range
@@ -862,8 +867,8 @@ lab log and the repository. Introduction, related work and discussion: TODO.
 
 Each job was preceded by written predictions with thresholds in \texttt{our\_code/forest\_c\_design.md}; the table
 counts them by part and verdict (a multi-clause prediction is counted once by its overall verdict; the log has the
-clause-level scoring). Totals: 107 predictions, 48 held, 26 held in part, 25 failed, 8 pending (G2; V1--V4 and
-F1--F3, which await the OLMo Stage 1 fill and the single-job Stage 2 table resubmitted on 2026-12-03).
+clause-level scoring). Totals: 107 predictions, 49 held, 30 held in part, 25 failed, 3 pending (G2, the Gemini thinking file;
+F1 and F3, which await the corners set of the single-job Stage 2 table).
 
 \begin{table}[h]
 \centering\footnotesize
@@ -876,7 +881,7 @@ A2, ladder (sec.\ 11) & 29 & 9 & 14 & 6 & the question leak; OLMo's frame-phrase
 A3 (sec.\ 12) & 17 & 8 & 4 & 5 & three labelled orientations give the fourth (P2); the term alone collapses to chance (P4); the term is not inert when all is labelled (P5); the first-person cost is not a weight effect (P13, P14) \\
 A4 Stage 2--2d & 27 & 17 & 2 & 8 & VN heads lose on noisy features (readout gap); no bracket placement beats vn3; hyb3 does not beat frame; the implicit frame does not hurt frame \\
 Sec.\ 13 & 5 & 2 & 1 & 1 & Qwen3-8B is not a copier (Q1); G2 pending \\
-Dec.\ 3 fill-in (sec.\ 14) & 16 & 6 & 0 & 3 & Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); V1--V4, F1--F3 pending \\
+Dec.\ 3 fill-in (sec.\ 14) & 16 & 7 & 4 & 3 & Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces to the decimal across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part: Qwen2.5 within 1, Qwen3 6 under, OLMo-2 3 under); in range it is under the mlp and never near decomp, and on strict extrapolation from digit tokens it is the best head on all three models (V3, V4 in part); naive on the corners rendering is under the mlp by 1.6, not the 2--20 predicted (F2 in part); F1, F3 pending the corners rerun \
 \bottomrule
 \end{tabular}
 \end{table}

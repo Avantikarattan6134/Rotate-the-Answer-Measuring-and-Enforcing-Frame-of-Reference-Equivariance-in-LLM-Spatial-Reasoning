@@ -128,16 +128,16 @@ a quarter of the time it does not recognise that the facing must be applied. Hea
 | Qwen2.5 number tokens | random / objects / extrap / extrap + pairs | 96.1 / 93.5 / 46.9 / 96.0 | 98.3 / 98.0 / 33.4 / 97.8 | 91.8 / 88.1 / 58.7 / 93.7 |
 | Qwen3-8B last token | random / objects / extrap / extrap + pairs | 85.1 / 81.0 / 47.7 / 83.7 | 86.7 / 84.8 / 42.4 / 84.2 | 78.4 / 72.5 / 48.4 / 77.5 |
 | Qwen3-8B number tokens | random / objects / extrap / extrap + pairs | 96.1 / 96.4 / 55.4 / 96.8 | 98.5 / 97.7 / 48.5 / 97.7 | 92.7 / 94.3 / 55.7 / 96.3 |
-| OLMo-2 last token | random / objects / extrap / extrap + pairs | 88.2 / 78.0 / 55.0 / 85.0 | 89.0 / 79.4 / 36.5 / 85.7 | 84.0 / 65.8 / 55.7 / (job 159843 running) |
-| OLMo-2 number tokens | random / objects / extrap / extrap + pairs | 97.0 / 96.2 / 38.4 / 96.6 | 99.2 / 98.8 / 27.3 / 99.2 | (job 159843 running) |
+| OLMo-2 last token | random / objects / extrap / extrap + pairs | 88.2 / 78.0 / 55.0 / 85.0 | 89.0 / 79.4 / 36.5 / 85.7 | 84.0 / 65.8 / 55.7 / 81.9 |
+| OLMo-2 number tokens | random / objects / extrap / extrap + pairs | 97.0 / 96.2 / 38.4 / 96.6 | 99.2 / 98.8 / 27.3 / 99.2 | 92.5 / 91.9 / 46.5 / 96.0 |
 
 The VN column is the wave-1 VN head (`vn_head.py`, 5000 steps). Its cells for the spanning-pair split and the number-token
 features were not part of the 2026-11-07 tables (the head had come out worst on last-token features, so the later splits
 ran with `mlp` and `decomp` only) and were filled on 2026-12-03 by `run_vnfill.sh` with the same data, seeds and step
 count (jobs 159841-159843; predictions V1-V4 in the design note). Readings: the spanning pairs work for the VN head too
-(Qwen2.5 90.7 against 91.6 for the mlp; on Qwen3 the gap is 6 points); on number tokens the VN head stays 3-5 points under
-the mlp in range and never reaches `decomp`, but it is the best head on strict extrapolation there (58.7 / 55.7 against
-46.9 / 55.4 for the mlp and 33.4 / 48.5 for `decomp`), which is still a failure of every head. The redesigned VN head
+(Qwen2.5 90.7 against 91.6 for the mlp; on Qwen3 the gap is 6 points, on OLMo-2 3 points with one seed at 72.2); on number tokens the VN head stays 3-5 points under
+the mlp in range and never reaches `decomp`, but it is the best head on strict extrapolation there on all three models (58.7 / 55.7 / 46.5 against
+46.9 / 55.4 / 38.4 for the mlp and 33.4 / 48.5 / 27.3 for `decomp`), which is still a failure of every head. The redesigned VN head
 returned as `vnhyb` in waves 4-5b (below).
 
 No head extrapolates to an unseen facing range (the LLM state does not factorise into a theta part and a beta part), and
@@ -152,15 +152,16 @@ deviation 8.0 vs 9.6 degrees, bin-flip rate 0.074 vs 0.092, both p < 0.001); bot
 **Stage 2 (yaw + pitch, SO(3), six bins; "Stage 2" sections).** OLMo-2 zero-shot is a constant "Below" (16.8 six-way,
 both perspectives). Heads, 5 seeds, held-out scenes. The number-token and last-token columns are from the single-job reruns
 of 2026-12-03 (jobs 175553 and 175554, all eight heads, same five seeds), which reproduced every earlier cell to the
-decimal; the corners column is being rerun the same way (job 175555) and will replace the per-job cells:
+decimal; the corners rerun (job 175555) hit the 4 h limit on a slow node after mlp, naive, frame and three vn3 seeds (mlp
+and frame reproduced the Stage 2d cells to the decimal); it is resubmitted and will replace the remaining per-job cells:
 
 | head | number tokens: acc / out-of-range / eq_dev deg | last token: acc / out-of-range / eq_dev deg | corners rendering (frame implicit), last token: acc / out / eq_dev |
 |---|---|---|---|
 | mlp (no structure) | 96.0 / 95.3 / 6.2 | 70.4 / 64.3 / 21.3 | 60.3 / 56.9 / 30.8 |
-| naive (planar rule applied twice) | 74.0 / 73.9 / 29.2 | 60.7 / 57.1 / 32.5 | (job 175555 running) |
+| naive (planar rule applied twice) | 74.0 / 73.9 / 29.2 | 60.7 / 57.1 / 32.5 | 58.8 / 53.6 / 36.3 |
 | frame (two readouts, Gram-Schmidt, exact R^T d) | **99.7** / 99.7 / **2.5** | **77.9** / **73.5** / **14.7** | 77.7 / **77.8** / 21.3 |
 | vn3 (VN mixing + trust, K = 8 lifts) | 99.5 / 99.5 / 2.6 | 75.5 / 69.1 / 17.2 | 74.3 / 68.4 / 24.3 |
-| lie3 (vn3 + Lie bracket in the relatum mixers) | 99.4 / 99.6 / 2.8 | 75.8 / 69.9 / 17.0 | (job 175555 running) |
+| lie3 (vn3 + Lie bracket in the relatum mixers) | 99.4 / 99.6 / 2.8 | 75.8 / 69.9 / 17.0 | (corners rerun pending) |
 | vnd3 (vn3 relatum side + single-lift locatum) | 99.6 / 99.5 / 2.5 | 77.2 / 72.8 / 15.2 | 76.4 / 70.6 / 23.5 |
 | hyb3 (vnd3 + cross-bank Lie bracket) | 99.5 / 99.5 / 2.5 | 78.0 / 74.3 / 14.2 | **78.6** / 74.4 / **20.7** |
 
@@ -170,7 +171,8 @@ locatum readout (Stage 2c): with a single-lift locatum the VN relatum side ties 
 accuracy the cross-bank bracket makes the head more equivariant (eq_dev -0.9 deg, p 0.005). Five bracket placements
 (Stage 2b) never beat vn3 on accuracy. On the corners rendering (Stage 2d: yaw and pitch never stated, the frame is a
 linear combination of three stated corner directions) the exact head is unaffected (77.7), the mlp loses 17 points to it
-(7.5 on the angle rendering), hyb3 is the best head but not significantly above frame (+0.9, p 0.14) and worse out of range,
+(7.5 on the angle rendering), the planar rule (naive) is 1.6 points under the mlp (58.8, F2 held in part), hyb3 is the
+best head but not significantly above frame (+0.9, p 0.14) and worse out of range,
 and the bracket is worth +2.2 points over the same head without it (p < 0.001) through a 6-degree better up-arrow
 readout. Verdict: structure matters more when the frame is implicit, the neuron type does not beat the exact composition,
 and the Lie bracket pays only as the layer that assembles the frame from parts.
@@ -247,9 +249,9 @@ they fared (a prediction with several clauses is counted once, by its overall ve
 | A3 (sec. 12) | 17 (P1-P15 less the exploratory P7, S1-S3) | 8 | 4 | 5 | labels at three orientations already give the fourth (P2); the term alone collapses to chance (P4); the term is not inert when everything is labelled (P5); the first-person cost is not a monotone function of the weight (P13, P14) |
 | A4 Stage 2, 2b, 2c, 2d | 27 (gate, 12, 5, 4, 5) | 17 | 2 | 8 | VN heads do not tie frame on noisy features (readout gap); no bracket placement beats vn3; hyb3 does not beat frame on either rendering; the corners rendering did not lower frame |
 | Section 13 | 5 (Q1, Q2, G1-G3) | 2 | 1 | 1 | Qwen3-8B is not a copier; G2 pending |
-| Dec 3 fill-in (sec. 14: V1-V4, F1-F3, QB1-QB3, QS1-QS3, L1, GM1, GM2) | 16 | 6 | 0 | 3 | Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); V1-V4 and F1-F3 pending the OLMo jobs resubmitted on 2026-12-03 |
+| Dec 3 fill-in (sec. 14: V1-V4, F1-F3, QB1-QB3, QS1-QS3, L1, GM1, GM2) | 16 | 7 | 4 | 3 | Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part); in range it is under the mlp and on strict extrapolation from digit tokens the best head on all three models (V3, V4 in part); naive on corners is under the mlp by 1.6, not 2-20 (F2 in part); F1, F3 pending the corners rerun |
 
-Totals: 107 predictions, 48 held, 26 held in part, 25 failed, 8 pending.
+Totals: 107 predictions, 49 held, 30 held in part, 25 failed, 3 pending (G2, F1, F3).
 
 The failed predictions are reported in the log and in the report with the same prominence as the ones that held.
 

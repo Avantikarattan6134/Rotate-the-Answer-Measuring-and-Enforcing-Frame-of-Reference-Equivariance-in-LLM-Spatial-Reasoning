@@ -1,0 +1,13 @@
+##### VNFILL olmo blocks=2c #####
+node gl3423.arc-ts.umich.edu nproc 8 OMP_NUM_THREADS=8
+torch 2.14.1+cu126 threads 8
+=== 2 number token: vn, objects ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+objects  vn   none            0     8.7     91.7  2872   459
+objects  vn   none            1     8.2     94.1  2872   459
+objects  vn   none            2    12.2     89.8  2872   459
+objects  vn   none            3     8.6     93.5  2872   459
+objects  vn   none            4     8.8     90.6  2872   459
+##### DONE vnfill olmo #####

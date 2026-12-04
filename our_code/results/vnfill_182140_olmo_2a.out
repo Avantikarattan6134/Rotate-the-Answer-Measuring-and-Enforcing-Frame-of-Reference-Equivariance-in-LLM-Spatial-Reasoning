@@ -1,0 +1,13 @@
+##### VNFILL olmo blocks=2a #####
+node gl3391.arc-ts.umich.edu nproc 8 OMP_NUM_THREADS=8
+torch 2.14.1+cu126 threads 8
+=== 2 number token: vn, random ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   vn   none            0     6.7     94.7  3900  2000
+random   vn   none            1    10.0     90.8  3900  2000
+random   vn   none            2    13.8     86.3  3900  2000
+random   vn   none            3     6.7     95.3  3900  2000
+random   vn   none            4     6.1     95.3  3900  2000
+##### DONE vnfill olmo #####

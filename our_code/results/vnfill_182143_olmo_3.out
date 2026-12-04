@@ -1,0 +1,13 @@
+##### VNFILL olmo blocks=3 #####
+node gl3374.arc-ts.umich.edu nproc 8 OMP_NUM_THREADS=8
+torch 2.14.1+cu126 threads 8
+=== 3 number token: vn, extrap + span ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+extrap   vn   out+span1       0     5.0     96.5  2925   518
+extrap   vn   out+span1       1     5.7     96.5  2925   518
+extrap   vn   out+span1       2     6.0     94.8  2925   518
+extrap   vn   out+span1       3     6.0     95.8  2925   518
+extrap   vn   out+span1       4     5.6     96.3  2925   518
+##### DONE vnfill olmo #####

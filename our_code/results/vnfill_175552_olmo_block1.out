@@ -1,0 +1,40 @@
+##### VNFILL olmo blocks=1 2 3 #####
+node gl3133.arc-ts.umich.edu nproc 8 OMP_NUM_THREADS=8
+torch 2.14.1+cu126 threads 8
+=== 1 last token: vn, extrap + span ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 4096)
+split    head eq        seed     MAE  bin acc   ntr   nte
+extrap   vn   out+span1       0    13.7     84.4  2925   518
+extrap   vn   out+span1       1    23.9     72.2  2925   518
+extrap   vn   out+span1       2    13.2     84.9  2925   518
+extrap   vn   out+span1       3    14.8     82.4  2925   518
+extrap   vn   out+span1       4    12.6     85.7  2925   518
+=== 2 number token: vn, random / extrap / objects ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+random   vn   none            0     6.7     94.7  3900  2000
+random   vn   none            1    10.0     90.8  3900  2000
+random   vn   none            2    13.8     86.3  3900  2000
+random   vn   none            3     6.7     95.3  3900  2000
+random   vn   none            4     6.1     95.3  3900  2000
+extrap   vn   none            0    61.7     38.8  2925   518
+extrap   vn   none            1    49.7     48.5  2925   518
+extrap   vn   none            2    53.0     47.7  2925   518
+extrap   vn   none            3    50.3     47.9  2925   518
+extrap   vn   none            4    48.6     49.8  2925   518
+objects  vn   none            0     8.7     91.7  2872   459
+objects  vn   none            1     8.2     94.1  2872   459
+objects  vn   none            2    12.2     89.8  2872   459
+objects  vn   none            3     8.6     93.5  2872   459
+objects  vn   none            4     8.8     90.6  2872   459
+=== 3 number token: vn, extrap + span ===
+# cut-var=theta cut=270 max-turn=None label-frac=1 n-pairs=None K=8 layers=None kappa=4
+# features (3900, 8192)
+split    head eq        seed     MAE  bin acc   ntr   nte
+extrap   vn   out+span1       0     5.0     96.5  2925   518
+extrap   vn   out+span1       1     5.7     96.5  2925   518
+extrap   vn   out+span1       2     6.0     94.8  2925   518
+extrap   vn   out+span1       3     6.0     95.8  2925   518
+[2026-12-03T14:43:08.006] error: *** JOB 175552 ON gl3133 CANCELLED AT 2026-12-03T14:43:08 DUE TO TIME LIMIT ***
