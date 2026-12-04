@@ -13,6 +13,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{graphicx}
+\usepackage{adjustbox}
 \usepackage{microtype}
 \usepackage{inconsolata}
 \usepackage{multirow}
@@ -132,6 +133,7 @@ and the equivariance error asks whether the answers move from row to row as the 
 
 \begin{table}[t]
 \centering\small
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{llcc}
 \toprule
 sheep faces & orientation sentence & camera persp. & sheep's persp. \\
@@ -142,6 +144,7 @@ away & ``facing away from me'' & left & left \\
 right & ``facing right relative to me'' & left & back \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{The running example: one C-split scene (``A dog is on the left of a sheep from my point of view'') under its four
 orientation sentences, with the gold answer to the camera-perspective question (invariant: the stated word) and to the
 sheep's-perspective question (moving: the conversion $M[d]$(left) of Table~\ref{tab:action}).}
@@ -165,6 +168,7 @@ four words.
 
 \begin{table}[t]
 \centering\small
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lcccc}
 \toprule
 relatum faces & front & left & back & right \\
@@ -175,6 +179,7 @@ away                 & back & left & front & right \\
 right                & right & back & left & front \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{The gold action $M[d]$: the relatum-frame answer for each stated camera-relative word (columns) and facing
 direction (rows). Every row is a reflection of the square; the identity never appears.}
 \label{tab:action}
@@ -332,6 +337,7 @@ permutation.
 
 \begin{figure}[t]
 \centering
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tikzpicture}[font=\footnotesize, node distance=3mm, box/.style={draw, rounded corners=1pt, inner sep=2pt, minimum height=5mm, align=center}, >=Latex]
 \node[box] (h) {frozen LLM state $h$\\(last token or digit tokens)};
 \node[box, below=of h] (lift) {lifts: $h \mapsto K$ arrows per stated quantity\\($\theta$ bank, $\beta$ bank; in 3-D: front, up, locatum)};
@@ -341,6 +347,7 @@ permutation.
 \node[box, below=of comp] (out) {answer arrow $\to$ bin; losses: cosine on the answer, consistency over orbit pairs};
 \draw[->] (h) -- (lift); \draw[->] (lift) -- (mix); \draw[->] (mix) -- (trust); \draw[->] (trust) -- (comp); \draw[->] (comp) -- (out);
 \end{tikzpicture}
+\end{adjustbox}
 \caption{The head family of A4. \texttt{decomp}/\texttt{frame} use $K=1$ and no mixing; the VN heads use $K=8$ lifts
 with mixing and trust pooling; every head composes exactly, so they differ only in how the stated quantities are read
 out of the features. Equivariance is exact from the lifts onward and is measured, not assumed, at the readouts.}
@@ -362,9 +369,10 @@ back. Two thousand Adam steps, five seeds (fifteen for the final Stage 1 compari
 \subsection{A1: three 7--8B models are lexical copiers}
 \label{sec:a1-results}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrrl}
 \toprule
 file & class & acc & eq\_err & orb. & $D_4$ best (of 4 orient.) \\
@@ -420,6 +428,7 @@ cam. & int.\ intrinsic (mov.) & 26.2 & 81.4 & 0.0 & identity 2, rot180 1, swap L
 cam. & int.\ relative (inv.) & 72.5 & 34.4 & 39.8 & identity 4 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{A1 on the C-split, per FoR class. ``mov.'': the gold answer rotates along the orbit; ``inv.'': it does not.
 eq\_err is over the 90- and 180-degree orbit pairs together; ``orb.'': per cent of orbits whose four answers fit one
 hypothesis; ``$D_4$ best'': the best-fitting group element at each of the four orientations (identity = the stated
@@ -427,7 +436,7 @@ relation is copied). OLMo and Qwen2.5 copy at every orientation; Qwen3 copies or
 Gemma and Llama (zero-shot, 2026-12-03) apply rot180 on the relatum file's relative classes and copy (Gemma) or swap
 left and right (Llama) on the camera file, with the invariant classes 8--32 points below the copy baseline.}
 \label{tab:a1}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:a1} gives the zero-shot result. OLMo-2-7B is, to within 1--4 points, the ``copy the stated relation''
 predictor: the identity is the best $D_4$ element for every class at every orientation (agreement 93.8--100), the correct
@@ -468,6 +477,7 @@ eq\_err 28--45 and 32--57 against 82--96 for their text answers.
 \begin{table*}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llclllll}
 \toprule
 model & prompt & shots & moving (rel.: ext / int; cam.: ext / int) & invariant (rel.; cam.) & all C (rel / cam) & moving eq\_err & A (rel / cam) \\
@@ -490,6 +500,7 @@ Qwen2.5-7B & extract+rotate, context only & 2 & 98.7 / 97.1; 93.3 / 87.5 & 93.4 
 Qwen3-8B & extract+rotate, context only & 2 & 100 / 100; 100 / 100 & 100 / 100; 100 / 100 & 100 / 100 & 0 / 0 & 100 / 100 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{The prompting ladder on FoREST (C-split accuracy by class, worst moving-class eq\_err per file, A-split under
 the either-reading rule) and the A2 pipeline on the same files. Published reference: GPT-4o with the paper's best
 prompting reaches 48.9 (external relative) and 36.1 (internal relative) on the relatum-perspective file.}
@@ -520,6 +531,7 @@ either kind (10--12\% of orbits consistent under either).
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{llrrrrr}
 \toprule
 model & variant & loc. & rel. & relation & ctx.\ persp.\ (rel / cam) & facing \\
@@ -531,6 +543,7 @@ Qwen2.5 & context only & 100 & 100 & 99.8 / 99.8 & 96.5 / 95.9 & 99.2 / 99.3 \\
 Qwen3-8B & context only & 100 & 100 & 100 / 100 & 98.7--100 & 100 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Per-field extraction accuracy on the two C-split files (relatum / camera question). Bold: the two failures
 discussed in the text.}
 \label{tab:a2fields}
@@ -560,9 +573,10 @@ failure that the question frame masks or exposes depending on the file.
 \subsection{A3: the orbit term teaches the action and a lexical gate}
 \label{sec:a3-results}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llcccc}
 \toprule
  & & \multicolumn{2}{c}{OLMo-2-7B} & \multicolumn{2}{c}{Qwen2.5-7B} \\
@@ -578,12 +592,13 @@ all & supall+cons & 100 / 100 & 73.5 & 100 / 100 & 34.5 \\
 none & cons & 30.7 / 21.5 & 22.3 & 29.3 / 24.4 & 24.0 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{A3 on FoREST. ``unlab.\ orient.'': moving-class accuracy at the orientation(s) that were never labelled,
 in-distribution partition, relatum / camera file. ``1st-person cam.'': the camera-perspective items of the held-out
 first-person wording, whose gold answer is a copy. $^\dagger$seed 0; 49--93 over nine runs (mean 75, SD 13).
 $^\ddagger$seed 0; 26.5--60.6 over five runs (mean 44.5, SD 12). Qwen's supall / supall+cons / cons rows: 2026-12-03.}
 \label{tab:a3}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:a3} summarises A3. The base model with the restricted argmax reproduces A1's copier (P1). With labels at
 one orientation only, labels alone give 0.4 / 0.0 at the three unlabelled orientations on OLMo and 1.3 / 2.7 on Qwen: the
@@ -624,9 +639,10 @@ mechanism and ``whatever teaches the conversion most completely also teaches the
 \subsection{Gemini on the stratified subset}
 \label{sec:gemini}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lcccccc}
 \toprule
  & \multicolumn{3}{c}{C relatum (subset)} & \multicolumn{3}{c}{C camera (subset)} \\
@@ -642,11 +658,12 @@ Qwen2.5 extract+rotate & 99.1 / 100 & 99.1 / 81.2 & 98.0 & 100 / 93.8 & 100 / 10
 Qwen3-8B extract+rotate & 100 / 100 & 100 / 100 & 100 & 100 / 100 & 100 / 100 & 100 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{The 1{,}000-item stratified subset (250 complete orbits; sampling error about $\pm 5$ points per file). Gemini
 3.5 Flash Lite, the paper's one-word prompt, temperature 0; 16-token non-answers (20\% of replies, reasoning chains cut
 short) re-queried at 512 tokens; the thinking run uses the same prompt with thinking level low and 1{,}024 tokens. Under the strict 16-token protocol the no-thinking moving classes are 19--33.}
 \label{tab:gemini}
-\end{table}
+\end{table*}
 
 Gemini 3.5 Flash Lite without thinking (Table~\ref{tab:gemini}) is the best one-word answerer on the moving classes
 (37--46) and the worst-but-one on the invariant ones (75--94): a partial copier that trades some copy accuracy for some
@@ -685,6 +702,7 @@ frame a stated bearing lives in, the FoR step of FoREST on continuous angles.
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{llrrrr}
 \toprule
 features & head & random & objects & extrap. & extrap.+pairs \\
@@ -709,6 +727,7 @@ OLMo-2 digits & mlp & 97.0 & 96.2 & 38.4 & 96.6 \\
  & VN (wave 1) & 92.5 & 91.9 & \textbf{46.5} & 96.0 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Stage 1 heads on frozen features, bin accuracy, mean of five seeds (SD 0.1--3.3; 5.0 for the OLMo-2 VN pairs cell, one seed at 72.2). ``extrap.'': train $\theta <
 270^\circ$, test $\theta \geq 270^\circ$, no unlabelled pairs; ``+pairs'': the consistency loss sees unlabelled orbit pairs
 that cross into the unseen range. VN = the wave-1 VN head (5000 steps); its pairs and digit-token cells were run on
@@ -751,6 +770,7 @@ head knows; they make it place answers more consistently along the orbit.
 \begin{table*}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lccc|ccc|ccc}
 \toprule
  & \multicolumn{3}{c|}{digit tokens (clean)} & \multicolumn{3}{c|}{last token (noisy)} & \multicolumn{3}{c}{corners rendering, last token} \\
@@ -766,6 +786,7 @@ vnd3 (vn3 + single-lift locatum) & 99.6 & 99.5 & 2.5 & 77.2 & 72.8 & 15.2 & 76.4
 hyb3 (vnd3 + cross-bank bracket) & 99.5 & 99.5 & 2.5 & 78.0 & 74.3 & 14.2 & \textbf{78.6} & 74.4 & \textbf{20.7} \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Stage 2 heads on OLMo-2 features, six-way accuracy on held-out scenes, accuracy on the out-of-range yaw
 quarter, and orbit deviation in degrees; five seeds. Zero-shot OLMo-2 answers ``Below'' on 88--94\% of items (16.8 on the
 angle rendering, 12.7 on the corners rendering). All three column groups are from the single-job reruns of 2026-12-03 (jobs 175553, 175554, 210960; all eight heads,
@@ -920,6 +941,7 @@ clause-level scoring). Totals: 107 predictions, 51 held, 31 held in part, 25 fai
 
 \begin{table}[h]
 \centering\footnotesize
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lrrrrp{3.6cm}}
 \toprule
 part & $n$ & held & part & failed & most informative failures \\
@@ -932,6 +954,7 @@ Sec.\ 13 & 5 & 2 & 2 & 1 & Qwen3-8B is not a copier (Q1); thinking raises Gemini
 Dec.\ 3 fill-in (sec.\ 14) & 16 & 9 & 4 & 3 & Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces to the decimal across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part: Qwen2.5 within 1, Qwen3 6 under, OLMo-2 3 under); in range it is under the mlp and never near decomp, and on strict extrapolation from digit tokens it is the best head on all three models (V3, V4 in part); naive on the corners rendering is under the mlp by 1.6, not the 2--20 predicted (F2 in part); the single-job Stage 2 table reproduces every logged cell to the decimal (F1); lie3 on corners sits in the VN band, 1.1 above vn3 and 1.6 under liefu3 (F3) \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \section{A3 weight sweep and seed check}
@@ -944,6 +967,7 @@ relatum-file relative-reading share.
 
 \begin{table}[h]
 \centering\footnotesize
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{llrrr}
 \toprule
 weight & seed & unlab. & 1st-p.\ cam. & A-split rel.\ R\% \\
@@ -961,6 +985,7 @@ weight & seed & unlab. & 1st-p.\ cam. & A-split rel.\ R\% \\
 \multicolumn{2}{l}{mean (SD) over the nine runs} & & 75.1 (13.5) & \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 Qwen2.5-7B, same condition, seed check of 2026-12-03 (labels alone: 87.7); ``unlab.'' is 100 at every reading in every
@@ -968,6 +993,7 @@ run.
 
 \begin{table}[h]
 \centering\footnotesize
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{llrrr}
 \toprule
 weight & seed & unlab. & 1st-p.\ cam. & A-split rel.\ R\% \\
@@ -981,6 +1007,7 @@ weight & seed & unlab. & 1st-p.\ cam. & A-split rel.\ R\% \\
 \multicolumn{2}{l}{mean (SD) over the five runs} & & 44.5 (11.6) & \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \section{Which conversion the collapsed models apply}
@@ -993,6 +1020,7 @@ element and agreement per orientation. The two fully collapsed conditions apply 
 \begin{table}[h]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lrllll}
 \toprule
 condition & acc & back & front & left & right \\
@@ -1006,6 +1034,7 @@ Qwen sup+cons (F,L,B) & 48.1 & id 76.2 & L$\leftrightarrow$R 95.7 & F$\leftright
 Qwen sup+cons (front) & 53.0 & F$\leftrightarrow$B 76.2 & L$\leftrightarrow$R 100 & id 51.2 & F$\leftrightarrow$R,B$\leftrightarrow$L 59.0 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \section{Ladder departures}
@@ -1016,6 +1045,7 @@ stated word (relatum / camera file) and the share of those departures that are t
 
 \begin{table}[h]
 \centering\footnotesize
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lrr}
 \toprule
 run & depart \% (moving) & opposite \% of departures \\
@@ -1028,6 +1058,7 @@ Qwen CoT, 0-shot & 71.6 / 63.9 & 72.2 / 60.5 \\
 Qwen CoT, 4-shot & 82.2 / 72.1 & 62.0 / 59.2 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 At the ``facing away'' and ``facing toward'' orientations 78--100\% of departures are the opposite word in every run, which
