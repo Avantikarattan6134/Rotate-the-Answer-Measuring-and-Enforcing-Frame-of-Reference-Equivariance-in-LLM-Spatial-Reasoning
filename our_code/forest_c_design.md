@@ -2619,7 +2619,7 @@ reason to expect the up arrow to improve.
 | 175553 / 175554 / 175555 | `run_c3_full.sh olmo num` / `lt` / `corners` (threads pinned, one set per 4 h job) | `c3full_<id>.out`, `c3full_olmo_<set>.txt`, dumps `dumps/c3full_olmo_<set>` | 175553 COMPLETED 2026-12-03 ~12:20 (78 min, `threads 8`; saved as `results/c3full_175553_olmo_num.out`): digit-token set, every logged cell reproduced to the decimal, blanks filled (F1 holds on this set). 175554 COMPLETED 2026-12-03 ~13:55 (~95 min; saved as `results/c3full_175554_olmo_lt.out`): last-token set, every logged cell reproduced to the decimal (F1 holds on two of three sets). 175555 TIMEOUT 04:00:11 (gl3048, `threads 8`, ~18 min per head-seed against ~2 min in 175553 / 175554): corners set through mlp, naive, frame (5 seeds each) and vn3 seeds 0-2, no paired tests; saved as `results/c3full_175555_olmo_corners.out`. mlp and frame reproduce the Stage 2d cells to the decimal; naive 58.8 / 53.6 / 36.3 fills one blank (F2 in part). lie3, liefu3, vnd3, hyb3 and the paired tables need the resubmitted corners job (F1, F3) |
 | 175552 (cont.) | | | still ~30 min per 5000-step VN run with `threads 8` (3 runs in 92 min), so the 25 runs cannot fit one 4 h job; block 2 split into 2a / 2b / 2c in `run_vnfill.sh`, and blocks "2a", "2b", "2c", "3" submitted as four more jobs (~2.5 h each). 175552 is left to finish block 1 (its block-2 part is redundant) |
 | 182140 / 182141 / 182142 / 182143 | `run_vnfill.sh olmo 2a` / `2b` / `2c` / `3` | `vnfill_<id>.out` | submitted 2026-12-03 ~12:50; all four COMPLETED in 2:29 / 2:24 / 2:23 / 7:03 on gl3391 / gl3423 / gl3423 / gl3374, i.e. ~30 s per 5000-step run against ~10 min on gl3133 (175552) and ~30-50 min on gl3133 earlier in the day. Saved as `results/vnfill_18214{0,1,2,3}_olmo_{2a,2b,2c,3}.out`; OLMo VN cells filled, V1-V4 scored (part 2 below) |
-| 210960 | `sbatch --exclude=gl3133,gl3048 run_c3_full.sh olmo corners` | `c3full_210960.out`, `c3full_olmo_corners.txt`, dumps `dumps/c3full_olmo_corners` | submitted 2026-12-03 ~21:00 after 175555 timed out on gl3048; landed on gl3409, 19 head-seeds in the first 18 min (~1 min a run, the normal rate), expected done ~22:00. Supplies lie3 / liefu3 / vnd3 / hyb3 on corners and the paired tables (F1, F3) |
+| 210960 | `sbatch --exclude=gl3133,gl3048 run_c3_full.sh olmo corners` | `c3full_210960.out`, `c3full_olmo_corners.txt`, dumps `dumps/c3full_olmo_corners` | submitted 2026-12-03 ~21:00 after 175555 timed out on gl3048; landed on gl3409, 19 head-seeds in the first 18 min (~1 min a run); COMPLETED ~22:00 (saved as `results/c3full_210960_olmo_corners.out`): corners set complete, every logged cell reproduced to the decimal, lie3 75.4 / 69.3 / 24.2 filled. F1 HELD (all three sets), F3 HELD |
 
 Disk: incomplete OLMo blobs deleted; `~/hf/hub/blobs` holds both Qwen
 models (~31 GB), venv 8.9 GB, `.conda` 5.8 GB (ROB 498 env, keep).
@@ -5365,7 +5365,8 @@ comparable with the logged ones.
 (6); QB1, QB2, L1 failed (3); V1-V4 and F1-F3 pending the OLMo jobs (7; V1-V4 are scored for Qwen2.5 and Qwen3 above and
 await OLMo for their overall verdict). Running totals: 48 held, 26 held in part, 25 failed, 8 pending (the 7 plus G2).
 [Updated 2026-12-03 evening, after the OLMo fill and the partial corners set: V1 held, V2-V4 and F2 held in part, so 49 held,
-30 held in part, 25 failed, 3 pending (F1, F3, G2).]
+30 held in part, 25 failed, 3 pending (F1, F3, G2). Updated 2026-12-04 00:10 after the complete corners set (job 210960):
+F1 and F3 held, so 51 held, 30 held in part, 25 failed, 1 pending (G2).]
 
 ### Stage 2 full table, part 1: digit tokens (2026-12-03, job 175553, `results/c3full_175553_olmo_num.out`, 78 min with the threads pinned)
 
@@ -5469,3 +5470,32 @@ rendering). On the items where the planar rule is right it reaches 75.6 and on t
 about as well as on the angle rendering's naive-wrong items (34). F2 HELD IN PART: naive is below the mlp (the stated
 direction) but by 1.6 points, not the 2-20 of the predicted 40-58 band; 58.8 is within one SD of 58. The job's own
 paired test (item-level bootstrap) was not reached; the resubmitted job supplies it. F3 (lie3) pending.
+
+### Stage 2 full table, part 4: corners rendering complete (2026-12-04 00:10, job 210960 `sbatch --exclude=gl3133,gl3048 run_c3_full.sh olmo corners`, `results/c3full_210960_olmo_corners.out`, ~60 min on gl3409)
+
+Corners rendering, last-token features (12516 x 4096), xscenes, readout + span1, 2000 steps, five seeds, eight heads.
+Mean acc / acc_out / eq_dev (deg) / eq_err90: mlp 60.3 / 56.9 / 30.8 / 0.406; naive 58.8 / 53.6 / 36.3 / 0.268; frame
+77.7 / 77.8 / 21.3 / 0.274; vn3 74.3 / 68.4 / 24.3 / 0.348; lie3 75.4 / 69.3 / 24.2 / 0.339; liefu3 77.0 / 73.8 / 21.8 /
+0.314; vnd3 76.4 / 70.6 / 23.5 / 0.321; hyb3 78.6 / 74.4 / 20.7 / 0.286. Paired vs frame (acc, p): mlp -17.38 (< 0.001),
+naive -18.94 (< 0.001), vn3 -3.40 (< 0.001), lie3 -2.27 (0.023), liefu3 -0.70 (0.189), vnd3 -1.31 (0.036), hyb3 +0.93
+(0.141, bootstrap win > 0.9 on 2 of 5 seeds); acc_out: every VN-family head below frame (hyb3 -3.33, p 0.016; liefu3
+-3.94, p 0.003; vnd3 -7.12; lie3 -8.49; vn3 -9.33, all < 0.001); eq_dev: hyb3 -0.60 deg (0.092), liefu3 +0.46 (0.008),
+vnd3 +2.16, lie3 +2.92, vn3 +2.96 (< 0.001). Vs mlp: every structured head +14.0 to +18.3 (p < 0.001, bootstrap win 1.000
+on every seed); naive -1.56 (p 0.089; acc_out -3.27, p 0.002; bootstrap win rate 0.001-0.555 per seed).
+
+F1 HELD in full: with this set every cell the Stage 2, 2b, 2c and 2d jobs logged (digit tokens, last token, corners:
+mlp, frame, vn3, liefu3, vnd3, hyb3 on corners here, 60.3 / 56.9 / 30.8, 77.7 / 77.8 / 21.3, 74.3 / 68.4 / 24.3, 77.0 /
+73.8 / 21.8, 76.4 / 70.6 / 23.5, 78.6 / 74.4 / 20.7) is reproduced to the decimal by one job per set, and so are the
+paired numbers the report quotes (hyb3 vs frame +0.9, p 0.14, win on 2 of 5 seeds; hyb3 vs vnd3 +2.24; mlp -17.4). The
+three mlp / naive / frame rows and the three vn3 seeds of the timed-out 175555 (gl3048) are also identical to this job's
+(gl3409). The report's Stage 2 table is now taken from jobs 175553 / 175554 / 210960 alone.
+
+F3 HELD: lie3 on corners is 75.4, above vn3 (74.3, +1.1) and within 2 points of liefu3 (77.0, -1.6). The in-mixer bracket
+pays on this rendering too, but less than the cross-bank one, and the mechanism differs: lie3's up-arrow error is vn3's
+(17.5 vs 18.1 deg) where liefu3 and hyb3 read it at 11.9 / 12.0 deg; its gain over vn3 is spread over f_err / d_err
+(17.3 / 15.0 vs 17.1 / 15.4) rather than coming from the up arrow. So the +2.2 of Stage 2d is a family property in
+direction (F3 as stated) but its size and its source are specific to the bracket that couples the two banks. F2's paired
+test is now the job's own: naive -1.56 vs mlp, p 0.089 (item-level), which confirms the seed-level estimate in part 3.
+
+Pre-registration totals after this set: 107 predictions, 51 held, 30 held in part, 25 failed, 1 pending (G2, the Gemini
+thinking run, at 820 / 1000 items on the laptop at 2026-12-03 20:43, daily quota).

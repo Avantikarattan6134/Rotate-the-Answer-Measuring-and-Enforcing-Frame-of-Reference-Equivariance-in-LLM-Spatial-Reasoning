@@ -150,10 +150,9 @@ pooling; waves 4-5b) matches `decomp` at 15 seeds (94.16 vs 94.01, p 0.5) and is
 deviation 8.0 vs 9.6 degrees, bin-flip rate 0.074 vs 0.092, both p < 0.001); both beat the mlp by 4 points (p < 0.001).
 
 **Stage 2 (yaw + pitch, SO(3), six bins; "Stage 2" sections).** OLMo-2 zero-shot is a constant "Below" (16.8 six-way,
-both perspectives). Heads, 5 seeds, held-out scenes. The number-token and last-token columns are from the single-job reruns
-of 2026-12-03 (jobs 175553 and 175554, all eight heads, same five seeds), which reproduced every earlier cell to the
-decimal; the corners rerun (job 175555) hit the 4 h limit on a slow node after mlp, naive, frame and three vn3 seeds (mlp
-and frame reproduced the Stage 2d cells to the decimal); it is resubmitted and will replace the remaining per-job cells:
+both perspectives). Heads, 5 seeds, held-out scenes. All three columns are from the single-job reruns of 2026-12-03 (jobs 175553, 175554, 210960; all eight heads, same
+five seeds), which reproduced every cell logged by the Stage 2, 2b, 2c and 2d jobs to the decimal; the lie3 corners cell
+was run there for the first time:
 
 | head | number tokens: acc / out-of-range / eq_dev deg | last token: acc / out-of-range / eq_dev deg | corners rendering (frame implicit), last token: acc / out / eq_dev |
 |---|---|---|---|
@@ -161,7 +160,7 @@ and frame reproduced the Stage 2d cells to the decimal); it is resubmitted and w
 | naive (planar rule applied twice) | 74.0 / 73.9 / 29.2 | 60.7 / 57.1 / 32.5 | 58.8 / 53.6 / 36.3 |
 | frame (two readouts, Gram-Schmidt, exact R^T d) | **99.7** / 99.7 / **2.5** | **77.9** / **73.5** / **14.7** | 77.7 / **77.8** / 21.3 |
 | vn3 (VN mixing + trust, K = 8 lifts) | 99.5 / 99.5 / 2.6 | 75.5 / 69.1 / 17.2 | 74.3 / 68.4 / 24.3 |
-| lie3 (vn3 + Lie bracket in the relatum mixers) | 99.4 / 99.6 / 2.8 | 75.8 / 69.9 / 17.0 | (corners rerun pending) |
+| lie3 (vn3 + Lie bracket in the relatum mixers) | 99.4 / 99.6 / 2.8 | 75.8 / 69.9 / 17.0 | 75.4 / 69.3 / 24.2 |
 | vnd3 (vn3 relatum side + single-lift locatum) | 99.6 / 99.5 / 2.5 | 77.2 / 72.8 / 15.2 | 76.4 / 70.6 / 23.5 |
 | hyb3 (vnd3 + cross-bank Lie bracket) | 99.5 / 99.5 / 2.5 | 78.0 / 74.3 / 14.2 | **78.6** / 74.4 / **20.7** |
 
@@ -174,7 +173,8 @@ linear combination of three stated corner directions) the exact head is unaffect
 (7.5 on the angle rendering), the planar rule (naive) is 1.6 points under the mlp (58.8, F2 held in part), hyb3 is the
 best head but not significantly above frame (+0.9, p 0.14) and worse out of range,
 and the bracket is worth +2.2 points over the same head without it (p < 0.001) through a 6-degree better up-arrow
-readout. Verdict: structure matters more when the frame is implicit, the neuron type does not beat the exact composition,
+readout; the in-mixer bracket (lie3, 75.4) is 1.1 above vn3 and 1.6 under the cross-bank one (F3 held). Verdict: structure
+matters more when the frame is implicit, the neuron type does not beat the exact composition,
 and the Lie bracket pays only as the layer that assembles the frame from parts.
 
 ---
@@ -249,9 +249,9 @@ they fared (a prediction with several clauses is counted once, by its overall ve
 | A3 (sec. 12) | 17 (P1-P15 less the exploratory P7, S1-S3) | 8 | 4 | 5 | labels at three orientations already give the fourth (P2); the term alone collapses to chance (P4); the term is not inert when everything is labelled (P5); the first-person cost is not a monotone function of the weight (P13, P14) |
 | A4 Stage 2, 2b, 2c, 2d | 27 (gate, 12, 5, 4, 5) | 17 | 2 | 8 | VN heads do not tie frame on noisy features (readout gap); no bracket placement beats vn3; hyb3 does not beat frame on either rendering; the corners rendering did not lower frame |
 | Section 13 | 5 (Q1, Q2, G1-G3) | 2 | 1 | 1 | Qwen3-8B is not a copier; G2 pending |
-| Dec 3 fill-in (sec. 14: V1-V4, F1-F3, QB1-QB3, QS1-QS3, L1, GM1, GM2) | 16 | 7 | 4 | 3 | Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part); in range it is under the mlp and on strict extrapolation from digit tokens the best head on all three models (V3, V4 in part); naive on corners is under the mlp by 1.6, not 2-20 (F2 in part); F1, F3 pending the corners rerun |
+| Dec 3 fill-in (sec. 14: V1-V4, F1-F3, QB1-QB3, QS1-QS3, L1, GM1, GM2) | 16 | 9 | 4 | 3 | Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part); in range it is under the mlp and on strict extrapolation from digit tokens the best head on all three models (V3, V4 in part); naive on corners is under the mlp by 1.6, not 2-20 (F2 in part); the single-job Stage 2 table reproduces every logged cell to the decimal (F1); lie3 on corners sits in the VN band, 1.1 above vn3 and 1.6 under liefu3 (F3) |
 
-Totals: 107 predictions, 49 held, 30 held in part, 25 failed, 3 pending (G2, F1, F3).
+Totals: 107 predictions, 51 held, 30 held in part, 25 failed, 1 pending (G2, the Gemini thinking run).
 
 The failed predictions are reported in the log and in the report with the same prominence as the ones that held.
 
