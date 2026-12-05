@@ -89,7 +89,7 @@ Condition names: `base`, `sup`, `sup+cons`, `cons`, `supall`, `supall+cons` (lab
 | `patch_65636892_olmo.out` | `run_patch.sh` | activation patching of the theta token | 2026-11-07 | 8, wave 2 |
 | `compose_65645441_olmo.out` | `run_compose.sh` | composition of two rotations | 2026-11-07 | 8, wave 3 |
 | `lora_65647039_olmo.out` | `run_lora.sh` | LoRA + consistency on FoREST-C (sup 79.6 -> sup+cons 92.2; the A3 recipe, first run) | 2026-11-07 | 8, wave 3 |
-| `vnk_65654283_qwen.out`, `vnk_65654284_olmo.out` | wave 4 scripts (history, e339c73) | the lifted-arrow VN head | 2026-11-07 to 11-08 | 8, wave 4 |
+| `vnk_65654283_qwen.out`, `vnk_65654284_olmo.out` | wave 4 scripts (history, f45a229) | the lifted-arrow VN head | 2026-11-07 to 11-08 | 8, wave 4 |
 | `vnk2_65666493_qwen.out`, `vnk2_65666494_olmo_partial.out` | wave 4b | three checks before claiming the result (OLMo job hit its time limit) | 2026-11-08 | 8, wave 4b |
 | `vnk3_qwen.out`, `vnk3_65699080_olmo.out`, `vnk4_65699081_olmo.out` | wave 4c | architecture-side and data-side fixes | 2026-11-08 | 8, wave 4c |
 | `paired_65701326_olmo.out` | `run_paired.sh` | fixed-protocol paired comparison of the heads | 2026-11-08 | 8, wave 4d |

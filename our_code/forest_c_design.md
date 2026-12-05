@@ -2032,8 +2032,8 @@ the winning VN head. `train_head.py` there has `mlp`, `decomp`, `vnhyb`
 variants decompk / vnk / vnmix / vntrust / vnlin / vnkn / vnhybb and the
 job scripts that ran them (run_vnk.sh, run_vnk2-4.sh, run_paired.sh,
 run_vt15.sh, run_vn5.sh, run_vh15.sh) were removed from the tree in the
-commit after e339c73 and live in the local, git-ignored folder
-`our_code/ablations/` and in the history at e339c73. `run_vnhyb.sh`
+commit after f45a229 and live in the local, git-ignored folder
+`our_code/ablations/` and in the history at f45a229. `run_vnhyb.sh`
 (mlp vs decomp vs vnhyb, 15 seeds, both feature sets; not yet run) is the
 reproduction script for the committed code; training is deterministic
 per seed and the vnhyb module registers its parameters in the same order
@@ -5126,7 +5126,7 @@ trimmed `train_head.py`.
 Predictions, written before the jobs run:
 
 - V1 (check): the current `train_head.py` reproduces the logged last-token random VN cell within one seed-SD
-  (88.9 +- 0.9 Qwen2.5, 78.4 +- 3.0 Qwen3, 84.0 +- 1.9 OLMo). If it does not, the trimming at c64f70f changed the
+  (88.9 +- 0.9 Qwen2.5, 78.4 +- 3.0 Qwen3, 84.0 +- 1.9 OLMo). If it does not, the trimming at e4ec86b changed the
   head and every new cell is reported with that caveat.
 - V2: last-token `vn:out` + spanning pairs restores bin accuracy to within 3 points of `mlp:out` + pairs
   (91.6 / 83.7 / 85.0), i.e. the spanning-pair lever works for the VN head as it does for every other head.
