@@ -1,0 +1,1171 @@
+{
+  "scope": "New local LoRA pilots, separate from historical experiments in the supplied repository",
+  "units": "Accuracy and differences in model.test_partitions are fractions; CSV accuracy is percent and changes/intervals are percentage points.",
+  "dataset": {
+    "name": "FoREST C-split",
+    "files": [
+      "C-split_QA_camera_total.json",
+      "C-split_QA_relatum_total.json"
+    ],
+    "git_revision": "05d9e78cbaad4540426dfa5281188b6822e15bad",
+    "file_sha256": {
+      "C-split_QA_camera_total.json": "fede4a91a0721f90c7c6da42c787bce887708c0ae3a6a7625bac688cb5105a4f",
+      "C-split_QA_relatum_total.json": "59b3ec85c3bae4c78064960d21839176333225942a57932dc8cab83cb1ba9a54"
+    },
+    "a_split_used_for_training": false,
+    "held_objects": [
+      "sheep",
+      "chair",
+      "horse"
+    ],
+    "held_wording": [
+      "me",
+      "my"
+    ],
+    "split_rule": "Keep all orientations and perspectives of each physical scene together. First split held objects and/or me/my wording; among remaining scenes, scene number mod 5 = 0 is in-distribution test, 1 is validation, others training."
+  },
+  "protocol": {
+    "methods": {
+      "sup": "Front-only",
+      "aug": "Rotations",
+      "aug_cons": "Rotations + consistency"
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "optimizer_updates_per_run": 60,
+    "example_presentations_per_run": 240,
+    "training_orbit_groups_per_seed": 64,
+    "candidate_training_questions_per_seed": 256,
+    "lora_rank": 8,
+    "lora_alpha": 16,
+    "learning_rate": 0.0001,
+    "consistency_weight": 1,
+    "base_weights_frozen": true,
+    "lora_targets": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "scoring": "Highest next-token probability among front/back/left/right; restricted four-choice accuracy",
+    "main_test_observations_per_seed": 128,
+    "main_test_pooled_observations": 384,
+    "main_test_unique_physical_scenes": 65,
+    "bootstrap_replicates": 4000,
+    "bootstrap_unit": "physical scene; repeated seed/cohort observations and both perspectives kept together",
+    "interval_scope": "Scene-sampling uncertainty conditional on evaluated checkpoints; not uncertainty from retraining"
+  },
+  "models": [
+    {
+      "label": "Qwen 7B base",
+      "checkpoint": "Qwen/Qwen2.5-7B",
+      "checkpoint_revision": "d149729398750b98c0af14eb82c78cfe92750796",
+      "checkpoint_kind": "base",
+      "prompt_format": "plain",
+      "device": "mps",
+      "dtype": "torch.float16",
+      "source_results": "results/qwen_7b_base/untuned_comparison/comparison.json",
+      "source_results_sha256": "c6332f912155a9e083c195c7566c0f80d1788ec1cac6373df0e3aaf002709c12",
+      "test_partitions": {
+        "indist": {
+          "sup": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.6171875,
+            "tuned_accuracy": 0.5859375,
+            "difference": -0.03125,
+            "ci95": [
+              -0.0625,
+              -0.005050505050505051
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.6171875,
+            "tuned_accuracy": 0.6119791666666666,
+            "difference": -0.005208333333333333,
+            "ci95": [
+              -0.027784863945578227,
+              0.016666666666666666
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.6171875,
+            "tuned_accuracy": 0.6223958333333334,
+            "difference": 0.005208333333333333,
+            "ci95": [
+              -0.01288659793814433,
+              0.023195876288659795
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "object": {
+          "sup": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.6197916666666666,
+            "tuned_accuracy": 0.609375,
+            "difference": -0.010416666666666666,
+            "ci95": [
+              -0.033854166666666664,
+              0.012626262626262626
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.6197916666666666,
+            "tuned_accuracy": 0.6510416666666666,
+            "difference": 0.03125,
+            "ci95": [
+              -0.008244047619047618,
+              0.07446808510638298
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.6197916666666666,
+            "tuned_accuracy": 0.6536458333333334,
+            "difference": 0.033854166666666664,
+            "ci95": [
+              0.0,
+              0.06989247311827956
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "template": {
+          "sup": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.6197916666666666,
+            "tuned_accuracy": 0.5989583333333334,
+            "difference": -0.020833333333333332,
+            "ci95": [
+              -0.06770833333333333,
+              0.020833333333333332
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.6197916666666666,
+            "tuned_accuracy": 0.609375,
+            "difference": -0.010416666666666666,
+            "ci95": [
+              -0.05555555555555555,
+              0.035
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.6197916666666666,
+            "tuned_accuracy": 0.6197916666666666,
+            "difference": 0.0,
+            "ci95": [
+              -0.039778409090909086,
+              0.041666666666666664
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "both": {
+          "sup": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.625,
+            "tuned_accuracy": 0.5625,
+            "difference": -0.0625,
+            "ci95": [
+              -0.11170212765957446,
+              -0.015957446808510637
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.625,
+            "tuned_accuracy": 0.6197916666666666,
+            "difference": -0.005208333333333333,
+            "ci95": [
+              -0.03723404255319149,
+              0.030490915878546552
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.625,
+            "tuned_accuracy": 0.625,
+            "difference": 0.0,
+            "ci95": [
+              -0.026595744680851064,
+              0.031914893617021274
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        }
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "method": "sup",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/sup/manifest.json",
+          "source_manifest_sha256": "18e3690be67e0e395cf21f7d9b20d08eb85706f43bac533b9ce198bdc2b16ab0",
+          "source_predictions_sha256": "5d5bde418c395a0515f304d6b1dd85f7c7d79a78341f91a137d7286d83aae968"
+        },
+        {
+          "seed": 0,
+          "method": "aug",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/aug/manifest.json",
+          "source_manifest_sha256": "3bed6f8d0dbbb18b70240ead12b58bb5121ed95cdf1148457600998fe48332ff",
+          "source_predictions_sha256": "b0834e6285a02ff1daaee2b0262e8201da512d37c20fb24745a621c3fd1f2785"
+        },
+        {
+          "seed": 0,
+          "method": "aug_cons",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/aug_cons/manifest.json",
+          "source_manifest_sha256": "39c06a751fb1d49966b6df8b254b4bcd7a71969f784742f6e134babe63e5a68b",
+          "source_predictions_sha256": "18aad23c99c417bbefde19009f33dcd3c94b89725e03722e03e8e2bf84c0de4f"
+        },
+        {
+          "seed": 1,
+          "method": "sup",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/sup_seed1/manifest.json",
+          "source_manifest_sha256": "7f6d6516def183ccc6cd275d49b0fdf7493b43b0683a979fa369bfdeb211d689",
+          "source_predictions_sha256": "bf775f78680f9e130ecdd6e0da10201896c7a62bb988792f8b3be6f8bd5435a9"
+        },
+        {
+          "seed": 1,
+          "method": "aug",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/aug_seed1/manifest.json",
+          "source_manifest_sha256": "bef0d172ce3ca91269ef56e588ada8c0ee54b8c0083a350f60433d82d84c08cc",
+          "source_predictions_sha256": "0d3673ec6dbc7a0898c2195d26c11f7216c74c467d82f0c0e4347e85abcc6194"
+        },
+        {
+          "seed": 1,
+          "method": "aug_cons",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/aug_cons_seed1/manifest.json",
+          "source_manifest_sha256": "c9739923ac75257d60e6f5eeb60e92927031546c39226015ac0f85598bb4c8eb",
+          "source_predictions_sha256": "aa91ba838a454500b944d7ad49a1d377d45605afc6e21adc23203b08544ebf2a"
+        },
+        {
+          "seed": 2,
+          "method": "sup",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/sup_seed2/manifest.json",
+          "source_manifest_sha256": "1f0452d090f0cc63bd4362b88e96de7591004bb7ca4c274e540d18e40b0515c5",
+          "source_predictions_sha256": "a2074b52ca780cc68dad59eeb583216ca1e219f864c2c5b4200323d2ac8a38ea"
+        },
+        {
+          "seed": 2,
+          "method": "aug",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/aug_seed2/manifest.json",
+          "source_manifest_sha256": "a38443e9b50f05e679060b777d8f20b93b166a719d95a071b33f6eb05e0c26d9",
+          "source_predictions_sha256": "c8c00ca768b15b0f5a6382f2879504e82d3595868208277c8ee70ee952f40c71"
+        },
+        {
+          "seed": 2,
+          "method": "aug_cons",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 5046272,
+          "padded_tokens": 34320,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/qwen_7b_base/matched_pilot/aug_cons_seed2/manifest.json",
+          "source_manifest_sha256": "d6657e32a3cc4485e3b7eecc80c4a499dd7d62c749bf075697ffbf660b8d9dde",
+          "source_predictions_sha256": "ed73e7d657e433a27bbd4fbe0bfd4f530ebcdb6e249cdb601524681f90968bdf"
+        }
+      ],
+      "base_parameters": 7615616512,
+      "source_analysis": "results/qwen_7b_base/analysis.json",
+      "source_analysis_sha256": "fd3bbbf9c21241178032107b630f68fb98d698a58485325b1ecb8302449ea172",
+      "main_test_moving_and_invariant": {
+        "moving": {
+          "sup": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.24479166666666666,
+            "tuned_accuracy": 0.25,
+            "difference": 0.005208333333333333,
+            "ci95": [
+              -0.02,
+              0.029411764705882353
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.24479166666666666,
+            "tuned_accuracy": 0.2604166666666667,
+            "difference": 0.015625,
+            "ci95": [
+              0.0,
+              0.03333333333333333
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.24479166666666666,
+            "tuned_accuracy": 0.2604166666666667,
+            "difference": 0.015625,
+            "ci95": [
+              0.0,
+              0.03333333333333333
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "invariant": {
+          "sup": {
+            "observations": 192,
+            "unique_scenes": 40,
+            "base_accuracy": 0.9895833333333334,
+            "tuned_accuracy": 0.921875,
+            "difference": -0.06770833333333333,
+            "ci95": [
+              -0.12,
+              -0.017045454545454544
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 192,
+            "unique_scenes": 40,
+            "base_accuracy": 0.9895833333333334,
+            "tuned_accuracy": 0.9635416666666666,
+            "difference": -0.026041666666666668,
+            "ci95": [
+              -0.06382978723404255,
+              0.01020408163265306
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 192,
+            "unique_scenes": 40,
+            "base_accuracy": 0.9895833333333334,
+            "tuned_accuracy": 0.984375,
+            "difference": -0.005208333333333333,
+            "ci95": [
+              -0.036458333333333336,
+              0.022727272727272728
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        }
+      },
+      "js_minus_augmentation": {
+        "observations": 384,
+        "unique_scenes": 65,
+        "base_accuracy": 0.6119791666666666,
+        "tuned_accuracy": 0.6223958333333334,
+        "difference": 0.010416666666666666,
+        "ci95": [
+          0.0025,
+          0.021052631578947368
+        ],
+        "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+        "bootstrap_replicates": 4000,
+        "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+      },
+      "split_audit": {
+        "0": {
+          "train_scenes": 62,
+          "evaluation_scenes": 121,
+          "overlap": 0,
+          "training_orbit_ids_sha256": "9e509db048b7964bb5d8ed1e4423ca475e80dd603501b5bf35bec038053d8e9e"
+        },
+        "1": {
+          "train_scenes": 61,
+          "evaluation_scenes": 120,
+          "overlap": 0,
+          "training_orbit_ids_sha256": "db3611e598001cd2751d64bcf4324e8ce910ae5f24c03d0045644d9986ea3a88"
+        },
+        "2": {
+          "train_scenes": 59,
+          "evaluation_scenes": 115,
+          "overlap": 0,
+          "training_orbit_ids_sha256": "9f8199f0efe0b321e74719aee17d1f189bfb66d92869db0cb943fc4e2a66603b"
+        }
+      }
+    },
+    {
+      "label": "Qwen 0.5B Instruct",
+      "checkpoint": "Qwen/Qwen2.5-0.5B-Instruct",
+      "checkpoint_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "checkpoint_kind": "instruct",
+      "prompt_format": "chat",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "source_results": "results/untuned_comparison/comparison.json",
+      "source_results_sha256": "be88053d7db019cdb49c31097512906476b60b67fabb1005fde42375929144f2",
+      "test_partitions": {
+        "indist": {
+          "sup": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.4791666666666667,
+            "tuned_accuracy": 0.5703125,
+            "difference": 0.09114583333333333,
+            "ci95": [
+              0.032963564213564216,
+              0.15464547848498433
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.4791666666666667,
+            "tuned_accuracy": 0.5807291666666666,
+            "difference": 0.1015625,
+            "ci95": [
+              0.049477652616279066,
+              0.15979381443298968
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.4791666666666667,
+            "tuned_accuracy": 0.5755208333333334,
+            "difference": 0.09635416666666667,
+            "ci95": [
+              0.045237462006079025,
+              0.1525
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "object": {
+          "sup": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.4947916666666667,
+            "tuned_accuracy": 0.5859375,
+            "difference": 0.09114583333333333,
+            "ci95": [
+              0.030612244897959183,
+              0.15721649484536082
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.4947916666666667,
+            "tuned_accuracy": 0.6223958333333334,
+            "difference": 0.12760416666666666,
+            "ci95": [
+              0.059895833333333336,
+              0.20224719101123595
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.4947916666666667,
+            "tuned_accuracy": 0.6119791666666666,
+            "difference": 0.1171875,
+            "ci95": [
+              0.05102040816326531,
+              0.19000260416666667
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "template": {
+          "sup": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.4375,
+            "tuned_accuracy": 0.6041666666666666,
+            "difference": 0.16666666666666666,
+            "ci95": [
+              0.06769831730769231,
+              0.2708333333333333
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.4375,
+            "tuned_accuracy": 0.6145833333333334,
+            "difference": 0.17708333333333334,
+            "ci95": [
+              0.078125,
+              0.28191489361702127
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.4375,
+            "tuned_accuracy": 0.5833333333333334,
+            "difference": 0.14583333333333334,
+            "ci95": [
+              0.0625,
+              0.23979591836734693
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "both": {
+          "sup": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.4114583333333333,
+            "tuned_accuracy": 0.546875,
+            "difference": 0.13541666666666666,
+            "ci95": [
+              0.047162441037735855,
+              0.23370432469935248
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.4114583333333333,
+            "tuned_accuracy": 0.6145833333333334,
+            "difference": 0.203125,
+            "ci95": [
+              0.09373468137254902,
+              0.3197895601617797
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.4114583333333333,
+            "tuned_accuracy": 0.6197916666666666,
+            "difference": 0.20833333333333334,
+            "ci95": [
+              0.09905660377358491,
+              0.325
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on these three trained checkpoints; not retraining uncertainty"
+          }
+        }
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "method": "sup",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/matched_pilot/sup/manifest.json",
+          "source_manifest_sha256": "f9fb42a4e5875b96f36adcff6e7bbdc439da8bec5e6f7039e001ecba7c2ea294",
+          "source_predictions_sha256": "3a75afaf870edec8da838328806f8e946f7251a69d525bf5f5cc58c691ba5a96"
+        },
+        {
+          "seed": 0,
+          "method": "aug",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/matched_pilot/aug/manifest.json",
+          "source_manifest_sha256": "3dd98a572fd14413a3dcd75555b64fe114b2dfd75838d4f80b3c825176d4752f",
+          "source_predictions_sha256": "de0cebd606d032b97d3309822cab90983dd0d2442fb5c60ee972eb532a4cfc82"
+        },
+        {
+          "seed": 0,
+          "method": "aug_cons",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/matched_pilot/aug_cons/manifest.json",
+          "source_manifest_sha256": "5747e143185daf3c95dd8e78e9b8881df21061ffff76818863ccd1a239f2148f",
+          "source_predictions_sha256": "14ff29f08114114fe4da086389a5dfdd4bf842b629ae5aeaadeb44ebc9cf0a51"
+        },
+        {
+          "seed": 1,
+          "method": "sup",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/matched_pilot/sup_seed1/manifest.json",
+          "source_manifest_sha256": "9b014dc0db2310bf167e21aee80e32a575557b2799570e640b9042b3a9bff717",
+          "source_predictions_sha256": "9e86c2c9b0c83876ae7576384408d21e634ee4ed62fd1cfaee7a02f587bba35c"
+        },
+        {
+          "seed": 1,
+          "method": "aug",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/matched_pilot/aug_seed1/manifest.json",
+          "source_manifest_sha256": "334bc6d3dec8540c5c6b202db8a5db537b2dcb3822d0e660299e42ccd9cb519a",
+          "source_predictions_sha256": "819bc2ab256bd62f50c82fddfe5995d53db93f6561adb63bb4cd1a4b8273fb09"
+        },
+        {
+          "seed": 1,
+          "method": "aug_cons",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/matched_pilot/aug_cons_seed1/manifest.json",
+          "source_manifest_sha256": "e9c79bbdfa0c02789696ccc209224fd79a8c0f7099a3753dfb5f62d617ada6aa",
+          "source_predictions_sha256": "27cf375639a58991541c94f318d3d562eb44f8c382a0f759a200a5fc57964c50"
+        },
+        {
+          "seed": 2,
+          "method": "sup",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/matched_pilot/sup_seed2/manifest.json",
+          "source_manifest_sha256": "fccc31ed244b1c9cbf1b3591797111726a50b04e7d281e68cd4fe6da260c978e",
+          "source_predictions_sha256": "1f4e57a9b10816821e2917c46c882f0f1c6d4d0c6db7dba67d65000883bfe952"
+        },
+        {
+          "seed": 2,
+          "method": "aug",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/matched_pilot/aug_seed2/manifest.json",
+          "source_manifest_sha256": "4647f32a0a88fb85bd1810be309ea2d65d668389ca273ed9a0f389c747106657",
+          "source_predictions_sha256": "1b302c47d52f64dc98b85656e4480b5d897dae19e27e6b7d2bb73b4e82f7e5ea"
+        },
+        {
+          "seed": 2,
+          "method": "aug_cons",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 1081344,
+          "padded_tokens": 41280,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/matched_pilot/aug_cons_seed2/manifest.json",
+          "source_manifest_sha256": "eac9c536d43dda5f83be7fc53094728d80d7b6cfa7875ff5be074e0d11a3fe5b",
+          "source_predictions_sha256": "db392f3987f1c7b4c4b8e90fb4989ad924b753ba095da27144a8be7e335e3951"
+        }
+      ],
+      "revision_note": "Legacy training manifests omitted the revision. The pinned baseline revision is recorded here; earlier provenance resolves the training checkpoint from the downloaded cache. It was not recorded at training time."
+    },
+    {
+      "label": "OLMo 1B Instruct",
+      "checkpoint": "allenai/OLMo-2-0425-1B-Instruct",
+      "checkpoint_revision": "48d788eca847d4d7548f375ad03d3c9312f6139e",
+      "checkpoint_kind": "instruct",
+      "prompt_format": "chat",
+      "device": "mps",
+      "dtype": "torch.float16",
+      "source_results": "results/one_billion/untuned_comparison/comparison.json",
+      "source_results_sha256": "a939fab50964b8a2cea7ea5697a61941cf08f8d46790c6bdd1c53a8e7cb756b4",
+      "test_partitions": {
+        "indist": {
+          "sup": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.5729166666666666,
+            "tuned_accuracy": 0.5807291666666666,
+            "difference": 0.0078125,
+            "ci95": [
+              -0.03906632965686274,
+              0.058673469387755105
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.5729166666666666,
+            "tuned_accuracy": 0.6015625,
+            "difference": 0.028645833333333332,
+            "ci95": [
+              -0.008241758241758242,
+              0.0710532765737874
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 384,
+            "unique_scenes": 65,
+            "base_accuracy": 0.5729166666666666,
+            "tuned_accuracy": 0.609375,
+            "difference": 0.036458333333333336,
+            "ci95": [
+              -0.0024758663366336634,
+              0.07933238636363638
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "object": {
+          "sup": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.5755208333333334,
+            "tuned_accuracy": 0.6119791666666666,
+            "difference": 0.036458333333333336,
+            "ci95": [
+              -0.008241758241758242,
+              0.08512518805072003
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.5755208333333334,
+            "tuned_accuracy": 0.6145833333333334,
+            "difference": 0.0390625,
+            "ci95": [
+              -0.005001262626262626,
+              0.08776961070844051
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 384,
+            "unique_scenes": 70,
+            "base_accuracy": 0.5755208333333334,
+            "tuned_accuracy": 0.6171875,
+            "difference": 0.041666666666666664,
+            "ci95": [
+              0.0,
+              0.08947368421052632
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "template": {
+          "sup": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.5625,
+            "tuned_accuracy": 0.6041666666666666,
+            "difference": 0.041666666666666664,
+            "ci95": [
+              -0.02403846153846154,
+              0.1111111111111111
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.5625,
+            "tuned_accuracy": 0.5989583333333334,
+            "difference": 0.036458333333333336,
+            "ci95": [
+              -0.010644079555966695,
+              0.0851063829787234
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 192,
+            "unique_scenes": 42,
+            "base_accuracy": 0.5625,
+            "tuned_accuracy": 0.59375,
+            "difference": 0.03125,
+            "ci95": [
+              -0.026595744680851064,
+              0.09574468085106383
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        },
+        "both": {
+          "sup": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.5885416666666666,
+            "tuned_accuracy": 0.5572916666666666,
+            "difference": -0.03125,
+            "ci95": [
+              -0.125,
+              0.061224489795918366
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.5885416666666666,
+            "tuned_accuracy": 0.6145833333333334,
+            "difference": 0.026041666666666668,
+            "ci95": [
+              -0.036458333333333336,
+              0.09501136363636369
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          },
+          "aug_cons": {
+            "observations": 192,
+            "unique_scenes": 35,
+            "base_accuracy": 0.5885416666666666,
+            "tuned_accuracy": 0.6041666666666666,
+            "difference": 0.015625,
+            "ci95": [
+              -0.04787745499181669,
+              0.08653846153846154
+            ],
+            "bootstrap_unit": "physical scene, repeated cohort observations retained together",
+            "bootstrap_replicates": 4000,
+            "scope": "conditional on evaluated trained checkpoints; not retraining uncertainty"
+          }
+        }
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "method": "sup",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/one_billion/matched_pilot/sup/manifest.json",
+          "source_manifest_sha256": "43ce60d9215a752cf506fd814d9f0c73030e8c682ddcd9fc1c4e02f0b3e9edc3",
+          "source_predictions_sha256": "c6204ddf541a41f1880536beaaba3b065080a3c6ee7c0648664a320e976beba7"
+        },
+        {
+          "seed": 0,
+          "method": "aug",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/one_billion/matched_pilot/aug/manifest.json",
+          "source_manifest_sha256": "a29e42197f4e5d89000c420d9c8f8fc94ba67bcd6efdd722ef58d53201980ba2",
+          "source_predictions_sha256": "52ce5147007617b0507571b27e227f0e2edd20480f231723209e78f7571c768f"
+        },
+        {
+          "seed": 0,
+          "method": "aug_cons",
+          "train_scenes": 62,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "e765d9407eb5cdd3fb4ed079f6acdaca4fd8a7d4ac69f0e9bbd2a259cb7db51c",
+          "source_manifest": "results/one_billion/matched_pilot/aug_cons/manifest.json",
+          "source_manifest_sha256": "35261cfe553a3f0cbff4af35ce023c4c32780994dbe6ecc1bd8e8fad33741be2",
+          "source_predictions_sha256": "a7bd87d26f6e3962d3f7c00fc3ded30087b954722075349ab1448a26394a2789"
+        },
+        {
+          "seed": 1,
+          "method": "sup",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/one_billion/matched_pilot/sup_seed1/manifest.json",
+          "source_manifest_sha256": "e63ff8202256a77d7c681aadf67bb098e26d80d79a5fff0018078f156fd4a257",
+          "source_predictions_sha256": "b8c4e802a50d7728913d9064261d7fbec808b588fb73d63839a6349568e33b96"
+        },
+        {
+          "seed": 1,
+          "method": "aug",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/one_billion/matched_pilot/aug_seed1/manifest.json",
+          "source_manifest_sha256": "45027abc86b637a2dd9632d88a3b3252eabd60c3ba59a7e0ea9410cf00db2efc",
+          "source_predictions_sha256": "1dd367f3cfbdee0b48da55ae79ee1980d2231d30d3deda82f97a2e34b72b7dc2"
+        },
+        {
+          "seed": 1,
+          "method": "aug_cons",
+          "train_scenes": 61,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "eea761aad52bcf3bd4610592278f448e310bd25e2dfe21b4f8dfe8f88f40da3e",
+          "source_manifest": "results/one_billion/matched_pilot/aug_cons_seed1/manifest.json",
+          "source_manifest_sha256": "b0319b1921fe33e30302a4f01b973a6a2553f1e13856323f1ae1c11838f280ac",
+          "source_predictions_sha256": "400b48426127b80801bce41507069705a3111141ba95a4fecb1bebabaad85344"
+        },
+        {
+          "seed": 2,
+          "method": "sup",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/one_billion/matched_pilot/sup_seed2/manifest.json",
+          "source_manifest_sha256": "b6aded79db32a42f1459d292a893b504993233e3cc29ba2a1856bbc205327ebc",
+          "source_predictions_sha256": "b3b550276162369de2fd92c648a926b2c33cce23a84043d7849146c2e3c01b34"
+        },
+        {
+          "seed": 2,
+          "method": "aug",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/one_billion/matched_pilot/aug_seed2/manifest.json",
+          "source_manifest_sha256": "853acff9cb0b3f06cd112049a7e190e18bf2ee3f853881af54bba0b382a87154",
+          "source_predictions_sha256": "819d83a7a9c8ab82c47c517e0ce44623bcf120bf200547beb26ffdc7b79a442c"
+        },
+        {
+          "seed": 2,
+          "method": "aug_cons",
+          "train_scenes": 59,
+          "train_orbits": 64,
+          "steps_completed": 60,
+          "examples": 240,
+          "trainable_parameters": 2097152,
+          "padded_tokens": 36960,
+          "split_sha256": "fe547a08421f27db9c8f85c9cdd8e9b71869637626945405780a515082f0510e",
+          "schedule_sha256": "a8c484cda5d951fa1a94b738c8c85e161cdb1c59df6d0e5cd523cd749387be14",
+          "source_manifest": "results/one_billion/matched_pilot/aug_cons_seed2/manifest.json",
+          "source_manifest_sha256": "b988d28bef6925b8198ad17be123c5459e75e521bb98dc9f52dcd47e65a84fe7",
+          "source_predictions_sha256": "ae91455a105c1b09665cf2d43001781a97de15e70ad844294891b5e624ff3646"
+        }
+      ],
+      "base_parameters": 1484916736
+    }
+  ],
+  "verified_completed_training_runs": 27
+}

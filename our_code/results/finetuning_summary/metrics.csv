@@ -1,0 +1,49 @@
+checkpoint,model_label,partition,partition_label,method,accuracy_percent,change_vs_original_pp,ci95_lower_pp,ci95_upper_pp,evaluation_observations,unique_physical_scenes
+Qwen/Qwen2.5-7B,Qwen 7B base,indist,In-distribution,original,61.71875,,,,384,65
+Qwen/Qwen2.5-7B,Qwen 7B base,indist,In-distribution,sup,58.59375,-3.125,-6.25,-0.5050505050505051,384,65
+Qwen/Qwen2.5-7B,Qwen 7B base,indist,In-distribution,aug,61.197916666666664,-0.5208333333333333,-2.778486394557823,1.6666666666666667,384,65
+Qwen/Qwen2.5-7B,Qwen 7B base,indist,In-distribution,aug_cons,62.239583333333336,0.5208333333333333,-1.2886597938144329,2.3195876288659796,384,65
+Qwen/Qwen2.5-7B,Qwen 7B base,object,Held objects,original,61.979166666666664,,,,384,70
+Qwen/Qwen2.5-7B,Qwen 7B base,object,Held objects,sup,60.9375,-1.0416666666666665,-3.3854166666666665,1.2626262626262625,384,70
+Qwen/Qwen2.5-7B,Qwen 7B base,object,Held objects,aug,65.10416666666666,3.125,-0.8244047619047618,7.446808510638298,384,70
+Qwen/Qwen2.5-7B,Qwen 7B base,object,Held objects,aug_cons,65.36458333333334,3.3854166666666665,0.0,6.989247311827956,384,70
+Qwen/Qwen2.5-7B,Qwen 7B base,template,Held wording,original,61.979166666666664,,,,192,42
+Qwen/Qwen2.5-7B,Qwen 7B base,template,Held wording,sup,59.895833333333336,-2.083333333333333,-6.770833333333333,2.083333333333333,192,42
+Qwen/Qwen2.5-7B,Qwen 7B base,template,Held wording,aug,60.9375,-1.0416666666666665,-5.555555555555555,3.5000000000000004,192,42
+Qwen/Qwen2.5-7B,Qwen 7B base,template,Held wording,aug_cons,61.979166666666664,0.0,-3.977840909090909,4.166666666666666,192,42
+Qwen/Qwen2.5-7B,Qwen 7B base,both,Held objects + wording,original,62.5,,,,192,35
+Qwen/Qwen2.5-7B,Qwen 7B base,both,Held objects + wording,sup,56.25,-6.25,-11.170212765957446,-1.5957446808510638,192,35
+Qwen/Qwen2.5-7B,Qwen 7B base,both,Held objects + wording,aug,61.979166666666664,-0.5208333333333333,-3.723404255319149,3.0490915878546554,192,35
+Qwen/Qwen2.5-7B,Qwen 7B base,both,Held objects + wording,aug_cons,62.5,0.0,-2.6595744680851063,3.1914893617021276,192,35
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,indist,In-distribution,original,47.91666666666667,,,,384,65
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,indist,In-distribution,sup,57.03125,9.114583333333332,3.2963564213564216,15.464547848498434,384,65
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,indist,In-distribution,aug,58.072916666666664,10.15625,4.947765261627906,15.979381443298967,384,65
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,indist,In-distribution,aug_cons,57.552083333333336,9.635416666666668,4.523746200607903,15.25,384,65
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,object,Held objects,original,49.47916666666667,,,,384,70
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,object,Held objects,sup,58.59375,9.114583333333332,3.061224489795918,15.721649484536082,384,70
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,object,Held objects,aug,62.239583333333336,12.760416666666666,5.989583333333334,20.224719101123593,384,70
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,object,Held objects,aug_cons,61.197916666666664,11.71875,5.1020408163265305,19.000260416666666,384,70
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,template,Held wording,original,43.75,,,,192,42
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,template,Held wording,sup,60.416666666666664,16.666666666666664,6.769831730769231,27.083333333333332,192,42
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,template,Held wording,aug,61.458333333333336,17.708333333333336,7.8125,28.191489361702125,192,42
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,template,Held wording,aug_cons,58.333333333333336,14.583333333333334,6.25,23.97959183673469,192,42
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,both,Held objects + wording,original,41.14583333333333,,,,192,35
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,both,Held objects + wording,sup,54.6875,13.541666666666666,4.716244103773586,23.37043246993525,192,35
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,both,Held objects + wording,aug,61.458333333333336,20.3125,9.373468137254902,31.978956016177968,192,35
+Qwen/Qwen2.5-0.5B-Instruct,Qwen 0.5B Instruct,both,Held objects + wording,aug_cons,61.979166666666664,20.833333333333336,9.90566037735849,32.5,192,35
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,indist,In-distribution,original,57.291666666666664,,,,384,65
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,indist,In-distribution,sup,58.072916666666664,0.78125,-3.906632965686274,5.86734693877551,384,65
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,indist,In-distribution,aug,60.15625,2.864583333333333,-0.8241758241758242,7.105327657378741,384,65
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,indist,In-distribution,aug_cons,60.9375,3.6458333333333335,-0.24758663366336633,7.933238636363638,384,65
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,object,Held objects,original,57.552083333333336,,,,384,70
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,object,Held objects,sup,61.197916666666664,3.6458333333333335,-0.8241758241758242,8.512518805072004,384,70
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,object,Held objects,aug,61.458333333333336,3.90625,-0.5001262626262626,8.77696107084405,384,70
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,object,Held objects,aug_cons,61.71875,4.166666666666666,0.0,8.947368421052632,384,70
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,template,Held wording,original,56.25,,,,192,42
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,template,Held wording,sup,60.416666666666664,4.166666666666666,-2.403846153846154,11.11111111111111,192,42
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,template,Held wording,aug,59.895833333333336,3.6458333333333335,-1.0644079555966695,8.51063829787234,192,42
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,template,Held wording,aug_cons,59.375,3.125,-2.6595744680851063,9.574468085106384,192,42
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,both,Held objects + wording,original,58.854166666666664,,,,192,35
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,both,Held objects + wording,sup,55.729166666666664,-3.125,-12.5,6.122448979591836,192,35
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,both,Held objects + wording,aug,61.458333333333336,2.604166666666667,-3.6458333333333335,9.501136363636368,192,35
+allenai/OLMo-2-0425-1B-Instruct,OLMo 1B Instruct,both,Held objects + wording,aug_cons,60.416666666666664,1.5625,-4.7877454991816695,8.653846153846153,192,35
