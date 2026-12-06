@@ -1,0 +1,139 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,tabularx,enumitem,xcolor,hyperref}
+\definecolor{linkblue}{HTML}{205781}
+\hypersetup{colorlinks=true,urlcolor=linkblue,linkcolor=linkblue,filecolor=linkblue,
+  pdftitle={Rotate the Answer: fine-tuning results}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.5em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-9pt}{3pt}{\large\bfseries}}
+\makeatother
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries Rotate the Answer: fine-tuning results\par}\medskip
+This document summarizes the \textbf{new local fine-tuning pilots}. Fine-tuning improved the small Qwen pilot, but the 7B base experiment did \textbf{not establish a reliable improvement} over its original checkpoint.
+
+\par
+
+\section*{Models and training}
+We trained \textbf{LoRA adapters}: small additional weights, with the original model weights frozen. There were \textbf{27 completed runs}: three models, three training methods, and three random seeds (0, 1, 2).
+
+\par
+
+\begin{itemize}
+\item 
+\textbf{Latest experiment:} \texttt{Qwen/Qwen2.5-7B}, the pretrained \textbf{base} checkpoint, using plain completion prompts.
+
+
+\item 
+\textbf{Earlier pilot:} \texttt{Qwen/Qwen2.5-0.5B-Instruct}, using chat prompts.
+
+
+\item 
+\textbf{Earlier pilot:} \texttt{allenai/OLMo-2-0425-1B-Instruct}, using chat prompts. Its released name is 1B; the loaded model has about 1.48 billion parameters.
+
+
+\end{itemize}
+Every run used 60 optimizer updates, 240 example presentations including repeats, LoRA rank 8, and learning rate 0.0001. The Qwen 7B adapter trained 5,046,272 parameters. The three methods were:
+
+\par
+
+\begin{enumerate}
+\item 
+\textbf{Front-only:} train on the front-facing version of each selected question.
+
+
+\item 
+\textbf{Rotations:} train on front-facing and rotated versions, with the correct answer labels.
+
+
+\item 
+\textbf{Rotations + consistency:} use the same augmented batches, plus a Jensen--Shannon loss encouraging the predicted answer distributions to follow the known rotation mapping; its weight was fixed at 1.
+
+
+\end{enumerate}
+\section*{Data and evaluation}
+Training used \textbf{FoREST C-split}, which explicitly states the frame of reference and has one intended answer. Both camera and reference-object perspectives were included, from \texttt{C-split\_QA\_camera\_total.json} and \texttt{C-split\_QA\_relatum\_total.json}. These pilots did not fine-tune on A-split.
+
+\par
+
+For each seed, the training pool contained 256 questions: 64 groups of the same question under four orientations, drawn from 59--62 distinct physical scenes. All orientations and both perspectives of a scene stayed in the same partition. Training and evaluation scenes did not overlap.
+
+\par
+
+The main test used held-out scenes with the training object/wording distribution: \textbf{128 observations per seed, 384 pooled observations from 65 unique physical scenes}. Repeated scenes across seeds are not independent examples. Separate tests withheld objects (sheep, chair, horse), first-person wording (\texttt{me}/\texttt{my}), or both; their scores are included in the supporting CSV.
+
+\par
+
+The original and adapted models answered exactly the same test questions within each model experiment. Scoring selected the most likely of \textbf{front, back, left, right}. The figures below are restricted four-choice accuracy; they do not measure free-form generation.
+
+\par
+
+\section*{Results}
+Main held-out accuracy (\%); ``Original'' means the checkpoint before our LoRA training.
+
+\par
+
+\par\smallskip\begingroup\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.42\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.7\hsize\linewidth=\hsize\raggedleft\arraybackslash}X>{\hsize=0.7\hsize\linewidth=\hsize\raggedleft\arraybackslash}X>{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X>{\hsize=1.43\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}\toprule
+\textbf{Model} & \textbf{Original} & \textbf{Front-only} & \textbf{Rotations} & \textbf{Rotations + consistency}\\
+\midrule
+Qwen 7B base & 61.72 & 58.59 & 61.20 & 62.24\\
+Qwen 0.5B Instruct & 47.92 & 57.03 & 58.07 & 57.55\\
+OLMo 1B Instruct & 57.29 & 58.07 & 60.16 & 60.94\\
+\bottomrule\end{tabularx}
+\endgroup\par\smallskip
+\clearpage
+\section*{Simple interpretation}
+\begin{itemize}
+\item 
+\textbf{Qwen 7B base:} rotations + consistency increased accuracy by \textbf{0.52 percentage points}. The 95\% confidence interval for the change is \textbf{-1.29 to +2.32 points}, so the improvement is inconclusive. Front-only training reduced accuracy. The consistency term added 1.04 points over rotations alone, but did not establish a gain over the original checkpoint.
+
+
+\item 
+\textbf{Qwen 0.5B Instruct:} rotations increased accuracy by \textbf{10.16 points} (95\% interval \textbf{+4.95 to +15.98}). Fine-tuning helped on this test; adding consistency did not improve accuracy beyond rotations alone.
+
+
+\item 
+\textbf{OLMo 1B Instruct:} rotations + consistency increased accuracy by \textbf{3.65 points} (95\% interval \textbf{-0.25 to +7.93}). This improvement is also inconclusive.
+
+
+\end{itemize}
+For Qwen 7B, overall accuracy hides a persistent difficulty on questions whose answer must change with orientation:
+
+\par
+
+\par\smallskip\begingroup\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.35\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.55\hsize\linewidth=\hsize\raggedleft\arraybackslash}X>{\hsize=1.1\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}\toprule
+\textbf{Qwen 7B case type} & \textbf{Original} & \textbf{Rotations + consistency}\\
+\midrule
+Answer must change & 24.48\% & 26.04\%\\
+Answer stays fixed & 98.96\% & 98.44\%\\
+\bottomrule\end{tabularx}
+\endgroup\par\smallskip
+Four-choice chance is 25\%. The 7B model therefore still performs near chance on the cases that require an answer transformation. \textbf{This pilot does not demonstrate reliable learned rotation reasoning.} Consistency means answers follow the required mapping across orientations; a model can start from a wrong direction and remain consistent but incorrect.
+
+\par
+
+These are short 60-update pilots, not convergence studies. Confidence intervals resample whole physical scenes (4,000 paired bootstrap samples), keeping repeated observations together; they do not estimate uncertainty from retraining. Model family, base/Instruct status, prompts, and precision differ across models, so this is not a controlled comparison of model size.
+
+\par
+
+\section*{Supporting files}
+\href{finetuning_results.pdf}{PDF version} \textperiodcentered{} \href{../our_code/results/finetuning_summary/metrics.csv}{Results CSV} \textperiodcentered{} \href{../our_code/results/finetuning_summary/summary.json}{Experiment metadata and source hashes}
+
+\par
+
+All reported numbers come from saved experiment outputs. The CSV includes every training method and all four test partitions; validation is excluded. The JSON records checkpoint revisions, training budgets, confidence intervals, and hashes of the source results. These files summarize the new pilots separately from the repository's earlier experiments.
+
+\par
+
+\end{document}
