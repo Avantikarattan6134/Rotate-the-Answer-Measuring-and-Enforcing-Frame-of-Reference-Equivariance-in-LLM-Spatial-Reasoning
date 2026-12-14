@@ -706,17 +706,28 @@ All code, data, result files and the pre-registered log are released.
 \section{Division of work}
 \label{sec:work}
 
-% TODO (team): fill in names and confirm. The record in our_code/forest_c_design.md shows the following. A4 (FoREST-C,
-% generator, all heads, Stages 1, 2, 2b, 2c, 2d), A1 (orbit construction, metrics, D4 fit, probes, the ladder), A2
-% (extraction prompts, rotator, scorer, leak analyses; taken over at the team's request on 2026-11-17), A3 (LoRA with the
-% consistency term, partitions, sweep, seed check; taken on 2026-11-30), the Gemini and Qwen3-8B baselines, the shared
-% scorer, the job scripts, the lab log and the repository were done by [Member 4]. Contributions of the other members
-% (proposal sections, reproduction of the paper's released outputs, reviews, presentation, report sections) must be
-% stated here by the team; the course requires an honest statement and allows different grades.
-Member 1: TODO. Member 2: TODO. Member 3: TODO. Member 4: FoREST-C generators and the head study (A4), the orbit
-metric, $D_4$ fit and probes (A1), the extraction pipeline and prompting ladder (A2), the consistency-regularised LoRA
-and its sweep and seed check (A3), the Gemini and Qwen3-8B baselines, the shared scorer, all cluster job scripts, the
-lab log and the repository. Introduction, related work and discussion: TODO.
+
+
+
+\textbf{Avantika Rattan (Member 1):}
+Led the overall project conceptualization, mathematical formulation,
+and technical development, including the $D_4$ group action, orbit
+metric, and Vector-Neuron and Lie-Neuron architectures. Designed experiments A1--A4 and evaluated the Gemini, Qwen3-8B, Llama, and Gemma baselines. Developed the shared
+evaluation framework and cluster execution scripts, conducted
+experiments, analyzed results, and maintained the project
+repository and laboratory log. 
+
+\textbf{Pranjal Srivastava (Member 2):}
+Contributed to the initial project proposal and participated in
+discussions regarding the project scope, objectives, and
+research direction and helped in validation the pipeline, basically A1.
+
+\textbf{Mary Czelusniak (Member 3):}
+Contributed to the preparation of the final project report and helped with the presentation.
+
+\textbf{Eli Robinson (Member 4):}
+Contributed to the initial project proposal, report and participated in
+project planning and conceptual discussions, basically for A2.
 
 \section{Code}
 
