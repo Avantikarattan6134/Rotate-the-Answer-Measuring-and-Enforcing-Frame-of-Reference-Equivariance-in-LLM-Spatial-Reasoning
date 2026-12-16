@@ -1,4 +1,5 @@
 % CSE 595 Fall 2026 -- Final Report (ACL final format, 7 + n pages excluding references and appendix)
+% Compile on Overleaf with acl.sty and acl_natbib.bst from https://github.com/acl-org/acl-style-files.
 % Every number in this report is traced to a job output in our_code/results/ and to a dated entry in
 % our_code/forest_c_design.md (the lab log); section numbers in comments refer to that log.
 % Page budget: 7 + n = 11 pages for four members, excluding references and appendix; measured at ~10.6 pages
@@ -22,9 +23,9 @@
 
 \title{Rotate the Answer: Measuring and Enforcing Frame-of-Reference\\Equivariance in LLM Spatial Reasoning}
 
-\author{Avantika Rattan \and Pranjal Srivastava \and Mary Czelusniak  \and Eli Robinson  \\
+\author{Avantika Rattan \and Pranjal Srivastava \and Mary Czelusniak \and Eli Robinson \\
   University of Michigan \\
-  \texttt{\{arattan, pranjalz, czmary, robieli\}@umich.edu} \\
+  \texttt{\{arattan,pranjalz,czmary,robieli\}@umich.edu} \\
   Team ID: \texttt{14}}
 
 \begin{document}
@@ -491,7 +492,7 @@ gate, ``frame phrase is camera/observer $\to$ copy, anything else $\to$ apply th
 wording falls into the else branch. The pre-registered mechanism
 (``the term over-generalises'') was wrong as stated: on Qwen, labels at three orientations collapse the first-person items
 \emph{without} the term (28.6) and the term raises them (47.9). A weight sweep and a seed check on both models
-(Appendix~\ref{app:a3}) settle it: the 0$\to$100 result holds in thirteen of thirteen runs, while the first-person
+(Appendix~\ref{app:a3}) settle it: the unlabelled-orientation result stays at or above 92 in all fourteen runs (100 in twelve), while the first-person
 accuracy varies by training run and not by weight (OLMo 61.5--92.5 at weight 1, SD about 13; Qwen 26.5--60.6, SD 12,
 against 87.7 from labels alone). The cost is installed by whatever teaches the conversion most completely, and the
 term's direction on it differs by model (down on OLMo, up on Qwen; QB1 and QB2 failed, QB3 and QS1--QS3 held):
@@ -512,8 +513,8 @@ external-intrinsic class ($+15$), and the camera-perspective invariant classes d
 the two relatum moving classes rises by the predicted 15 points, the predicted invariant drop does not occur). The $D_4$
 fit changes shape: at the front orientation the model mirrors left and right (92.6, the gold element); at ``facing
 away'' it now copies (identity 66.7); at the side orientations the best element is a rotation (rot90 / rot270 at 52 /
-44) where the gold is a reflection, i.e.\ it turns the frame with the wrong handedness. Both configurations stay 30--63
-points below the extract-then-rotate pipelines of the open models on the same items (G3 held).
+44) where the gold is a reflection, i.e.\ it turns the frame with the wrong handedness. On the moving classes both configurations stay
+38--69 points below the two Qwen extract-then-rotate pipelines on the same items (G3 held).
 
 \subsection{A4, Stage 1: the state holds the geometry the answer ignores}
 \label{sec:a4-results}
@@ -707,32 +708,34 @@ All code, data, result files and the pre-registered log are released.
 \label{sec:work}
 
 
+\textbf{Avantika Rattan (Member 1):} led the overall project conceptualisation, mathematical formulation and
+technical development, including the $D_4$ group action, the orbit metric and the Vector-Neuron and Lie-Neuron
+architectures. Designed experiments A1--A4 and evaluated the Gemini, Qwen3-8B, Llama and Gemma baselines. Developed
+the shared evaluation framework and cluster execution scripts, conducted the experiments, analysed the results and
+maintained the project repository and laboratory log.
 
+\textbf{Pranjal Srivastava (Member 2):} contributed to the initial project proposal, participated in discussions
+regarding the project scope, objectives and research direction, and helped validate the A1 pipeline.
 
-\textbf{Avantika Rattan (Member 1):}
-Led the overall project conceptualization, mathematical formulation,
-and technical development, including the $D_4$ group action, orbit
-metric, and Vector-Neuron and Lie-Neuron architectures. Designed experiments A1--A4 and evaluated the Gemini, Qwen3-8B, Llama, and Gemma baselines. Developed the shared
-evaluation framework and cluster execution scripts, conducted
-experiments, analyzed results, and maintained the project
-repository and laboratory log. 
+\textbf{Mary Czelusniak (Member 3):} contributed to the preparation of the final project report and helped with the
+presentation.
 
-\textbf{Pranjal Srivastava (Member 2):}
-Contributed to the initial project proposal and participated in
-discussions regarding the project scope, objectives, and
-research direction and helped in validation the pipeline, basically A1.
-
-\textbf{Mary Czelusniak (Member 3):}
-Contributed to the preparation of the final project report and helped with the presentation.
-
-\textbf{Eli Robinson (Member 4):}
-Contributed to the initial project proposal, report and participated in
-project planning and conceptual discussions, basically for A2.
+\textbf{Eli Robinson (Member 4):} contributed to the initial project proposal and the report, and participated in
+project planning and conceptual discussions, particularly of approach A2.
 
 \section{Code}
 
 {\small\url{https://github.com/Avantikarattan6134/Rotate-the-Answer-Measuring-and-Enforcing-Frame-of-Reference-Equivariance-in-LLM-Spatial-Reasoning}}
-% TODO: make the repository public (or share it with the course staff) before submission.
+
+\section*{Acknowledgments}
+
+The FoREST data and the authors' released model outputs come from the public repository of \citet{premsri2025forest}
+(\url{https://github.com/HLR/FoREST}). The open models (OLMo-2-7B-Instruct, Qwen2.5-7B-Instruct, Qwen3-8B,
+Llama-3.1-8B-Instruct, Gemma-3-12B-it) were obtained from the Hugging Face Hub and run with the Transformers and PEFT
+libraries; Gemini 3.5 Flash Lite was accessed through the Google AI Studio API. All training and inference ran on the
+University of Michigan Great Lakes cluster. The equivariant layers follow the published descriptions of Vector Neurons
+\citep{deng2021vn} and Lie Neurons \citep{lin2024lieneurons}; all code in the repository is our own.
+Claude  was used as a writing assistant: for guidance  for drafting and editing the text of this report, and for checking the reported numbers against the lab log. 
 
 \bibliography{references}
 
@@ -748,9 +751,18 @@ Sec.~\ref{sec:results} can be traced to a defined quantity. Scripts are named in
 \subsection{Notation}
 
 The four answer words $\mathcal{W} = \{\text{front}, \text{left}, \text{back}, \text{right}\}$ are identified with the
-unit vectors $(1,0), (0,1), (-1,0), (0,-1)$ in a top-down frame whose first axis points away from the camera. The four
-facings of the relatum are $\mathcal{D} = \{\text{camera}, \text{left}, \text{away}, \text{right}\}$. For a facing $d$
-the \emph{gold action} $M[d]: \mathcal{W} \to \mathcal{W}$ converts the camera's word into the relatum's word:
+unit vectors $(-1,0), (0,1), (1,0), (0,-1)$ in a top-down frame whose first axis points away from the camera and whose
+second axis points to the camera's left (so the camera's ``front'' is the side nearer the camera, as in FoREST). The
+four facings of the relatum are $\mathcal{D} = \{\text{camera}, \text{left}, \text{away}, \text{right}\}$. For a facing
+$d$ the \emph{gold action} $M[d]: \mathcal{W} \to \mathcal{W}$ converts the camera's word into the relatum's word. On
+the word vectors it is the $2\times2$ matrix
+\begin{align*}
+M[\text{camera}] &= \left(\begin{smallmatrix} 1 & 0 \\ 0 & -1 \end{smallmatrix}\right), &
+M[\text{left}] &= \left(\begin{smallmatrix} 0 & -1 \\ -1 & 0 \end{smallmatrix}\right), \\
+M[\text{away}] &= \left(\begin{smallmatrix} -1 & 0 \\ 0 & 1 \end{smallmatrix}\right), &
+M[\text{right}] &= \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right),
+\end{align*}
+each a reflection ($\det = -1$), and in words:
 \begin{center}\scriptsize
 \setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{lll}
@@ -766,7 +778,9 @@ right & front $\leftrightarrow$ right, back $\leftrightarrow$ left & reflection,
 \end{center}
 Every $M[d]$ is a reflection, hence its own inverse. The \emph{transport} between two orientations of the same scene is
 $T[d, d'] = M[d'] \circ M[d]^{-1} = M[d'] \circ M[d]$, which is a rotation (product of two reflections); it says how a
-relatum-frame answer at facing $d$ must change when the relatum is turned to face $d'$. $D_4$ is the group of the
+relatum-frame answer at facing $d$ must change when the relatum is turned to face $d'$. For example
+$T[\text{camera}, \text{left}] = M[\text{left}]\,M[\text{camera}] = \left(\begin{smallmatrix} 0 & 1 \\ -1 & 0 \end{smallmatrix}\right)$,
+a quarter turn ($\det = +1$), which sends the running example's answer right to front (Table~\ref{tab:example}). $D_4$ is the group of the
 eight symmetries of the square: four rotations ($0^\circ$, $90^\circ$, $180^\circ$, $270^\circ$) and four reflections,
 all acting on $\mathcal{W}$ as permutations. These tables are computed and self-checked by
 \texttt{forest\_orbits.py --selfcheck} against all 25{,}464 gold answers.
