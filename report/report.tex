@@ -376,7 +376,7 @@ moving cells, and every departure from copying to the opposite word or, for Llam
 
 \paragraph{Probes.} Linear probes on the last token recover the relation at 99.7--100 and the orientation at 99.6--100
 on all five models, and the composed answer on the moving classes at 55--72 (OLMo), 72--87 (Qwen2.5), 66--81 (Qwen3),
-72--85 (Gemma) and 61--82 (Llama) against 25 for word-reading; their equivariance error on the moving classes is 22--67
+72--85 (Gemma) and 61--82 (Llama) against 25 for word-reading; their equivariance error on the moving classes is 23--67
 against 82--100 for the text, and their $D_4$ fit picks the correct reflection at the back, left and right orientations of every external class.
 The ingredients are linearly present, their composition is partly present, and the one-word output uses neither.
 
@@ -735,8 +735,9 @@ open models from the Hugging Face Hub, run with Transformers \citep{wolf2020tran
 Gemini through the Google AI Studio API; compute from the University of Michigan Great Lakes cluster. The equivariant
 layers follow the published descriptions of Vector Neurons and Lie Neurons; all code in the repository is our own.
 
-Claude  was used as a writing assistant: for guidance  for drafting and editing the text of this report, and for checking the reported numbers against the lab log. 
+\section*{Disclosure of AI use}
 
+We used OpenAI Codex and Anthropic Claude to assist with coding and to draft, proofread and edit the manuscript. The authors reviewed the code, verified the reported results and checked the final manuscript. We take responsibility for the work.
 
 \bibliography{references}
 
