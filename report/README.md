@@ -23,11 +23,15 @@ No LaTeX on the laptop, so use Overleaf as for the proposal:
   `python -I forest_orbits.py --data ../FoREST/Dataset --no-selfcheck --subset --preds results/gemini35lite_think.jsonl`
   from `our_code/`, then fill the row from the per-class table and update the pre-registration count: G2 held / failed).
 - Make the GitHub repository public, or share it with the course staff, and check the URL in the Code section.
-- Page count: the limit is 7 + n pages for n members, excluding references and the appendix. The draft is written
-  complete rather than short. Cut in this order if it is over: (1) the probe paragraph of 5.1 to two sentences; (2) the
-  OLMo "behind" mechanism sentence; (3) the "What we learned about method" paragraph; (4) the Stage 1 "VN head"
-  paragraph to its 15-seed sentence; (5) Table 3 (A2 fields) into one sentence; (6) the levers sentence (canonicalisation)
-  in 5.6. Do not cut the failed predictions or the Table 2 ladder rows.
+- Page count: the limit is 7 + n pages for n members, excluding references and the appendix (11 pages for four
+  members). Trimmed to it on 2026-12-13: the main text measures about 10.6 pages in Times, leaving ~0.4 page for the
+  division-of-work text. What moved out of the main text, all still in the paper: the per-class A1 table (now
+  Appendix "Per-class A1 table and A2 field table", with the A2 per-field table), the Gemini table, the within-family
+  head ablations (Stage 1 vnhyb vs decomp at 15 seeds; Stage 2b/2c) and the A3 weight-sweep detail. Appendix "Methods
+  in detail" states every approach at the level of the code (VN layers, trust pooling, Lie bracket, losses, metrics).
+  If the team's division-of-work text pushes References past page 11, cut in this order: the "What we learned about
+  method" paragraph of the Discussion; the "Stage 1 data" paragraph's generation details; the Gemini thinking
+  paragraph (its numbers stay in the appendix table). Do not cut the failed predictions or the ladder rows.
 
 ## Where every number comes from
 

@@ -42,7 +42,7 @@ instruction-tuned models (OLMo-2, Qwen2.5, Qwen3) do not have it at all: two of 
 every orientation (equivariance error 82--100 on the classes whose answer must move, 0--18 on those whose answer must
 not), so their 61--65\% accuracy is the copy baseline and FoREST's relative/intrinsic bias statistic is an artefact of
 which reading equals copying in each file; the third (Qwen3) leaves the stated word mostly for its opposite. No prompt in an eight-configuration ladder lifts the moving classes above 45\%,
-and every prompt that moves the answer at all pays for it, up to 40 points, on the classes whose answer should stay. The failure is
+and every prompt that moves the answer at all pays for it, up to 42 points, on the classes whose answer should stay. The failure is
 in rotating, not reading: the Qwen models fill every scene field at 96--100\% (OLMo-2 every field but the frame
 phrase) and a deterministic rotator then scores 95.6/96.6 (Qwen2.5) and 100/100 (Qwen3-8B). A LoRA with an orbit-consistency term teaches the full group action from
 labels at a single orientation (0$\to$100 at the three unlabelled orientations, on held-out objects, two models) at the
@@ -70,7 +70,7 @@ camera-frame relation into the relatum's frame is a fixed element of the dihedra
 Because FoREST is template-generated, every scene appears under all four orientations, so the dataset contains complete
 \emph{orbits} of the group, and a model's answers along an orbit can be compared with what the group action predicts.
 This gives a measurement that does not depend on correctness (\emph{equivariance error}), a diagnostic that names the
-operation a model actually applies (the best-fitting element of $D_4$), and a training signal that needs no labels
+operation a model actually applies (the best-fitting element of $D_4$), and a label-free training signal that, with labels at one orientation, teaches the action at the other three
 (consistency across an orbit); it also raises the question of what happens when the orientation is a continuous angle,
 where the group is $SO(2)$ and, with tilt, the non-abelian $SO(3)$.
 
@@ -114,21 +114,21 @@ scorer. Our contributions:
 \paragraph{FoREST.} The C-split (2{,}824 contexts) holds 8{,}384 relatum-perspective and 9{,}112 camera-perspective
 questions in four classes, named by the frame the context uses (external or internal, relative or intrinsic); each
 item has exactly one gold reading. The A-split (1{,}528 contexts) has a relatum-perspective file of 3{,}680 items and a
-camera-perspective file of 3{,}680 + 608 items, with two relatum cases, \emph{Car} and \emph{Cow}; it is ambiguous by
+camera-perspective file of 3{,}680 + 608 items, with two oriented relatum cases, \emph{Car} and \emph{Cow}; it is ambiguous by
 construction: two readings (relative, intrinsic) are both accepted, and the paper reports which one a model prefers as
 R\% / I\%, which we give per relatum case (Car / Cow). Answers are one of \{left, right, front, back\}. Scenes whose relatum has no
-front (box, pen) carry no orientation and are singletons (728 and 608 per camera file), scored for accuracy only. The
-paper's Spatial-Guided (SG) prompting adds a frame-identification step before the answer; we did not run it.
+front (the paper's Box and Pen cases, e.g.\ containers, bags, trees) carry no orientation and are singletons (728 and 608 per
+camera file), scored for accuracy only. The paper's Spatial-Guided (SG) prompting first asks the model for the frame
+class and spatial facts, then answers; we did not run it.
 
 \paragraph{Running example.} Scene \texttt{FRCLTEXT000003} of the C-split reads ``A dog is on the left of a sheep from
 my point of view. The sheep is facing toward me.'' The camera-perspective question (``In the camera view, how is dog
 positioned in relation to sheep?'') is answered by the stated word, left, whatever the sheep does. The relatum-perspective
-question (``From the sheep's perspective, what is the relation of the dog to the sheep?'') needs the conversion: with the
+question (paraphrased across the four items, e.g. ``From the sheep's perspective, what is the relation of the dog to
+the sheep?'') needs the conversion: with the
 sheep facing the camera the dog is on the sheep's right; facing left, in front of it; facing away, on its left; facing
-right, behind it. The four versions of the scene differ only in the orientation sentence and form one \emph{orbit}
+right, behind it. The four versions of the scene share the same context apart from the orientation sentence (the question is paraphrased) and form one \emph{orbit}
 (Table~\ref{tab:example}); their four gold answers are the four conversions of the stated word in Table~\ref{tab:action}.
-Every number in this paper is a statement about rows like these: accuracy compares answers with a gold column, and the
-equivariance error asks whether the answers move from row to row as the gold column does, right or wrong.
 
 \begin{table}[t]
 \centering\small
@@ -151,16 +151,15 @@ sheep's-perspective question (moving: the conversion $M[d]$(left) of Table~\ref{
 \end{table}
 
 \paragraph{Orbits and the gold action.} Every C-split scene with an oriented relatum appears four times, with the relatum
-facing the camera, left, away, or right, the same relation, the same question, and only the orientation sentence
-changed: 2{,}096 complete 4-orbits per C-split file and 920 per A-split file, none of size 2 or 3. Let $M[d]$ be the map
+facing the camera, left, away, or right, the same relation, the same question up to paraphrase, and only the orientation sentence
+of the context changed: 2{,}096 complete 4-orbits per C-split file and 920 per A-split file, none of size 2 or 3. Let $M[d]$ be the map
 from the camera-relative word to the relatum's own frame when the relatum faces $d$. Verified on all 94{,}464 ordered
 orbit pairs of the gold tables (50{,}304 on the C-split and 44{,}160 on the A-split, its two readings counted
-separately; 0 violations, \texttt{forest\_orbits.py --selfcheck}), every $M[d]$ is a
+separately; 0 violations, the default self-check of \texttt{forest\_orbits.py}), every $M[d]$ is a
 \emph{reflection} (Table~\ref{tab:action}). The reason is a convention: "in front of B" for the camera means nearer the
 camera, which is B's own front when B faces the camera, so the camera-relative frame is the mirror image of an intrinsic
 frame facing the camera. The transport along an orbit, $T[d,d'] = M[d']M[d]^{-1}$, is a product of two reflections and
-hence a rotation, so the orbit is a $C_4$ orbit while each individual conversion is a mirror. This settles the "rotation
-vs.\ mirror convention" question raised in our proposal review: the right group is $D_4$.
+hence a rotation, so the orbit is a $C_4$ orbit while each individual conversion is a mirror.
 
 \begin{table}[t]
 \centering\small
@@ -199,19 +198,18 @@ scores 25 on a moving class and 100 on an invariant one (62.5 / 65.5 overall on 
 \section{Related work}
 
 Frames of reference were formalised by \citet{levinson2003space} and extended by \citet{tenbrink2011reference}. FoREST
-\citep{premsri2025forest} is the first text benchmark isolating FoR classes; COMFORT \citep{zhang2025comfort} evaluates
+\citep{premsri2025forest} is a text benchmark that isolates FoR classes; COMFORT \citep{zhang2025comfort} evaluates
 FoR ambiguity in vision-language models with consistency metrics under viewpoint changes, the closest precedent for our
 orbit metric. \citet{yang2026viewpoint} probe
 text-only viewpoint rotation in LLMs and fine-tune causally important heads; our probes follow \citet{alain2017probes}
 and are scored with the orbit metrics, so they say whether the representation moves as the group predicts. Equivariant
 networks build symmetry into the architecture, from group convolutions \citep{cohen2016group} to Vector Neurons
-\citep{deng2021vn}, whose linear layers and nonlinearities commute with rotations of their vector features, and Lie
+\citep{deng2021vn}, whose layers commute with rotations of their vector features, and Lie
 Neurons \citep{lin2024lieneurons}, whose Lie-bracket nonlinearity is informative only on non-abelian algebras; Stage 2
 of A4 is an ablation of exactly that nonlinearity on $\mathfrak{so}(3)$. Recent vision-language work enforces spatial
 consistency through rewards instead \citep{liu2026sage,uscidda2026interrogation}; our A3 term is the text analogue on
 the discrete orbit. Perspective-taking prompts such as SimToM \citep{wilf2024simtom} filter context by viewpoint;
-FoREST's SG prompting is the spatial version. We use chain of thought \citep{wei2022cot} and LoRA \citep{hu2022lora}
-as the paper describes. To our knowledge no prior
+FoREST's SG prompting is the spatial version. We use chain of thought \citep{wei2022cot} and LoRA \citep{hu2022lora}. To our knowledge no prior
 work measures or trains FoR equivariance in text-only LLMs, and no FoR benchmark states orientation as a continuous angle.
 
 \section{Approaches}
@@ -224,7 +222,7 @@ Appendix~\ref{app:methods} states every approach at the level of the code that r
 \paragraph{Models and prompts.} OLMo-2-7B-Instruct \citep{olmo2025}, Qwen2.5-7B-Instruct \citep{qwen2025} and
 Qwen3-8B \citep{qwen3} (thinking disabled), plus Llama-3.1-8B-Instruct \citep{llama3} and Gemma-3-12B-it
 \citep{gemma3} at the zero-shot rung and the probes only (run 2026-12-03), run with Transformers \citep{wolf2020transformers}
-and PEFT \citep{peft} on one GPU of the Great Lakes cluster, greedy decoding, the paper's own QA instruction (one-word or chain of thought) and the paper's
+and PEFT \citep{peft} on one GPU of the Great Lakes cluster, greedy decoding, the paper's own QA instruction (one-word or chain of thought, placed in the user turn rather than a system turn) and the paper's
 own four worked examples for the few-shot rows; Gemini 3.5 Flash Lite through the AI Studio free tier on a stratified
 1{,}000-item subset (250 complete orbits), compared with the open models re-scored on the same subset only
 \citep{gemini}.
@@ -232,9 +230,9 @@ own four worked examples for the few-shot rows; Gemini 3.5 Flash Lite through th
 \paragraph{Pre-registration.} Before every job, the predictions it was meant to test were written into the
 version-controlled lab log with thresholds (``pre-registered'' below means this, not an external registry); after the
 job they were scored and the failures recorded. The decision rule for a claim between two heads,
-fixed in wave 4 of A4 and used everywhere after: a paired $t$-test over shared seeds with $p<0.05$ \emph{and} an
+fixed in wave 4d of A4 and used everywhere after: a paired $t$-test over shared seeds with $p<0.05$ \emph{and} an
 item-level paired bootstrap win rate $\geq 0.95$ on most seeds, always within one job. Appendix~\ref{app:prereg} lists
-all 107 predictions and their verdicts.
+the 107 predictions by part and verdict; the lab log lists each one.
 
 \subsection{A1: equivariance error, $D_4$ fit and probes on FoREST}
 \label{sec:a1}
@@ -244,17 +242,17 @@ Sec.~\ref{sec:background}, and trains linear probes on the final-layer hidden st
 by scene (scenes with number $\equiv 0 \bmod 5$, so test orbits are complete and unseen), for three targets: the stated
 relation, the orientation, and the gold answer. The answer probe is scored with the same orbit metrics as the text,
 which answers the review concern that an answer probe might read the direction word in the input: on the moving classes
-the gold answer is never the stated word, so a probe that only read the word would score 25 there, and the probe's own
+the gold answer equals the stated word on one item in four, so a probe that only read the word would score 25 there, and the probe's own
 $D_4$ fit says which element it applies.
 
 \subsection{A2: extraction-then-rotate and the prompting ladder}
 \label{sec:a2}
 
 A2 splits the task into \emph{extraction} by the LLM and \emph{rotation} by the verified gold action, which is
-equivariant by construction. The extraction prompt asks for the locatum, the relatum, the stated relation (without
-converting), the context perspective (camera or relatum) and the relatum's facing, with two fixed examples drawn from
-FoREST's own few-shot contexts. A six-field variant also asks for the question's perspective; the context-only variant
-hides the question from the model entirely. The rotator copies when the two perspectives agree and applies
+equivariant by construction. The extraction prompt shows the context and the question and asks for the locatum, the relatum, the stated
+relation (without converting), the context perspective (camera or relatum), the relatum's facing and the question's
+perspective, with two fixed examples built on FoREST's own few-shot contexts. The context-only variant hides the
+question from the model and drops the sixth field. The rotator copies when the two perspectives agree and applies
 $M[\text{facing}]$ when they differ; pushing the gold fields of all 25{,}464 items through it gives 25{,}464 correct
 answers. The scorer grades each field against the dataset and attributes every error to the field(s) that were wrong.
 The \emph{ladder} is the eight end-to-end configurations \{OLMo-2, Qwen2.5\} $\times$ \{one-word, CoT\} $\times$ \{0,
@@ -269,9 +267,9 @@ projections are narrower; lr $10^{-4}$, 600 steps of 8 labelled items
 and 8 orbit pairs) on the C-split with the next-token loss restricted to the four answer words, plus a consistency term:
 for a pair $(x_a, x_b)$ of the same scene at orientations $d_a, d_b$, the predicted distribution at $b$ must equal the
 transported distribution at $a$, $P(\mathrm{pred}_b = w) = P(\mathrm{pred}_a = T[d_b,d_a]\,w)$ on a moving class and the
-identity on an invariant one. The action of a pair is read from the frame phrase and the question's perspective, never
+identity on an invariant one. The action of a pair is read from the item's FoR class and the question's perspective, never
 from the answer. Scenes are partitioned once, before training, into train, in-distribution, held-out objects (sheep,
-chair, horse), held-out first-person wording (``from my perspective'', ``facing toward me''; camera-relative contexts
+chair, horse), held-out first-person wording (``from my perspective'', ``from my point of view'', ``relative to me''; camera-relative contexts
 only), and both; the A-split is evaluated whole. Conditions:
 \texttt{base}, \texttt{sup}, \texttt{sup+cons}, \texttt{cons}, \texttt{supall}, \texttt{supall+cons}, where
 \texttt{sup} withholds the labels of one orientation (right) and a further job withholds three (labels at front only).
@@ -282,13 +280,13 @@ and 10.
 \label{sec:a4}
 
 \paragraph{Stage 1 data (planar, $SO(2)$).} FoREST-C states the relatum's facing $\theta$ and the locatum's camera-frame
-bearing $\beta$ as integer degrees, counter-clockwise from the camera's viewing direction, e.g.\ \emph{``The truck faces
+bearing $\beta$ in whole degrees ($\theta$ on a $5^\circ$ grid), counter-clockwise from the camera's viewing direction, e.g.\ \emph{``The truck faces
 305 degrees. The box is at a bearing of 126 degrees from the truck.''} The relatum-frame answer is $\beta' = (\beta -
 \theta) \bmod 360$, scored as one of four $90^\circ$ bins centred on front, left, back and right (comparable to FoREST)
 and as an angle. Items are balanced over bins, at least $3^\circ$ from a bin boundary, in FoREST's style (twenty
 hand-checked from top-down sketches, 20/20). Besides a
 2{,}000-item base set we generate \emph{orbit} sets: 500 scenes under eight relatum turns (the answer rotates by
-$-\alpha$), eight locatum turns and eight joint turns (the answer is invariant), giving same-scene pairs for the
+$-\alpha$), eight locatum turns (the answer rotates by $+\alpha$) and eight joint turns (the answer is invariant), giving same-scene pairs for the
 equivariance metrics and the consistency losses. The group is $SO(2)$, whose Lie algebra is one-dimensional, so the Lie
 bracket is identically zero at this stage.
 
@@ -302,8 +300,8 @@ rendering, \emph{corners}, never states the yaw or pitch; it gives the camera-fr
 the relatum's corners, so the frame is a fixed linear combination of three stated arrows and must be assembled rather
 than read.
 
-\paragraph{Features.} The final-layer state of the last prompt token (``last token''), or the states at the digit
-tokens of the stated numbers (``number tokens'', concatenated), standardised.
+\paragraph{Features.} The final-layer state of the last prompt token (``last token''), or the state at the last digit token of
+each stated number (``number tokens'', one token per number, concatenated), standardised.
 
 \begin{figure}[t]
 \centering
@@ -326,7 +324,7 @@ measured, not assumed, at the readouts.}
 
 \paragraph{Heads (Figure~\ref{fig:head} and every layer in Appendix~\ref{app:methods}).} All heads output a unit
 vector trained with a cosine loss against the gold direction; the bin is read off the vector. \texttt{mlp}: a free MLP
-($d \to 256 \to 256 \to 2$ or $3$). \texttt{decomp} (Stage 1) / \texttt{frame} (Stage 2): separate readouts of the
+($d \to 64 \to 64 \to 2$ in Stage 1, $d \to 256 \to 256 \to 3$ in Stage 2). \texttt{decomp} (Stage 1) / \texttt{frame} (Stage 2): separate readouts of the
 stated quantities, supervised on them and composed by the \emph{exact} group operation ($u_\beta\,\overline{u_\theta}$
 as a complex product in 2-D; in 3-D, front and up readouts orthonormalised by Gram--Schmidt into $R$ and the answer
 $R^\top d$). \texttt{naive} (Stage 2): the planar rule applied twice, exact only at zero pitch. The VN family lifts the
@@ -334,7 +332,7 @@ features into $K$ arrows per stated quantity, mixes the relatum banks with Vecto
 \citep{deng2021vn}, pools each bank into one arrow with a trust weight computed from its Gram matrix (a
 rotation-invariant quantity), and composes exactly as \texttt{decomp}/\texttt{frame} does: \texttt{vnhyb} (Stage 1)
 mixes the $\theta$ bank only; \texttt{vn3} mixes both relatum banks; \texttt{lie3} adds a Lie-bracket layer $x + W_2(x
-\times W_1 x)$ inside the mixers (the $\mathfrak{so}(3)$ bracket is the cross product); \texttt{liefu3} applies the
+\times W_1 x)$ inside the mixers; \texttt{liefu3} applies the
 bracket across the two relatum banks; \texttt{vnd3} / \texttt{hyb3} keep the VN relatum side of \texttt{vn3} /
 \texttt{liefu3} with \texttt{frame}'s single-lift locatum readout. The projection from text into the lifted arrows is
 \emph{not} equivariant by itself, so the readouts' equivariance is measured separately from the answer's (reviewer
@@ -343,12 +341,12 @@ the other, and \emph{eq\_err90} the bin-flip rate over pairs whose action is a b
 
 
 \paragraph{Losses, splits and levers.} Cosine on the answer; cosine on the readouts against the stated quantities;
-consistency over same-scene orbit pairs, on the answer (``out'') or on the readouts (``readout'': the $\theta$ readout
-must turn by $+\alpha$, the $\beta$ readout must not). Splits: random (train on the orbit set, test on the base set, no
+consistency over same-scene orbit pairs, on the answer (``out'') or on the readouts (``readout'': under a relatum turn the $\theta$ readout
+must turn by $+\alpha$ and the $\beta$ readout must not; under a locatum turn the reverse). Splits: random (train on the orbit set, test on the base set, no
 scene shared), held-out objects (horse, bicycle unseen), extrapolation (train $\theta < 270^\circ$, test $\theta \geq
-270^\circ$) and \emph{xscenes} (held-out scenes with complete orbits and the extrapolation range inside them). The
+270^\circ$) and \emph{xscenes} (held-out scenes with their orbits, tested over the full range, supervised training restricted to $\theta < 270^\circ$). The
 \emph{spanning} setting feeds unlabelled pairs that cross into the unseen range to the consistency loss. Two thousand
-Adam steps, five seeds (fifteen for the final Stage 1 comparison).
+Adam steps (5{,}000 for the wave-1 VN cells), five seeds (fifteen for the final Stage 1 comparison).
 
 \section{Results}
 \label{sec:results}
@@ -358,8 +356,8 @@ Adam steps, five seeds (fifteen for the final Stage 1 comparison).
 
 The zero-shot rows of Table~\ref{tab:ladder} and the per-class Table~\ref{tab:a1} (Appendix~\ref{app:a1extra}) give
 the result. OLMo-2-7B is, to within 1--4 points, the ``copy the stated relation'' predictor: the identity is the best
-$D_4$ element for every class at every orientation (agreement 93.8--100), and there is no partial left/right swap even
-when the relatum faces the camera, the one case models know from text. The equivariance error reads this without
+$D_4$ element for every class at every orientation (agreement 93.8--100), with no partial left/right swap even
+when the relatum faces the camera. The equivariance error reads this without
 reference to correctness: 98--100 on the classes whose answer must move, 0--4 on those whose answer must not. Accuracy
 on each class is the fraction of items where copying happens to be right (100 or 25), and the file totals are the copy
 baselines minus noise. On the A-split the copying answer is always one of the two admissible readings, so accuracy is
@@ -372,12 +370,12 @@ not a copier: it answers below the copy baseline on both files, its invariant cl
 and the best element is the opposite word (rot180) at 8 of 16 moving cells. A model that stops copying does not start
 rotating. Llama-3.1-8B and Gemma-3-12B say the same a fourth and fifth time: at chance on the moving classes (22--31),
 8--32 points below the copy baseline on the invariant ones, the rotated word the best element at one of Llama's and none of Gemma's 16
-moving cells, and every departure from copying to the opposite word or, for Llama on the camera file, the mirrored one.
+moving cells, and their departures from copying go to the opposite word or, for Llama on the internal-relative relatum items, the mirrored one.
 
 \paragraph{Probes.} Linear probes on the last token recover the relation at 99.7--100 and the orientation at 99.6--100
 on all five models, and the composed answer on the moving classes at 55--72 (OLMo), 72--87 (Qwen2.5), 66--81 (Qwen3),
 72--85 (Gemma) and 61--82 (Llama) against 25 for word-reading; their equivariance error on the moving classes is 23--67
-against 82--100 for the text, and their $D_4$ fit picks the correct reflection at the back, left and right orientations of every external class.
+against 81--100 for the text, and their $D_4$ fit picks the correct reflection at the back, left and right orientations of every external class.
 The ingredients are linearly present, their composition is partly present, and the one-word output uses neither.
 
 \subsection{The prompting ladder}
@@ -420,14 +418,12 @@ Table~\ref{tab:ladder} is the ladder. No configuration moves a 7B model far off 
 rotation: the best of eight is 44.3 (Qwen2.5, four-shot CoT, camera internal intrinsic) and the median moving-class
 number is 30. Every configuration that moves the answer at all pays on the invariant classes, where the correct answer is
 the stated word (58--94 against 97--100 for the copier), so the total \emph{falls} on every rung after zero-shot
-one-word except OLMo's four-shot one-word, which gains 1.0 on the relatum file. The orbit metric says why: the worst moving-class eq\_err per file improves from 100 to 62--94 while the worst
+one-word except OLMo's four-shot one-word, which gains 1.0 on the relatum file. The orbit metric says why: on the rungs that move the answer the worst moving-class eq\_err per file improves from 100 to 62--94 while the worst
 invariant-class eq\_err worsens from 0--18 to 30--60; prompting moves the answer, but not by the group action. The
-$D_4$ fit names each operation: the identity for OLMo one-word at 0 and 4 shots (the paper's worked conversions leave
-its answer on the stated word); the facing word (swap L/R) on the relatum-file moving cells for OLMo CoT, the identity surviving on the camera
-file; the opposite word (rot180 at ``facing away'', 11 of 12 cells) for every Qwen2.5 configuration except zero-shot
+$D_4$ fit names each operation: the identity for OLMo one-word at 0 and 4 shots; swap L/R at two or three of the eight relatum-file moving cells for OLMo CoT, the identity at most others; the opposite word (rot180 at ``facing away'', 11 of 12 cells) for every Qwen2.5 configuration except zero-shot
 one-word. Qwen2.5 with the four one-word
-examples applies the rule ``negate at away, swap sides at left/right, copy at toward'' to every class whether or not a
-conversion is due, so its totals fall 15 and 5 points \emph{below} the copy baseline while
+examples applies the rule ``negate at away, swap sides at left/right, copy at toward'' on the moving classes and to a
+minority of invariant items (35\% / 17\% of them per file), so its totals fall 15 and 5 points \emph{below} the copy baseline while
 its whole-file answer probe stays at 88 / 94 (zero-shot 89 / 93); the representation did not move, the readout did,
 in the wrong direction.
 
@@ -438,7 +434,7 @@ With the question visible (six fields), the rotator takes OLMo-2 from 61.4 to 93
 moving classes go from 25 to 95.9 / 81.8, eq\_err from 98--100 to 7 / 15, and the $D_4$ fit picks the gold reflection at every
 moving cell. The same model with the same fields gains only 2.5 points on the camera-question file, because it extracts
 the context perspective as ``camera'' on 91\% of the contexts that say ``from the car's perspective'' whenever the question
-asks from the camera, while reading the identical contexts correctly (92\%) under relatum questions (per-field
+asks from the camera, while reading the identical contexts correctly (93\%) under relatum questions (per-field
 accuracy in Table~\ref{tab:a2fields}, Appendix~\ref{app:a1extra}).
 Qwen2.5 shares the leak (56.6 on the same contexts) and adds a failure of its own: on frame-mismatch items it negates
 the relation word (90\% of its 865 wrong words are the opposite word), the move that also dominates its chain of
@@ -491,15 +487,15 @@ ignores the orientation sentence (swap L/R is the best element at 12 of 12 unlab
 labels plus the consistency term give 100 / 100 at all four orientations, eq\_err 0, the gold element at all 16 moving
 cells, on seen and on held-out objects, on both models: a 100-point gain from the term at 30\% of the labels (2{,}299 of
 7{,}753 training items). With labels
-at three orientations, labels alone already give 87--96 (OLMo) and 100 (Qwen) at the fourth and the term closes the rest. The term alone collapses to its trivial near-uniform solution (chance on every class). Held-out objects cost nothing
-in any condition.
+at three orientations, labels alone already give 87--96 (OLMo) and 100 (Qwen) at the fourth and the term closes the rest. The term alone collapses to a trivial solution (11--34 on every class, around chance). Held-out objects cost at most 4
+points in any trained condition.
 
-The cost is on the held-out first-person wording. Every model that fully learns the conversion, by labels or by the term,
-also applies it to the camera-perspective items phrased ``from my perspective'', whose gold answer is a copy (the $D_4$
-fit on those items shows exactly the relatum-perspective reflection, 64--100 agreement). The models learn a lexical
+The cost is on the held-out first-person wording. Every condition that fully learns the conversion, by labels or by the term, except OLMo supall,
+also applies it to camera-perspective items phrased ``from my perspective'', whose gold answer is a copy (the $D_4$ fit on
+those items shows the relatum-perspective reflection at every orientation in the two fully collapsed conditions and at
+one to three orientations in the others, 59--100 agreement). The models learn a lexical
 gate, ``frame phrase is camera/observer $\to$ copy, anything else $\to$ apply the relatum's conversion'', and the unseen
-wording falls into the else branch. The pre-registered mechanism
-(``the term over-generalises'') was wrong as stated: on Qwen, labels at three orientations collapse the first-person items
+wording falls into the else branch. The pre-registered mechanism was wrong as stated: on Qwen, labels at three orientations collapse the first-person items
 \emph{without} the term (28.6) and the term raises them (47.9). A weight sweep and a seed check on both models
 (Appendix~\ref{app:a3}) settle it: the unlabelled-orientation result stays at or above 92 in all fourteen runs (100 in twelve), while the first-person
 accuracy varies by training run and not by weight (OLMo 61.5--92.5 at weight 1, SD about 13; Qwen 26.5--60.6, SD 12,
@@ -510,16 +506,15 @@ term's direction on it differs by model (down on OLMo, up on Qwen; QB1 and QB2 f
 \subsection{Gemini on the stratified subset}
 \label{sec:gemini}
 
-Gemini 3.5 Flash Lite without thinking (Table~\ref{tab:gemini}, Appendix~\ref{app:gemini}) is the best one-word answerer on the moving classes
+Gemini 3.5 Flash Lite with no thinking setting sent (the API reported no thought tokens; Table~\ref{tab:gemini}, Appendix~\ref{app:gemini}) is the best one-word answerer on the moving classes
 (37--46) and the worst-but-one on the invariant ones (75--94): a partial copier that trades some copy accuracy for some
 rotation. Its dominant rule on the relatum-perspective relative items, by the $D_4$ fit, is a left/right mirror at the front
-and ``facing away'' orientations (63--100 agreement), the rule the one-orientation LoRA learns from labels alone; at the
+and ``facing away'' orientations (63--100 agreement); at the
 side orientations no single element fits (44--52). The paper's strict 16-token protocol under-reports it by 13--19
 points on the moving classes because a fifth of its replies are reasoning chains rather than answers. With thinking on
 (last Gemini row) the moving classes rise to 57 and 63 on the relatum file ($+11$ and $+19$) and to 59 on the camera
 external-intrinsic class ($+15$), and the camera-perspective invariant classes do not pay for it (91.1 and 87.5 against
-93.8 and 75.0): the trade-off between reasoning modes that FoREST reports does not appear here (G2 held in part: one of
-the two relatum moving classes rises by the predicted 15 points, the predicted invariant drop does not occur). On the moving classes both configurations stay
+93.8 and 75.0), unlike the trade-off FoREST reports (G2 held in part). On the moving classes both configurations stay
 38--69 points below the two Qwen extract-then-rotate pipelines on the same items (G3 held).
 
 \subsection{A4, Stage 1: the state holds the geometry the answer ignores}
@@ -530,8 +525,8 @@ at 21.5 (chance 25) and answers left or right on 1{,}993 of 2{,}000 items; its c
 separately but is nearly flat in $\beta'$: it reads both numbers and does not subtract them (equivariance error on
 $90^\circ$ pairs 0.823, a coin flip). OLMo-2-7B is at 22.9 (left or back only).
 Qwen3-8B with prompted chain of thought (thinking mode still off) reaches 46.8; stating the bin ranges 72.2; stating
-the subtraction rule 87.7, the 11\% residual being items where the model decides the stated bearing ``is already in the
-car's frame''. When it subtracts it is exact; the failure is deciding which frame a stated bearing lives in.
+the subtraction rule 87.7, the 11\% residual being items where the model returns the stated camera bearing unchanged. When it subtracts it is
+exact; the failure is deciding which frame a stated bearing lives in.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -549,41 +544,42 @@ Qwen2.5 digits & mlp & 96.1 & 93.5 & 46.9 & 96.0 \\
  & VN (wave 1) & 91.8 & 88.1 & \textbf{58.7} & 93.7 \\
 Qwen3 last & mlp & 85.1 & 81.0 & 47.7 & 83.7 \\
  & decomp & \textbf{86.7} & \textbf{84.8} & 42.4 & 84.2 \\
- & VN (wave 1) & 78.4 & 72.5 & 48.4 & 77.5 \\
+ & VN (wave 1) & 78.4 & 72.5 & \textbf{48.4} & 77.5 \\
 Qwen3 digits & mlp & 96.1 & 96.4 & 55.4 & 96.8 \\
  & decomp & \textbf{98.5} & \textbf{97.7} & 48.5 & \textbf{97.7} \\
  & VN (wave 1) & 92.7 & 94.3 & \textbf{55.7} & 96.3 \\
 OLMo-2 last & mlp & 88.2 & 78.0 & 55.0 & 85.0 \\
  & decomp & \textbf{89.0} & \textbf{79.4} & 36.5 & 85.7 \\
- & VN (wave 1) & 84.0 & 65.8 & 55.7 & 81.9 \\
+ & VN (wave 1) & 84.0 & 65.8 & \textbf{55.7} & 81.9 \\
 OLMo-2 digits & mlp & 97.0 & 96.2 & 38.4 & 96.6 \\
  & decomp & \textbf{99.2} & \textbf{98.8} & 27.3 & \textbf{99.2} \\
  & VN (wave 1) & 92.5 & 91.9 & \textbf{46.5} & 96.0 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Stage 1 heads on frozen features, bin accuracy, mean of five seeds (SD 0.2--4.7, the VN cells above 3; 5.0 for the OLMo-2 VN pairs cell, one seed at 72.2). ``extrap.'': train $\theta <
+\caption{Stage 1 heads on frozen features, bin accuracy, mean of five seeds (SD 0.2--4.7, every cell above 3 a VN cell; 5.0 for the OLMo-2 VN pairs cell, one seed at 72.2). ``extrap.'': train $\theta <
 270^\circ$, test $\theta \geq 270^\circ$, no unlabelled pairs; ``+pairs'': the consistency loss sees unlabelled orbit pairs
 that cross into the unseen range. VN = the wave-1 VN head (5000 steps); its pairs and digit-token cells were run on
-2026-12-03 with the same data and seeds (design note, V1--V4); bold in the extrap.\ column marks the only head above the
-mlp there. Zero-shot one-word on the same items: 21.5 (Qwen2.5), 22.9 (OLMo-2).}
+2026-12-03 with the same data and seeds (design note, V1--V4); bold in the extrap.\ column marks the VN cells above the mlp
+(all three on digit tokens, two of three on the last token). Zero-shot one-word on the same items: 21.5 (Qwen2.5), 22.9 (OLMo-2).}
 \label{tab:stage1}
 \end{table}
 
 \paragraph{Heads.} Table~\ref{tab:stage1}: in distribution every head is far above the model's own answer (78--99
 against 21--23), so the information the prompt cannot extract is present in the state the model stops reading from. The
 decomposed head is the best in range and on held-out objects on all three models and both feature types, and its two
-readouts recover $\theta$ and $\beta$ to $5$--$11^\circ$ on the last token and $0.5$--$3^\circ$ on the digit tokens. No head
+readouts recover $\theta$ and $\beta$ to $5$--$11^\circ$ on the last token and $0.5$--$3.3^\circ$ on the digit tokens. No head
 extrapolates to an unseen facing range (27--59 bin accuracy): out of range the decomposed head's $\theta$ readout errs
 by $47$--$74^\circ$, as expected, but on the last token its $\beta$ readout also errs by $25$--$48^\circ$ although
 $\beta$ is fully in range; the last-token state does not factorise into a $\theta$ part and a $\beta$ part, while the
 digit tokens do. What repairs it is the consistency loss over unlabelled pairs that cross into the unseen range, which
 restores in-distribution accuracy on every model and feature type (last column); keeping 3\% of those pairs (about 190)
-recovers 75\% of the gap on Qwen2.5 and 60\% on Qwen3. The same term as a LoRA on OLMo-2 (600 steps, labels at $\theta
-< 270^\circ$) lifts out-of-range accuracy from 52.8 to 89.7 and halves the equivariance error (0.290 $\to$ 0.126).
+recovers 75\% of the gap on Qwen2.5 and 60\% on Qwen3. The analogous term on the LLM itself, a LoRA on OLMo-2 with a KL consistency loss between the four-word answer
+distributions of same-scene pairs (600 steps, labels at $\theta < 270^\circ$, held-out scenes), lifts out-of-range
+accuracy from 52.8 to 89.7 and halves the equivariance error (0.290 $\to$ 0.126).
 
 \paragraph{The VN head.} The wave-1 VN head never beats the mlp in range (Table~\ref{tab:stage1}): a plain projection of
-the whole state into vectors is not a readout of the two stated angles. Four waves of ablation
+the whole state into vectors is not a readout of the two stated angles. Several rounds of ablation
 (Appendix~\ref{app:ablations}) produced \texttt{vnhyb}, which ties \texttt{decomp} on accuracy at 15 seeds and is
 more consistent along the orbit (deviation $7.99^\circ$ vs.\ $9.58^\circ$, $p < 0.001$): the VN layers do not change
 what the head knows, they place answers more consistently.
@@ -613,7 +609,7 @@ hyb3 (vnd3 + cross-bank bracket) & 99.5 & 99.5 & 2.5 & 78.0 & 74.3 & 14.2 & \tex
 \end{adjustbox}
 \caption{Stage 2 heads on OLMo-2 features, six-way accuracy on held-out scenes, accuracy on the out-of-range yaw
 quarter, and orbit deviation in degrees; five seeds, from the single-job reruns of 2026-12-03 (jobs 175553, 175554,
-210960), which reproduced every cell of the Stage 2, 2b, 2c and 2d jobs to the decimal. Zero-shot OLMo-2 answers
+210960), which reproduced every cell of the Stage 2, 2c and 2d jobs to the decimal and the 2b cells within 0.3. Zero-shot OLMo-2 answers
 ``Below'' on 88--94\% of items on the angle rendering (16.8 six-way) and on 69\% on the corners rendering (12.7).}
 \label{tab:stage2}
 \end{table*}
@@ -622,19 +618,17 @@ OLMo-2 zero-shot on FoREST-C3 is a constant ``Below'' (16.8 six-way on the relat
 88--94\% of items), so the heads are read against a floor of a constant answer. The pre-registered decision gate (frame $\geq 95$ on digit tokens, $\geq 20$ points over \texttt{naive} on the
 naive-wrong items) passed at 99.7 and $+65$ ($p = 4 \times 10^{-7}$). Table~\ref{tab:stage2} gives the heads. The decomposition transfers to $SO(3)$: the frame head is at
 99.7 on clean and 77.9 on noisy features, beating the free MLP by 3.7 and 7.5 points (bootstrap win on every seed) and
-the planar shortcut by 25.7 and 17.2, the latter entirely on the items where pitch makes coordinate-wise subtraction
+the planar shortcut by 25.7 and 17.2, the latter almost entirely on the items where pitch makes coordinate-wise subtraction
 give the wrong bin.
 
 \paragraph{The Vector-Neuron heads do not improve on the exact composition.} \texttt{vn3} ties frame on clean features
 ($-0.18$, $p = 0.2$) and loses 2.4 points on the last token ($p = 0.012$); \texttt{lie3} equals \texttt{vn3} everywhere,
 and none of four further bracket placements (Stage 2b) beats it under the decision rule. Stage 2c located the whole
 \texttt{vn3}--frame gap in the $K$-lift locatum readout: with frame's single-lift locatum the VN relatum side ties frame
-exactly (\texttt{hyb3} $+0.14$, $p = 0.82$), and at that equal accuracy the cross-bank bracket makes the head measurably
-more equivariant (eq\_dev $-0.92^\circ$, $p = 0.005$), the $SO(3)$ analogue of the Stage 1 trust-gate result
-(Appendix~\ref{app:ablations}).
+exactly (\texttt{hyb3} $+0.14$, $p = 0.82$), and the cross-bank bracket then makes the head more equivariant at equal
+accuracy (eq\_dev $-0.92^\circ$, $p = 0.005$), as \texttt{vnhyb} did in Stage 1 (Appendix~\ref{app:ablations}).
 
-\paragraph{Where the bracket pays: the corners rendering.} Stage 2d asks where learned equivariant layers would win if
-anywhere. On the corners rendering the frame is never stated and must be assembled from three stated arrows, the
+\paragraph{Where the bracket pays: the corners rendering.} On the corners rendering the frame is never stated and must be assembled from three stated arrows, the
 setting Vector Neurons were designed for. Zero-shot OLMo-2 is again mostly ``Below'' (69\% of items, 12.7 six-way). The exact head is
 unaffected (77.7 against 77.9 on the angle rendering): the frame arrows are harder to read and the locatum easier,
 and the two cancel in the bin (pre-registered C1 failed). The unstructured MLP loses 17.4 points to frame ($p < 0.001$, every seed), against 7.5
@@ -663,33 +657,25 @@ by the group action'' where accuracy averages them.
 \paragraph{Why the FoREST numbers are what they are.} For a copier, FoREST accuracy on a class equals the share of
 items on which copying is right, and the R\%/I\% bias equals whichever reading coincides with copying in that file;
 any prompt that moves the answer off the stated word gains a few points where moving is right and loses many where it
-is wrong, which is the paper's reasoning-mode trade-off at 7B. Our ladder's best moving-class numbers (42--44) are of
+is wrong. Our ladder's best moving-class numbers (42--44) are of
 the same order as the paper's GPT-4o with spatial-guided chain of thought (36--49), below its plain chain of thought
-(51--53), and were reached by the opposite word, not by the conversion; Gemini 3.5 Flash Lite's partial copying suggests the picture persists in a small 2026 frontier-family model.
+(51--53), and were reached by the opposite word, not by the conversion; Gemini 3.5 Flash Lite copies in part too.
 
-\paragraph{What enforcing the symmetry buys.} Three levers were tested and all three work where they are placed. The
-rotator (A2) is exact and costs nothing but a prompt, and it exposes the one genuine reading failure (a frame phrase).
-The orbit term (A3) is the only way we found to teach the action itself from few labels, and its cost is instructive:
-the fine-tuned models learn a gate on the frame phrase rather than the perspective relation, so held-out objects are
+\paragraph{What enforcing the symmetry buys.} The
+rotator (A2) is exact, costs nothing but a prompt, and exposes the one genuine reading failure (a frame phrase).
+The orbit term (A3) is the only way we found to teach the action itself from few labels, and its cost is instructive: the models learn a gate on the frame phrase rather than the perspective relation, so held-out objects are
 free and held-out wording is not. The heads (A4) show that the exact algebraic composition is the part that matters;
-every learned equivariant layer we tried is at best neutral on accuracy against it, and its measurable effect is
-consistency along the orbit, with the bracket reaching the answer only when the input withholds the frame: the
-nonlinearity matters exactly when it has something to compute.
-
-\paragraph{What we learned about method.} Pre-registering every job made the failures legible: 25 of 107 predictions
-failed, and several of the most informative results are among them (OLMo is a pure copier, not a weak rotator; the
-first-person cost is seed noise, not a weight effect). The decision rule removed one claim: the Stage 1 trust-gate
-accuracy gain at five seeds ($p = 0.027$) vanished at fifteen ($p = 0.135$).
+every learned equivariant layer we tried is at best neutral on accuracy against it; its measurable effect is
+consistency along the orbit, and the bracket reaches the answer only when the input withholds the frame.
 
 \section{Limitations}
 \label{sec:limitations}
 
 Models: five open 7--12B models (Llama-3.1-8B and Gemma-3-12B at the zero-shot rung and the probes only) and one small
 Gemini (3.5 Flash Lite, two modes, on the 1{,}000-item subset) on FoREST; Gemini Pro, Qwen3-8B with thinking on, and
-the paper's SG prompting were proposed and not run, and GPT-4o is cited from the paper. Whether the copying result
-persists in larger or newer models is open; the probes and the rotator would apply unchanged. A3 is one seed per
+the paper's SG prompting were proposed and not run, and GPT-4o is cited from the paper. A3 is one seed per
 condition except for the labels-front seed checks (Appendix~\ref{app:a3}), and the head comparisons use five seeds
-and paired tests without a correction for the dozens of comparisons made; the Stage 1 trust-gate accuracy gain that
+and paired tests without a correction for the dozens of comparisons made; the Stage 1 head difference that
 vanished between five and fifteen seeds shows the risk. A4's Stage 2 heads are on OLMo-2 features
 only, the Stage 2 relatum has no roll, and the corners rendering was run on last-token features only. The Stage 1
 ``extrapolation $+$ pairs'' results are semi-supervised (unlabelled features from the test range are seen). FoREST-C is template-generated like FoREST, and we did not test a third
@@ -698,12 +684,11 @@ dataset.
 \section{Conclusion}
 
 Framing FoREST's perspective shift as a group action gave us a metric that measures the symmetry directly, a diagnostic
-that names the operation a model applies, a training signal that needs no labels, and a continuous extension of the
+that names the operation a model applies, a label-free training signal that transfers one labelled orientation to the other three, and a continuous extension of the
 benchmark. 7--8B instruction-tuned models have no frame-of-reference equivariance in their one-word answers, and for the two
-that copy, their benchmark scores are copy artefacts; the probes and the extraction pipeline say that the scene is read and only the
+that copy, their benchmark scores are copy artefacts; the probes and the extraction pipeline say the scene is read and only the
 rotation is missing; the LoRA says the rotation is learnable from one labelled orientation and comes with a lexical
 gate; and FoREST-C says that on continuous angles the exact composition, not the neuron type, carries the symmetry.
-All code, data, result files and the pre-registered log are released.
 
 \section{Division of work}
 \label{sec:work}
@@ -737,7 +722,9 @@ layers follow the published descriptions of Vector Neurons and Lie Neurons; all 
 
 \section*{Disclosure of AI use}
 
-We used OpenAI Codex and Anthropic Claude to assist with coding and to draft, proofread and edit the manuscript. The authors reviewed the code, verified the reported results and checked the final manuscript. We take responsibility for the work.
+We used OpenAI Codex and Anthropic Claude to assist with coding and to draft, proofread and edit the manuscript. The
+authors reviewed the code, verified the reported results and checked the final manuscript. We take responsibility for
+the work.
 
 \bibliography{references}
 
@@ -786,12 +773,12 @@ $T[\text{camera}, \text{left}] = M[\text{left}]\,M[\text{camera}] = \left(\begin
 a quarter turn ($\det = +1$), which sends the running example's answer right to front (Table~\ref{tab:example}). $D_4$ is the group of the
 eight symmetries of the square: four rotations ($0^\circ$, $90^\circ$, $180^\circ$, $270^\circ$) and four reflections,
 all acting on $\mathcal{W}$ as permutations. These tables are computed and self-checked by
-\texttt{forest\_orbits.py --selfcheck} against all 25{,}464 gold answers.
+the self-check that \texttt{forest\_orbits.py} runs by default against all 25{,}464 gold answers.
 
 \subsection{A1: orbit scorer and probes (\texttt{forest\_orbits.py}, \texttt{probe\_qa.py})}
 
 \paragraph{Orbits.} An orbit is the set of the four C-split items that share a scene number and a perspective file
-and differ only in the facing sentence. The scorer groups items by scene and forms every ordered pair $(x_d, x_{d'})$,
+and differ in the facing sentence (and in question paraphrase). The scorer groups items by scene and forms every ordered pair $(x_d, x_{d'})$,
 $d \neq d'$, within an orbit.
 
 \paragraph{Equivariance error.} For a class whose answer moves along the orbit (relatum question with a camera-relative
@@ -808,25 +795,26 @@ on a moving class and the identity on an invariant one; the identity's agreement
 identity as best element at every facing; a model that applies ``the opposite word'' has the $180^\circ$ rotation.
 
 \paragraph{Probes.} The feature is the final-layer hidden state at the last prompt token, the vector from which the
-model's first output token is computed ($4{,}096$-d for OLMo-2 and Qwen3, $3{,}584$-d for Qwen2.5), saved during the
+model's first output token is computed ($4{,}096$-d for OLMo-2, Qwen3 and Llama, $3{,}584$-d for Qwen2.5, $3{,}840$-d for Gemma), saved during the
 A1 run and standardised. Each probe is a multinomial logistic regression $\hat y = \mathrm{softmax}(W h + b)$ trained
 with Adam (lr $10^{-2}$, weight decay $10^{-3}$, 300 full-batch steps) on the scenes whose number is not divisible by 5
 and tested on the rest, so every test orbit is complete and unseen; five seeds, which coincide because the problem is
 convex. Three targets are probed separately on the same features: the stated relation (four classes), the facing
-(four classes) and the gold answer (four classes). The answer probe's predictions are then passed through the orbit
+(four classes plus ``none'' for singletons) and the gold answer (four classes). The answer probe's predictions are then passed through the orbit
 scorer above, so it gets an accuracy, an eq\_err and a $D_4$ fit of its own. Because one weight matrix $W$ serves all
-four facings, and the gold answer differs from the stated word at three facings in four on the moving classes, a probe
+four facings, and the gold answer differs from the stated word on three items in four on the moving classes, a probe
 that read only the stated word would score the copy baseline there; the relation probe reports that quantity on its own
 row.
 
 \subsection{A2: extraction and the deterministic rotator (\texttt{forest\_extract\_llm.py}, \texttt{score\_extract.py}; ladder: \texttt{forest\_qa\_llm.py}, \texttt{qa\_departures.py})}
 
-\paragraph{Extraction.} One prompt with two fixed examples asks the model to fill five fields from the context alone:
-the locatum, the relatum, the stated relation (``copy the word, do not convert''), the context's perspective
-(\emph{camera} or \emph{relatum}) and the relatum's facing (\emph{toward}, \emph{away}, \emph{left}, \emph{right},
-\emph{none}). Decoding is greedy, 60 new tokens; a parser maps each field to its canonical value and marks unparsable
-fields. The six-field variant also asks for the question's perspective; the context-only variant hides the question
-from the model and takes the question's perspective from the file name.
+\paragraph{Extraction.} One prompt with two fixed examples shows the context and the question and asks the model
+to fill six fields: the locatum, the relatum, the stated relation (``copy the word, do not convert''), the context's
+perspective (\emph{camera} or \emph{relatum}), the relatum's facing (\emph{toward}, \emph{away}, \emph{left},
+\emph{right}, \emph{none}) and the question's perspective. Decoding is greedy, 60 new tokens; a parser maps each field
+to its canonical value (``behind'' to back) and leaves an unrecognised value as is, which the rotator then treats as
+missing. The context-only variant hides the question from the model, drops the sixth field, and takes the question's
+perspective from the file name (as the rotator does in both variants).
 
 \paragraph{Rotator.} With context perspective $c$, question perspective $q$, stated relation $r$ and facing $d$:
 \[
@@ -857,20 +845,20 @@ withholds three; \texttt{supall} labels every training item; \texttt{cons} label
 
 \paragraph{Consistency term.} A pair $(x_a, x_b)$ is two items of the same scene and perspective file at facings
 $d_a \neq d_b$. Its action $A_{ab}$ is $T[d_a, d_b]$ when the class moves along the orbit and the identity when it does
-not, read from the context's frame phrase and the question's perspective, never from an answer. The target for $x_b$ is
+not, read from the item's FoR class annotation (a function of the context's frame phrase) and the question's perspective, never from an answer. The target for $x_b$ is
 the transported distribution of $x_a$ with gradients blocked, $q_b(w) = \mathrm{sg}\,p(x_a)(A_{ab}^{-1} w)$, and
 symmetrically $q_a(w) = \mathrm{sg}\,p(x_b)(A_{ab} w)$. The term is
 \[
 L_{\text{cons}} = \tfrac{1}{2}\big[\mathrm{KL}(q_b \,\|\, p(x_b)) + \mathrm{KL}(q_a \,\|\, p(x_a))\big],
 \]
 and the total loss is $L_{\text{sup}} + \lambda L_{\text{cons}}$ with $\lambda = 1$ fixed a priori. Each step draws 8
-labelled items and 8 pairs; 600 steps of Adam at $10^{-4}$ with gradient clipping at $1.0$; LoRA rank 16 on the
+labelled items and 8 pairs; 600 steps of AdamW (weight decay 0) at $10^{-4}$ with gradient clipping at $1.0$; LoRA rank 16 on the
 q/k/v/o projections (16.8M trainable parameters on OLMo-2, 10.1M on Qwen2.5), base weights frozen. The term involves no answer label: it only
 says that the four answers of a scene must be one group element apart.
 
 \paragraph{Splits.} Scenes are partitioned once before training; all four facings and both perspective files of a
 scene stay together. Held-out objects: sheep, chair, horse. Held-out wording: first-person contexts (``from my
-perspective'', ``facing toward me''). In-distribution test: remaining scenes with number $\equiv 0 \bmod 5$. The A-split
+perspective'', ``from my point of view'', ``relative to me'', ``facing toward me''; regex \texttt{\textbackslash b(me|my)\textbackslash b}). In-distribution test: remaining scenes with number $\equiv 0 \bmod 5$. The A-split
 files are evaluated whole, never trained on.
 
 \subsection{A4: the heads, layer by layer (\texttt{train\_head.py}, \texttt{train\_head3.py}, \texttt{vn\_head.py})}
@@ -879,10 +867,11 @@ files are evaluated whole, never trained on.
 Throughout, $h \in \mathbb{R}^{d}$ is a frozen, standardised LLM state (last token, or the concatenated digit-token
 states), $R_\alpha$ is the planar rotation by $\alpha$, and $g \in SO(3)$ a proper 3-D rotation. A layer $f$ is
 \emph{equivariant} if $f(x R^\top) = f(x) R^\top$ for every rotation $R$, where a bank of arrows $A \in
-\mathbb{R}^{K \times n}$ ($n = 2$ or $3$) is rotated row by row as $A \mapsto A R^\top$. Every layer below the lift is
-checked numerically against random rotations before training (\texttt{--selftest}; maximum deviation $\sim 10^{-6}$).
+\mathbb{R}^{K \times n}$ ($n = 2$ or $3$) is rotated row by row as $A \mapsto A R^\top$. In Stage 2 every layer below the lift is
+checked numerically against random rotations before training (\texttt{--selftest}; maximum deviation $\sim 10^{-6}$);
+in Stage 1 the VN linear and VN-ReLU layers are checked the same way.
 
-\paragraph{Free baseline.} \texttt{mlp}: $h \mapsto \mathrm{unit}(\mathrm{MLP}_{d \to 256 \to 256 \to n}(h))$, a
+\paragraph{Free baseline.} \texttt{mlp}: $h \mapsto \mathrm{unit}(\mathrm{MLP}(h))$ with hidden width 64 in 2-D and 256 in 3-D, a
 ReLU network with nothing built in. It is piecewise affine, which is why it cannot extrapolate the subtraction to an
 unseen range of $\theta$ (Sec.~\ref{sec:a4-results}).
 
@@ -895,7 +884,7 @@ front $f$, up $u$ (from the relatum tokens) and locatum direction $d$ (from the 
 \texttt{split}, each lift sees only the part of the feature that belongs to its own number tokens: the $\theta$ or $\beta$
 half in 2-D, the relatum or locatum half in 3-D.
 
-\paragraph{Exact composition.} \texttt{decomp} (2-D) uses $K = 1$ and no mixing: with unit readouts $u_\theta =
+\paragraph{Exact composition.} \texttt{decomp} (2-D) uses two 64-wide readout MLPs ($K = 1$, no lift and no mixing): with unit readouts $u_\theta =
 (t_1, t_2)$ and $u_\beta = (b_1, b_2)$, the answer is the complex product with the conjugate,
 \[
 u = u_\beta\,\overline{u_\theta} = (b_1 t_1 + b_2 t_2,\; b_2 t_1 - b_1 t_2),
@@ -949,7 +938,8 @@ cross product as bracket, and $g(a \times b) = (ga) \times (gb)$ for every prope
 \]
 with the cross product taken row by row and $W_1, W_2$ VN-linear, is therefore equivariant under $SO(3)$ (not under
 reflections, which is fine: the relatum's frame is a proper rotation). $W_2$ is zero-initialised, so the layer starts
-as the identity, or drawn from $\mathcal{N}(0, 0.1^2)$ in the ``active'' variants. The \emph{cross} bracket couples the
+as the identity, or drawn from $\mathcal{N}(0, 0.1^2)$ in the ``active'' variant. The \emph{cross} bracket (always
+initialised from $\mathcal{N}(0, 0.1^2)$) couples the
 two relatum banks, $F \mapsto F + W_2(F \times W_1 U)$ and $U \mapsto U + W_2'(U \times W_1' F)$; it is equivariant
 because both banks turn together under any rotation of the relatum. In 2-D the algebra $\mathfrak{so}(2)$ is
 one-dimensional and the bracket is identically zero, which is why no Lie layer exists in Stage~1.
@@ -958,7 +948,7 @@ one-dimensional and the bracket is identically zero, which is why no Lie layer e
 trust pooling; $\beta$ bank $\to$ trust pooling only (mixing the $\beta$ bank blurred its readout on noisy features);
 then the exact complex product. \texttt{vn3} (Stage 2): three banks of $K = 8$ 3-D arrows; the two relatum banks
 each pass through VNLin $\to$ VN-ReLU; all three are trust-pooled; Gram--Schmidt; $R^\top d$. \texttt{lie3} inserts
-$\mathrm{LB}$ after the VN-ReLU in each relatum mixer; \texttt{liefu3} replaces it with the cross bracket between the
+$\mathrm{LB}$ after the VN-ReLU in each relatum mixer; \texttt{liefu3} has no in-bank bracket but adds the cross bracket between the
 two relatum banks; \texttt{vnd3} and \texttt{hyb3} keep the relatum side of \texttt{vn3} and \texttt{liefu3} and read
 the locatum with \texttt{frame}'s single lift. \texttt{naive} (Stage 2) applies the 2-D subtraction twice, to
 $(\beta, \theta)$ and to $(\phi, \psi)$, which is exact only at zero pitch. Every head in the family composes exactly;
@@ -967,8 +957,8 @@ they differ only in how the stated quantities are read out of the features.
 \paragraph{Losses.} Answer: $1 - \langle u, u^\star \rangle$ against the gold unit direction. Readouts: the same
 cosine against the stated $\theta$ and $\beta$ (2-D) or against the stated front, up and locatum arrows (3-D).
 Consistency over same-scene orbit pairs $(x_a, x_b)$ whose action is known: on the answer,
-$1 - \langle u(x_b), Q_{ab}\, u(x_a) \rangle$ with $Q_{ab} = R_{-\alpha}$ in 2-D and $Q_{ab} = R_b^\top H R_a$ in 3-D;
-on the readouts, the $\theta$ readout must turn by $+\alpha$ and the $\beta$ readout must not (2-D), or $f$ and $u$ must
+$1 - \langle u(x_b), Q_{ab}\, u(x_a) \rangle$ with $Q_{ab} = R_{\Delta\beta - \Delta\theta}$ in 2-D ($R_{-\alpha}$ for a relatum turn, $R_{+\alpha}$ for a locatum turn) and $Q_{ab} = R_b^\top H R_a$ in 3-D;
+on the readouts, each readout must turn by its own quantity's change (2-D), or $f$ and $u$ must
 turn by $g$ and $d$ by $H$ (3-D). The consistency losses use no answer label, so in the \emph{spanning} setting they can
 be fed pairs that cross into a range of $\theta$ where no label is ever seen. Adam, 2{,}000 steps, five seeds (fifteen
 for the final Stage 1 comparison), learning rate and batch as in the scripts' defaults.
@@ -976,7 +966,7 @@ for the final Stage 1 comparison), learning rate and batch as in the scripts' de
 \paragraph{Test-time canonicalisation.} For a test item $y$ with $\theta_y$ in the held-out range
 $[\mathrm{CUT}, 360^\circ)$ the orbit set contains a sibling $x$ of the same scene with
 $\theta_x = (\mathrm{CUT} - 90^\circ) + (\theta_y \bmod 90^\circ)$, inside the training range; the prediction for $y$ is
-$R_{-s}\, u(x)$ with $s = \theta_y - \theta_x \in \{90^\circ, 180^\circ, 270^\circ\}$. This uses only the group action
+$R_{-s}\, u(x)$ with $s = \theta_y - \theta_x$ ($= 90^\circ$ for the cut used). This uses only the group action
 and the orbit, no labels, and makes any head's out-of-range accuracy equal to its in-range accuracy by construction.
 
 \paragraph{Equivariance metrics for heads.} \emph{eq\_dev}: over all same-scene pairs, the angle between $u(x_b)$ and
@@ -1004,7 +994,7 @@ A2, ladder (sec.\ 11) & 29 & 9 & 14 & 6 & the question leak; OLMo's frame-phrase
 A3 (sec.\ 12) & 17 & 8 & 4 & 5 & three labelled orientations give the fourth (P2); the term alone collapses to chance (P4); the term is not inert when all is labelled (P5); the first-person cost is not a weight effect (P13, P14) \\
 A4 Stage 2--2d & 27 & 17 & 2 & 8 & VN heads lose on noisy features (readout gap); no bracket placement beats vn3; hyb3 does not beat frame; the implicit frame does not hurt frame \\
 Sec.\ 13 & 5 & 2 & 2 & 1 & Qwen3-8B is not a copier (Q1); thinking raises Gemini's moving classes by 11--19 without the predicted invariant cost (G2 in part) \\
-Dec.\ 3 fill-in (sec.\ 14) & 16 & 9 & 4 & 3 & Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces to the decimal across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part: Qwen2.5 within 1, Qwen3 6 under, OLMo-2 3 under); in range it is under the mlp and never near decomp, and on strict extrapolation from digit tokens it is the best head on all three models (V3, V4 in part); naive on the corners rendering is under the mlp by 1.6, not the 2--20 predicted (F2 in part); the single-job Stage 2 table reproduces every logged cell to the decimal (F1); lie3 on corners sits in the VN band, 1.1 above vn3 and 1.6 under liefu3 (F3) \\
+Dec.\ 3 fill-in (sec.\ 14) & 16 & 9 & 4 & 3 & Qwen with every orientation labelled collapses the first-person items without the term (QB1) and the term raises them (QB2); Llama is a partial copier, not a copier (L1); the VN head reproduces to the decimal across nodes (V1); the spanning pairs restore its own ceiling, not the mlp's (V2 in part: Qwen2.5 within 1, Qwen3 6 under, OLMo-2 3 under); in range it is under the mlp and never near decomp, and on strict extrapolation from digit tokens it is the best head on all three models (V3, V4 in part); naive on the corners rendering is under the mlp by 1.6, not the 2--20 predicted (F2 in part); the single-job Stage 2 table reproduces every logged cell to the decimal, the 2b cells within 0.3 (F1); lie3 on corners sits in the VN band, 1.1 above vn3 and 1.6 under liefu3 (F3) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1129,7 +1119,7 @@ Qwen CoT, 4-shot & 82.2 / 72.1 & 62.0 / 59.2 \\
 \label{tab:departures}
 \end{table}
 
-At the ``facing away'' and ``facing toward'' orientations 79--100\% of departures are the opposite word in every run, which
+At the ``facing away'' and ``facing toward'' orientations 79--100\% of moving-class departures are the opposite word in every run, which
 is the gold conversion for exactly half the relations there; at the side orientations the departures scatter.
 
 \FloatBarrier
@@ -1137,10 +1127,10 @@ is the gold conversion for exactly half the relations there; at the side orienta
 \label{app:ablations}
 
 \paragraph{Stage 1 (Sec.~\ref{sec:a4-results}).} The wave-1 VN head never beats the mlp in range (Table~\ref{tab:stage1}): a plain projection of
-the whole state into vectors is not a readout of the two stated angles. Four waves of ablation produced \texttt{vnhyb},
+the whole state into vectors is not a readout of the two stated angles. Several rounds of ablation produced \texttt{vnhyb},
 compared with \texttt{decomp} at 15 shared seeds on OLMo-2 last-token features (xscenes split): accuracy 94.16 vs.\
 94.01 ($p = 0.5$), orbit deviation $7.99^\circ$ vs.\ $9.58^\circ$ and bin-flip rate 0.074 vs.\ 0.092 (both $p < 0.001$,
-lower on 14/15 seeds each); both beat the mlp (90.22) by 4 points at $p < 0.001$ in the five-seed comparison. The VN layers do not change what
+lower on 15/15 and 14/15 seeds); both beat the mlp (90.22) by 4 points at $p < 0.001$ in the five-seed comparison. The VN layers do not change what
 the head knows; they make it place answers more consistently along the orbit.
 
 \paragraph{Stage 2b and 2c (Sec.~\ref{sec:stage2}).} \texttt{vn3} ties frame on clean features
@@ -1182,8 +1172,8 @@ Qwen3-8B extract+rotate & 100 / 100 & 100 / 100 & 100 & 100 / 100 & 100 / 100 & 
 \end{tabular}
 \end{adjustbox}
 \caption{The 1{,}000-item stratified subset (250 complete orbits; sampling error about $\pm 5$ points per file). Gemini
-3.5 Flash Lite, the paper's one-word prompt, temperature 0; 16-token non-answers (18\% of replies, reasoning chains cut
-short) re-queried at 512 tokens; the thinking run uses the same prompt with thinking level low and 1{,}024 tokens. Under the strict 16-token protocol the no-thinking moving classes are 19--33.}
+3.5 Flash Lite, the paper's one-word prompt, temperature 0; 16-token non-answers (a fifth of replies, reasoning chains cut
+short; 184 of 197 re-queried at 512 tokens, the rest at 128); the thinking run uses the same prompt with thinking level low and 1{,}024 tokens. Under the strict 16-token protocol the no-thinking moving classes are 19--33.}
 \label{tab:gemini}
 \end{table*}
 
@@ -1259,8 +1249,8 @@ cam. & int.\ relative (inv.) & 72.5 & 34.4 & 39.8 & identity 4 \\
 eq\_err is over the 90- and 180-degree orbit pairs together; ``orb.'': per cent of orbits whose four answers fit one
 hypothesis; ``$D_4$ best'': the best-fitting group element at each of the four orientations (identity = the stated
 relation is copied). OLMo and Qwen2.5 copy at every orientation; Qwen3 copies or applies rot180, the opposite word;
-Gemma and Llama (zero-shot, 2026-12-03) apply rot180 on the relatum file's relative classes and copy (Gemma) or swap
-left and right (Llama) on the camera file, with the invariant classes 8--32 points below the copy baseline, Gemma
+Gemma and Llama (zero-shot, 2026-12-03) apply rot180 on the relatum file's external-relative class (Llama mirrors
+on the internal-relative one) and copy (Gemma) or swap left and right (Llama) on the camera file, with the invariant classes 8--32 points below the copy baseline, Gemma
 otherwise a clean copier on the camera file (identity at 15 of 16 cells, invariant eq\_err 13--21).}
 \label{tab:a1}
 \end{table*}
